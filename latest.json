@@ -1,12 +1,12 @@
 {
-  "versionCode": 13,
-  "version": "1.02",
-  "apk": "RepMacro-1.02.apk",
-  "size": 17148643,
-  "sha256": "fa5d5c9c70311710a674519d440baf9d2997bab611afca0b3081b1b43c5a2dc0",
+  "versionCode": 14,
+  "version": "1.03",
+  "apk": "RepMacro-1.03.apk",
+  "size": 17154147,
+  "sha256": "8184007e8678ab99ea59e057a1cc706664cc49f8d61fe46548cd77492a38ed8c",
   "notes": [
-    "Export and import your exercises, workouts and past sessions",
-    "An assistant for food and training, with Gemini or a model on your phone",
-    "The download is bigger, because the part that runs the model is built in"
+    "Gemma can look things up on Wikipedia and Open Food Facts, and asks you first every time",
+    "It knows how many calories and macros you have left today",
+    "It makes workout cards right away instead of asking first"
   ]
 }
