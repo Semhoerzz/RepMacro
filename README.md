@@ -1,6 +1,10 @@
-# MacroLog
+# RepMacro
 
 Android app (8.0 and newer) for tracking calories, macros and strength training.
+
+It was called MacroLog up to version 3.4. The app id `com.macrolog.app`, the database `macrolog.db` and the signing key keep that name:
+with another one, phones would see a different app and people's data would stay behind. The download repository keeps its name
+because version 3.4 looks for updates there.
 
 - **Packaged food:** text search and barcode scan through Open Food Facts.
 - **Everyday food:** 8,789 USDA foods built into the app, with household portions, usable offline.

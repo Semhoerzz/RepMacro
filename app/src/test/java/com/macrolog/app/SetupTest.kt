@@ -19,7 +19,7 @@ class SetupTest : Driver() {
     @Test @Config(qualifiers = "w320dp-h640dp", fontScale = 1.5f) fun firstStartSmall() = walk("setupsmall")
 
     private fun walk(name: String) {
-        see("Welcome to MacroLog"); assertEquals("a new phone set to US English", Measures.IMPERIAL, p.measures)
+        see("Welcome to RepMacro"); assertEquals("a new phone set to US English", Measures.IMPERIAL, p.measures)
         pick("All metric"); pick("Kilojoules"); shot("$name-1units"); next()
         see("Year you were born"); pick("Male")
         field("Year you were born", "2025"); see("Use a year from")
@@ -43,12 +43,12 @@ class SetupTest : Driver() {
     }
 
     @Test fun skipping() {
-        see("Welcome to MacroLog"); tap("Skip setup"); see("Weekly nutrition"); assertEquals(Goals(), p.goals); assertTrue(p.setupDone)
+        see("Welcome to RepMacro"); tap("Skip setup"); see("Weekly nutrition"); assertEquals(Goals(), p.goals); assertTrue(p.setupDone)
         rule.activityRule.scenario.recreate(); see("Weekly nutrition")
     }
 
     @Test fun switchingUnitsConverts() {
-        see("Welcome to MacroLog"); next(); see("Inches")
+        see("Welcome to RepMacro"); next(); see("Inches")
         field("Height", "5"); field("Inches", "11"); field("Weight", "176")
         rule.waitUntil(5000) { p.profile.weightKg != null }
         assertEquals(180.34, p.profile.heightCm!!, 0.01); assertEquals(79.83, p.profile.weightKg!!, 0.01)

@@ -29,7 +29,7 @@ fun updateLine(version: String, s: UpdateState) = if (s.found != null) "Version 
 fun UpdatePanel(r: Release, s: UpdateState, onUpdate: () -> Unit, onLater: (() -> Unit)?, modifier: Modifier = Modifier) = Panel(modifier) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("MacroLog ${r.version} is available", style = MaterialTheme.typography.titleMedium)
+        Text("RepMacro ${r.version} is available", style = MaterialTheme.typography.titleMedium)
         if (r.notes.isNotEmpty()) Text(r.notes.joinToString("\n") { "•  $it" }, style = MaterialTheme.typography.bodyMedium, color = muted)
         if (s.problem != null) Text(s.problem, color = MaterialTheme.colorScheme.error)
         if (s.progress != null) {
@@ -63,7 +63,7 @@ fun UpdatesScreen(version: String, s: UpdateState, auto: Boolean, onAuto: (Boole
             }
             Panel { Column(Modifier.padding(18.dp)) { Toggle("Check automatically", "Once a day, when you open the app.", auto, onAuto) } }
             Text(
-                "Updating keeps your diary, workouts and settings. Android asks you to confirm, and the first time also whether MacroLog may install apps.\n\n" +
+                "Updating keeps your diary, workouts and settings. Android asks you to confirm, and the first time also whether RepMacro may install apps.\n\n" +
                     "Checking only reads a public page on GitHub. Nothing about you is sent.",
                 Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.bodySmall, color = muted,
             )

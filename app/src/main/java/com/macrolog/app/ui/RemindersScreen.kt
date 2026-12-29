@@ -55,7 +55,7 @@ fun RemindersScreen(
         Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (!allowed && (prefs.liveWorkout || prefs.reminders.values.any { it.on })) Panel {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Android is blocking notifications from MacroLog, so nothing on this page can show up.")
+                    Text("Android is blocking notifications from RepMacro, so nothing on this page can show up.")
                     Button(onAllow) { Text("Allow notifications") }
                 }
             }
@@ -71,7 +71,7 @@ fun RemindersScreen(
                             style = MaterialTheme.typography.bodySmall, color = muted,
                         )
                         if (blocked) {
-                            Text("Live notifications are switched off for MacroLog.", style = MaterialTheme.typography.bodySmall, color = muted)
+                            Text("Live notifications are switched off for RepMacro.", style = MaterialTheme.typography.bodySmall, color = muted)
                             OutlinedButton(onLive) { Text("Open settings") }
                         }
                     }
@@ -101,7 +101,7 @@ fun RemindersScreen(
             }
             Text(
                 "The rest timer also sends a notification if you leave the app between sets. Its length is in Settings.\n\n" +
-                    "If reminders stop arriving on a Samsung phone, add MacroLog to Settings > Battery > Background usage limits > Never sleeping apps.",
+                    "If reminders stop arriving on a Samsung phone, add RepMacro to Settings > Battery > Background usage limits > Never sleeping apps.",
                 Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.bodySmall, color = muted,
             )
         }

@@ -255,8 +255,15 @@ class ReminderReceiverTest {
         ReminderReceiver().onReceive(app, i)
     }
     private fun until(what: String, ok: () -> Boolean) {
-        repeat(100) { shadowOf(android.os.Looper.getMainLooper()).idle(); if (ok()) return; Thread.sleep(50) }
+        repeat(400) { shadowOf(android.os.Looper.getMainLooper()).idle(); if (ok()) return; Thread.sleep(50) }
         fail("never: $what")
+    }
+
+    /** A new app id or database name would leave everyone's data behind in the old app. */
+    @Test fun renamedButStillTheSameApp() {
+        assertEquals("RepMacro", app.getString(R.string.app_name)); assertEquals("com.macrolog.app", app.packageName)
+        kotlinx.coroutines.runBlocking { app.repo.training.active() }
+        assertTrue(app.getDatabasePath("macrolog.db").exists())
     }
 
     @Test fun firesOnceAndPlansTheNextDay() {

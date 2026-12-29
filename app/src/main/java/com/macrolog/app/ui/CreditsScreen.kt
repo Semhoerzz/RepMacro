@@ -30,7 +30,7 @@ import com.macrolog.app.data.OTHER_CREDITS
 fun CreditsScreen(onBack: () -> Unit) = Column(Modifier.fillMaxSize()) {
     BackBar("Credits", onBack)
     Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
-        Text("MacroLog is built on work these people chose to share. Thank you.", Modifier.padding(horizontal = 4.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("RepMacro is built on work these people chose to share. Thank you.", Modifier.padding(horizontal = 4.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
         SectionTitle("Fonts")
         CreditList(FONT_CREDITS)
         SectionTitle("Data, pictures and code")

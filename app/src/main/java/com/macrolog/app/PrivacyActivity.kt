@@ -18,9 +18,9 @@ class PrivacyActivity : ComponentActivity() {
         setThemedContent({ look }, look) {
             Scaffold { pad ->
                 Column(Modifier.padding(pad)) {
-                    BackBar("How MacroLog uses health data", ::finish)
+                    BackBar("How RepMacro uses health data", ::finish)
                     Text(
-                        "MacroLog writes the meals and workouts you log to Health Connect so other apps you choose can show them. " +
+                        "RepMacro writes the meals and workouts you log to Health Connect so other apps you choose can show them. " +
                             "It reads steps and active calories only to show them in the app.\n\n" +
                             "Health data is never uploaded, shared or used for ads. You can withdraw access at any time in Health Connect.",
                         Modifier.padding(16.dp),

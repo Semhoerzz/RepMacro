@@ -53,7 +53,7 @@ import java.time.LocalDate
 import kotlin.math.roundToInt
 
 enum class SetupStep(val title: String, val text: String) {
-    UNITS("Welcome to MacroLog", "A few quick questions set the app up for you. Everything can be changed later in Settings. First, how do you measure things?"),
+    UNITS("Welcome to RepMacro", "A few quick questions set the app up for you. Everything can be changed later in Settings. First, how do you measure things?"),
     ABOUT("About you", "Used only on this phone, to estimate how much energy you need. Leave anything blank if you'd rather set your goals yourself."),
     AIM("Your goal", "How active you are, and where you want to go."),
     GOALS("Daily goals", ""),

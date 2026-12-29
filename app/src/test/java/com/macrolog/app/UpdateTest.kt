@@ -16,7 +16,7 @@ class UpdateTest : Driver() {
     private val apk = ByteArray(300_000) { (it * 7).toByte() }
     private val sha = MessageDigest.getInstance("SHA-256").digest(apk).joinToString("") { "%02x".format(it) }
     private val asked = mutableListOf<String>()
-    private fun json(code: Int = 9000, sha256: String = sha, file: String = "MacroLog-9.0.apk", size: Int = apk.size) =
+    private fun json(code: Int = 9000, sha256: String = sha, file: String = "RepMacro-9.0.apk", size: Int = apk.size) =
         """{"versionCode":$code,"version":"9.0","apk":"$file","size":$size,"sha256":"$sha256","notes":["Water tracking","Faster search"]}"""
     private fun serve(latest: String, file: ByteArray = apk) {
         app.updater.fetch = { url -> asked += url.removePrefix(Updater.BASE); if (url.endsWith("latest.json")) latest.byteInputStream() else file.inputStream() }
@@ -30,7 +30,7 @@ class UpdateTest : Driver() {
     private fun installs(): Intent? = shadowOf(rule.activity).nextStartedActivity
 
     @Test fun fromTheDashboard() {
-        see("MacroLog 9.0 is available"); see("Water tracking"); shot("update-dash")
+        see("RepMacro 9.0 is available"); see("Water tracking"); shot("update-dash")
         assertEquals(listOf("latest.json"), asked)
         rule.onNodeWithText("Update (0.3 MB)").performClick(); see("Install")
         val i = installs()!!
@@ -39,12 +39,12 @@ class UpdateTest : Driver() {
         assertArrayEquals(apk, app.contentResolver.openInputStream(i.data!!)!!.use { it.readBytes() })
         // Coming back after saying no doesn't download it again.
         rule.onNodeWithText("Install").performClick(); rule.waitUntil(5000) { rule.waitForIdle(); s.progress == null && shadowOf(rule.activity).peekNextStartedActivity() != null }
-        assertEquals(listOf("latest.json", "MacroLog-9.0.apk"), asked)
+        assertEquals(listOf("latest.json", "RepMacro-9.0.apk"), asked)
     }
 
     @Test fun laterHidesItButSettingsKeepsIt() {
-        see("MacroLog 9.0 is available"); rule.onNodeWithText("Later").performClick(); rule.waitForIdle()
-        rule.onAllNodesWithText("MacroLog 9.0 is available").assertCountEquals(0)
+        see("RepMacro 9.0 is available"); rule.onNodeWithText("Later").performClick(); rule.waitForIdle()
+        rule.onAllNodesWithText("RepMacro 9.0 is available").assertCountEquals(0)
         assertTrue("also after a restart", Updater(app).state.value.let { it.later && it.found?.version == "9.0" })
         tab("Settings"); rule.onNode(hasText("Version 9.0 is available") and hasClickAction()).performScrollTo().performClick()
         see("Water tracking"); see("Check automatically"); shot("update-page")
@@ -52,10 +52,10 @@ class UpdateTest : Driver() {
         assertFalse(app.repo.settings.prefs.value.autoUpdate)
     }
 
-    @Test @Config(qualifiers = "w320dp-h640dp", fontScale = 1.5f) fun small() { see("MacroLog 9.0 is available"); shot("update-small") }
+    @Test @Config(qualifiers = "w320dp-h640dp", fontScale = 1.5f) fun small() { see("RepMacro 9.0 is available"); shot("update-small") }
 
     @Test fun damagedDownloadsAreRefused() {
-        see("MacroLog 9.0 is available")
+        see("RepMacro 9.0 is available")
         for (bad in listOf(apk.copyOf(1000), apk + 1, apk.clone().also { it[5] = 0 })) {
             serve(json(), bad)
             assertNull(runBlocking { app.updater.get() }); assertEquals("The download was damaged. Try again.", s.problem); assertFalse(s.ready); assertNull(s.progress)
@@ -67,7 +67,7 @@ class UpdateTest : Driver() {
     }
 
     @Test fun checks() = runBlocking {
-        see("MacroLog 9.0 is available")
+        see("RepMacro 9.0 is available")
         app.updater.check(asked = false); assertEquals("once a day", 1, asked.size)
         // This version or an older one is not an update.
         for (c in listOf(BuildCode.now(app), 1)) { serve(json(c)); app.updater.check(asked = true); assertNull(s.found); assertTrue(s.checked) }

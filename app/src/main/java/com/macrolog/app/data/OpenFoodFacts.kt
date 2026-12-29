@@ -58,7 +58,7 @@ class OpenFoodFacts {
     companion object {
         private const val BASE = "https://world.openfoodfacts.org"
         private const val SEARCH = "https://search.openfoodfacts.org"
-        private const val USER_AGENT = "MacroLog/1.0 (Android)"
+        private const val USER_AGENT = "RepMacro/1.0 (Android)"
         private const val FIELDS = "code,product_name,product_name_en,generic_name,brands,quantity," +
             "serving_size,serving_quantity,serving_quantity_unit,product_quantity,product_quantity_unit,nutriments"
 

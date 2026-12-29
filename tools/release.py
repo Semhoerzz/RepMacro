@@ -13,14 +13,14 @@ sdk = os.environ.get("ANDROID_HOME") or sys.exit("Set ANDROID_HOME to the Androi
 tools = max(glob.glob(sdk + "/build-tools/*"), key=lambda p: [int(n) for n in re.findall(r"\d+", os.path.basename(p))])
 def run(*c): return subprocess.run(c, check=True, capture_output=True, text=True).stdout
 
-if CERT not in run(tools + "/apksigner", "verify", "--print-certs", apk): sys.exit("Not signed with MacroLog's key.")
+if CERT not in run(tools + "/apksigner", "verify", "--print-certs", apk): sys.exit("Not signed with RepMacro's key.")
 info = run(tools + "/aapt2", "dump", "badging", apk).splitlines()[0]
 name, code, version = (re.search(rf"{k}='([^']*)'", info)[1] for k in (" name", "versionCode", "versionName"))
-if name != "com.macrolog.app": sys.exit("Not MacroLog.")
+if name != "com.macrolog.app": sys.exit("Not RepMacro.")
 latest = os.path.join(out, "latest.json")
 if os.path.exists(latest) and json.load(open(latest))["versionCode"] >= int(code): sys.exit("Raise versionCode first.")
 
-file = f"MacroLog-{version}.apk"
+file = f"RepMacro-{version}.apk"
 shutil.copyfile(apk, os.path.join(out, file))
 data = open(apk, "rb").read()
 with open(latest, "w") as f:
