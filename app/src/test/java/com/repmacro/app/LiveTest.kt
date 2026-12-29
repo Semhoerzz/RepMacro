@@ -30,4 +30,14 @@ class LiveTest {
         println("LIVE search ${r.size}: ${r.take(5).map { it.name + " / " + it.brand }}")
         assertTrue(r.isNotEmpty())
     }
+
+    @Test fun wikipedia(): Unit = kotlinx.coroutines.runBlocking {
+        org.junit.Assume.assumeTrue(System.getenv("LIVE") != null)
+        val a = try { com.repmacro.app.ai.Wikipedia().find("creatine kidney") } catch (e: java.io.IOException) {
+            // Computers that share an address with many others are often turned away.
+            org.junit.Assume.assumeFalse(e.message == "Status 429"); throw e
+        }
+        a.forEach { println(it) }
+        org.junit.Assert.assertTrue(a.first().title, a.first().text.length in 100..2300 && a.any { "kidney" in it.text.lowercase() })
+    }
 }

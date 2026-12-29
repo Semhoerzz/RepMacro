@@ -13,8 +13,10 @@ import com.google.ai.edge.litertlm.OpenApiTool
 import com.google.ai.edge.litertlm.tool
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -23,7 +25,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
 import java.io.File
 
-/** A model that runs on the phone itself, through Google's LiteRT-LM. Nothing leaves the phone. */
+/** A model that runs on the phone itself, through Google's LiteRT-LM. Nothing leaves the phone, except search words the user allows. */
 class PhoneBrain(private val model: File, private val cache: File) : Brain {
     private val lock = Mutex()
     private var engine: Engine? = null
@@ -33,11 +35,14 @@ class PhoneBrain(private val model: File, private val cache: File) : Brain {
     private var read = emptyList<String>()
     private var tools = emptyList<Tool>()
     private var calls = 0
+    /** Tools that are busy, so that Stop also stops those. */
+    private var work = Job()
 
     override suspend fun answer(about: String, chat: List<Turn>, tools: List<Tool>, onText: (String) -> Unit): String = lock.withLock {
         withContext(Dispatchers.IO) {
             this@PhoneBrain.tools = tools
             calls = 0
+            work = Job()
             val before = chat.dropLast(1).filter { it.text.isNotBlank() }
             try {
                 val e = engine ?: start().also { engine = it }
@@ -67,8 +72,17 @@ class PhoneBrain(private val model: File, private val cache: File) : Brain {
                     }
                 } catch (e: CancellationException) {
                     // Half an answer would confuse the next one, so that starts over once the model has really stopped.
-                    c.cancelProcess()
-                    withContext(NonCancellable) { withTimeoutOrNull(10_000) { runCatching { for (rest in pieces) Unit } } }
+                    // After a tool the library starts the model again, so once isn't always enough.
+                    work.cancel()
+                    withContext(NonCancellable) {
+                        withTimeoutOrNull(10_000) {
+                            while (!pieces.isClosedForReceive) {
+                                c.cancelProcess()
+                                while (pieces.tryReceive().isSuccess) Unit
+                                delay(50)
+                            }
+                        }
+                    }
                     forget()
                     throw e
                 }
@@ -99,16 +113,19 @@ class PhoneBrain(private val model: File, private val cache: File) : Brain {
 
     private inner class Bridge(val name: String, val description: String, val parameters: JSONObject) : OpenApiTool {
         override fun getToolDescriptionJsonString() = JSONObject().put("name", name).put("description", description).put("parameters", parameters).toString()
-        override fun execute(paramsJsonString: String): String = runBlocking {
-            if (++calls > MAX_ROUNDS) return@runBlocking JSONObject().put("error", "That's enough looking up. Answer now.").toString()
-            try { tools.first { it.name == name }.run(JSONObject(paramsJsonString)).toString() }
-            catch (e: Exception) { JSONObject().put("error", "That didn't work: check the parameters.").toString() }
+        override fun execute(paramsJsonString: String): String = try {
+            if (++calls > MAX_ROUNDS) JSONObject().put("error", "That's enough looking up. Answer now.").toString()
+            else runBlocking(work) { tools.first { it.name == name }.run(JSONObject(paramsJsonString)).toString() }
+        } catch (e: CancellationException) {
+            JSONObject().put("error", "Stopped.").toString()
+        } catch (e: Exception) {
+            JSONObject().put("error", "That didn't work: check the parameters.").toString()
         }
     }
 
     companion object {
         private const val TOKENS = 6144
         /** Above this a new conversation starts with only the latest messages, so there's always space for an answer. */
-        private const val ROOM = 4096
+        private const val ROOM = 3584
     }
 }

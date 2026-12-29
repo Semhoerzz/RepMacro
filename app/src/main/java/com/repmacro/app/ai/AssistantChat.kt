@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.repmacro.app.data.ExerciseLibrary
+import com.repmacro.app.data.FoodInfo
 import com.repmacro.app.data.Helper
 import com.repmacro.app.data.Repo
 import kotlinx.coroutines.CancellationException
@@ -21,6 +22,9 @@ import java.time.LocalDate
 class AssistantChat(private val context: Context, private val scope: CoroutineScope, private val repo: Repo, library: ExerciseLibrary, private val vault: KeyVault, val models: Models) {
     /** Makes the model to talk to; replaced in tests. */
     var brainFor: (Helper) -> Brain? = ::make
+    /** Reads online; replaced in tests. */
+    var articles: suspend (String) -> List<Article> = Wikipedia()::find
+    var products: suspend (String) -> List<FoodInfo> = repo::searchOnline
     private val assistant = Assistant(repo, library)
     private var brain: Pair<Helper, Brain>? = null
     private var job: Job? = null
@@ -28,6 +32,9 @@ class AssistantChat(private val context: Context, private val scope: CoroutineSc
     val turns = mutableStateListOf<Turn>()
     /** The answer so far while the model is busy, null when it isn't. */
     var writing by mutableStateOf<String?>(null)
+        private set
+    /** What the model wants to look up, while it waits for a yes or no. */
+    var asking by mutableStateOf<Asking?>(null)
         private set
     var problem by mutableStateOf<String?>(null)
         private set
@@ -54,6 +61,8 @@ class AssistantChat(private val context: Context, private val scope: CoroutineSc
         job = scope.launch {
             val cards = mutableListOf<Proposal>()
             var text = ""
+            val pages = mutableListOf<Page>()
+            val research = Research(::permission, { synchronized(pages) { if (it !in pages) pages += it } }, { articles(it) }, { products(it) })
             try {
                 val prefs = repo.settings.prefs.value
                 val helper = prefs.helper
@@ -62,12 +71,12 @@ class AssistantChat(private val context: Context, private val scope: CoroutineSc
                     helper?.let { h -> brainFor(h)?.also { brain = h to it } } ?: throw AssistantException("Choose a model first.")
                 }
                 val onPhone = helper != Helper.GEMINI
-                val about = assistant.about(onPhone || prefs.shareWithGemini, short = onPhone)
-                text = b.answer(about, turns.toList(), assistant.tools { synchronized(cards) { cards.removeAll { c -> c::class == it::class }; cards += it } }) { scope.launch(Dispatchers.Main.immediate) { if (writing != null) writing = it } }
-                turns.add(Turn(false, text, cards.toList()))
+                val about = assistant.about(onPhone || prefs.shareWithGemini, short = onPhone, canLookUp = onPhone)
+                text = b.answer(about, turns.toList(), assistant.tools(research.takeIf { onPhone }) { synchronized(cards) { cards.removeAll { c -> c::class == it::class }; cards += it } }) { scope.launch(Dispatchers.Main.immediate) { if (writing != null) writing = it } }
+                turns.add(Turn(false, text, cards.toList(), pages = pages.toList()))
             } catch (e: CancellationException) {
                 // Whatever was written before Stop stays.
-                writing?.takeIf { it.isNotBlank() }?.let { turns.add(Turn(false, it, cards.toList())) }
+                writing?.takeIf { it.isNotBlank() }?.let { turns.add(Turn(false, it, cards.toList(), pages = pages.toList())) }
                 throw e
             } catch (e: AssistantException) {
                 problem = e.message
@@ -79,6 +88,13 @@ class AssistantChat(private val context: Context, private val scope: CoroutineSc
         }
     }
     fun stop() { job?.cancel() }
+
+    private suspend fun permission(place: Place, words: String): Boolean {
+        val q = Asking(place, words)
+        asking = q
+        return try { q.answer.await() } finally { asking = null }
+    }
+    fun allow(yes: Boolean) { asking?.answer?.complete(yes) }
 
     fun clear() { stop(); turns.clear(); problem = null; assistant.forget() }
 

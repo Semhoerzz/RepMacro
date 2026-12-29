@@ -343,8 +343,8 @@ fun MacroApp(vm: AppViewModel) {
                         val models by vm.chat.models.state.collectAsStateWithLifecycle()
                         val ready = remember(models.ready, vm.chat.hasKey, prefs.helper) { vm.chat.ready(prefs.helper) }
                         AssistantScreen(
-                        vm.chat.turns, vm.chat.writing, vm.chat.problem, prefs.helper, ready, prefs.measures,
-                        vm.chat::ask, vm.chat::stop, vm.chat::again, vm::takeProposal, vm.chat::clear, onSetup = { vm.open(Screen.AssistantSetup) }, onBack = vm::back,
+                        vm.chat.turns, vm.chat.writing, vm.chat.asking, vm.chat.problem, prefs.helper, ready, prefs.measures,
+                        vm.chat::ask, vm.chat::stop, vm.chat::again, vm.chat::allow, vm::takeProposal, vm.chat::clear, onSetup = { vm.open(Screen.AssistantSetup) }, onBack = vm::back,
                         )
                     }
                     Screen.AssistantSetup -> {

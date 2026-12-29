@@ -44,6 +44,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -58,6 +59,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.repmacro.app.R
+import com.repmacro.app.ai.Asking
 import com.repmacro.app.ai.ModelState
 import com.repmacro.app.ai.Models
 import com.repmacro.app.ai.PhoneModel
@@ -85,18 +87,19 @@ fun rich(text: String): AnnotatedString = buildAnnotatedString {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AssistantScreen(
-    turns: List<Turn>, writing: String?, problem: String?, helper: Helper?, ready: Boolean, measures: Measures,
-    onAsk: (String) -> Unit, onStop: () -> Unit, onAgain: () -> Unit, onTake: (Int, Int) -> Unit, onClear: () -> Unit, onSetup: () -> Unit, onBack: () -> Unit,
+    turns: List<Turn>, writing: String?, asking: Asking?, problem: String?, helper: Helper?, ready: Boolean, measures: Measures,
+    onAsk: (String) -> Unit, onStop: () -> Unit, onAgain: () -> Unit, onAllow: (Boolean) -> Unit, onTake: (Int, Int) -> Unit, onClear: () -> Unit, onSetup: () -> Unit, onBack: () -> Unit,
 ) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     var typed by rememberSaveable { mutableStateOf("") }
     val list = rememberLazyListState()
+    val links = LocalUriHandler.current
     // Keeps the newest question on top with the answer growing below it, until the user scrolls on their own.
     val question = turns.indexOfLast { it.fromUser }
     var follow by remember(question) { mutableStateOf(true) }
     val dragged by list.interactionSource.collectIsDraggedAsState()
     LaunchedEffect(dragged) { if (dragged) follow = false }
-    LaunchedEffect(question, turns.size, writing, problem) { if (follow && question >= 0) list.scrollToItem(question) }
+    LaunchedEffect(question, turns.size, writing, asking, problem) { if (follow && question >= 0) list.scrollToItem(question) }
     Column(Modifier.fillMaxSize().imePadding()) {
         BackBar("Assistant", onBack) {
             if (turns.isNotEmpty()) IconButton(onClear) { Icon(Icons.Filled.Refresh, "New chat") }
@@ -122,13 +125,31 @@ fun AssistantScreen(
                         Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh) { Text(t.text, Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) }
                     } else SelectionContainer { Text(remember(t.text) { rich(t.text) }, Modifier.padding(horizontal = 4.dp)) }
                     t.proposals.forEachIndexed { n, p -> ProposalCard(p, n in t.done, measures) { onTake(i, n) } }
+                    if (t.pages.isNotEmpty()) Column {
+                        Text("Looked up", Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.bodySmall, color = muted)
+                        // Phones without a browser throw here.
+                        t.pages.forEach { p -> TextButton({ runCatching { links.openUri(p.url) } }, contentPadding = PaddingValues(horizontal = 4.dp)) { Text("${p.title}, ${p.place.label}") } }
+                    }
                 }
             }
-            if (writing != null) item {
+            if (writing != null && (asking == null || writing.isNotEmpty())) item {
                 Text(
                     if (writing.isEmpty()) if (helper == Helper.GEMINI) "Thinking…" else "Thinking… The first answer takes the longest." else rich(writing).text,
                     Modifier.padding(horizontal = 4.dp).semantics { if (writing.isEmpty()) liveRegion = LiveRegionMode.Polite }, color = if (writing.isEmpty()) muted else MaterialTheme.colorScheme.onSurface,
                 )
+            }
+            if (asking != null) item {
+                Panel {
+                    Column(Modifier.padding(18.dp).semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Can I look this up online?", style = MaterialTheme.typography.titleMedium)
+                        Text("“${asking.words}”")
+                        Text("On ${asking.place.label}. Only these words leave your phone.", color = muted)
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button({ onAllow(true) }) { Text("Allow") }
+                            TextButton({ onAllow(false) }) { Text("No, just answer") }
+                        }
+                    }
+                }
             }
             if (problem != null) item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -193,7 +214,7 @@ fun AssistantSetupScreen(
         BackBar("Assistant options", onBack)
         Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
             SectionTitle("On this phone")
-            Text("Private and free, and works without internet. Slower and less clever than Gemini.", Modifier.padding(start = 4.dp, end = 4.dp, bottom = 10.dp), color = muted)
+            Text("Private and free, and works without internet. Slower and less clever than Gemini. It asks before it looks anything up online.", Modifier.padding(start = 4.dp, end = 4.dp, bottom = 10.dp), color = muted)
             Panel {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     if (!supported) return@Column Text("This doesn't run on this phone.")

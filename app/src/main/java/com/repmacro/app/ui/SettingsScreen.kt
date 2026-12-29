@@ -89,7 +89,7 @@ fun SettingsScreen(
         }
         Text(
             "Packaged products come from Open Food Facts, which anyone can edit, so check anything that looks off against the label. Everyday foods come from the USDA and work offline.\n\n" +
-                "Your diary and workouts stay on this phone, unless you let the assistant show them to Google's Gemini. Search words and barcodes go to Open Food Facts; meals and workouts go to Health Connect only if you connect it. Looking for updates only reads a page on GitHub.",
+                "Your diary and workouts stay on this phone, unless you let the assistant show them to Google's Gemini. Search words and barcodes go to Open Food Facts, and what you allow the assistant to look up goes there or to Wikipedia; meals and workouts go to Health Connect only if you connect it. Looking for updates only reads a page on GitHub.",
             Modifier.padding(start = 4.dp, end = 4.dp, top = 12.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         TextButton(onSetup, Modifier.padding(top = 12.dp)) { Text("Run the first-start setup again") }

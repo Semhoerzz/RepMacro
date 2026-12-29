@@ -12,6 +12,7 @@ import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
+import org.robolectric.shadows.ShadowBuild
 import java.time.LocalDate
 import javax.crypto.KeyGenerator
 
@@ -121,6 +122,59 @@ class AssistantTest : Driver() {
         tap("Try again"); see("Fine now."); assertEquals(1, asked.last().count { it.text == "Next" })
         desc("New chat"); see("Make me a push day")
     }
+    @Test fun asksBeforeLookingUp() {
+        ShadowBuild.setSupportedAbis(arrayOf("arm64-v8a"))
+        val searched = mutableListOf<String>(); val told = mutableListOf<String>(); var hadTool = false
+        var words = listOf("creatine side effects")
+        val pretend = object : Brain {
+            override suspend fun answer(about: String, chat: List<Turn>, tools: List<Tool>, onText: (String) -> Unit): String {
+                hadTool = tools.any { it.name == "look_up" }
+                if (hadTool) words.forEach { told += tools.first { t -> t.name == "look_up" }.run(JSONObject().put("words", it)).toString() }
+                return "Answer ${chat.size}."
+            }
+        }
+        rule.runOnUiThread {
+            vm.chat.brainFor = { pretend }
+            vm.chat.articles = { searched += it; listOf(Article("Creatine", "https://en.wikipedia.org/wiki/Creatine", "Creatine is a compound.")) }
+            val models = vm.chat.models; val f = models::class.java.getDeclaredField("_state").apply { isAccessible = true }
+            @Suppress("UNCHECKED_CAST") (f.get(models) as kotlinx.coroutines.flow.MutableStateFlow<ModelState>).value = ModelState(ready = setOf(PhoneModel.GEMMA))
+            vm.setHelper(Helper.GEMMA); vm.openAssistant()
+        }
+        see("Make me a push day")
+        // Nothing is searched until the user says so.
+        type("Is creatine safe?"); see("Can I look this up online?"); see("creatine side effects"); see("On Wikipedia. Only these words leave your phone."); shot("assistant-ask"); assertTrue(searched.isEmpty())
+        tap("Allow"); see("Answer 1."); see("Creatine, Wikipedia"); shot("assistant-looked-up")
+        assertEquals(listOf("creatine side effects"), searched); assertTrue("compound" in told.single())
+
+        // One no is enough for the whole answer.
+        told.clear(); words = listOf("a", "b")
+        type("And then?"); see("Can I look this up online?"); tap("No, just answer"); see("Answer 3.")
+        assertEquals(1, searched.size); assertTrue(told.size == 2 && told.all { "said no" in it })
+
+        // Twice per answer at most, also when allowed.
+        told.clear(); words = listOf("a", "b", "c")
+        type("More"); see("“a”"); tap("Allow"); see("“b”"); tap("Allow"); see("Answer 5."); assertTrue("enough" in told.last()); assertEquals(3, searched.size)
+
+        // Without a connection it still answers.
+        words = listOf("offline"); rule.runOnUiThread { vm.chat.articles = { throw java.io.IOException() } }; told.clear()
+        type("Offline"); see("“offline”"); tap("Allow"); see("Answer 7."); assertTrue("didn't work right now" in told.single())
+
+        // Stop also takes the question away.
+        type("Stop this"); see("“offline”"); desc("Stop"); rule.waitUntil(5000) { rule.waitForIdle(); vm.chat.asking == null && vm.chat.writing == null }
+
+        // Gemini isn't offered this.
+        rule.runOnUiThread { vm.setHelper(Helper.GEMINI); vm.chat.ask("Hi") }; rule.waitUntil(5000) { rule.waitForIdle(); vm.chat.writing == null && vm.chat.turns.last().text.startsWith("Answer") }; assertFalse(hadTool)
+    }
+
+    @Test fun picksTheRightParagraphs() {
+        val intro = "Creatine is an organic compound that is in muscles and the brain of most animals."
+        val text = "$intro\n\n== History ==\nIt was found a long time ago by a French chemist in Paris, as is well known.\n== Use ==\nLoading phases of twenty grams a day fill the muscles faster than a small dose does.\n== See also ==\nLoading phase, loading phase, loading phase, loading phase, loading."
+        val best = Wikipedia.pick(text, "creatine loading phase")
+        assertEquals("$intro\nLoading phases of twenty grams a day fill the muscles faster than a small dose does.", best)
+        assertTrue(Wikipedia.pick((listOf(intro) + List(50) { "loading $it " + "word ".repeat(300) }).joinToString("\n"), "loading").length < 2300)
+        assertEquals("", Wikipedia.pick("", "x"))
+    }
+
     private fun scrollToKey() = rule.onNode(hasText("Gemini API key")).performScrollTo()
 
     @Test fun under18NoGemini() {

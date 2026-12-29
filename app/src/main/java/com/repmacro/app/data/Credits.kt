@@ -26,5 +26,6 @@ val OTHER_CREDITS = listOf(
     Credit("Barcode scanner", "ZXing and ZXing Android Embedded by their authors", "Apache License 2.0", "https://github.com/journeyapps/zxing-android-embedded", "Apache-2.0.txt"),
     Credit("Assistant on your phone", "Gemma 4 by Google DeepMind, prepared for phones by the LiteRT community on Hugging Face", "Apache License 2.0", "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm", "Apache-2.0.txt"),
     Credit("Engine for that model", "LiteRT-LM by Google, with parts by others", "Apache License 2.0 and the licenses in this text", "https://github.com/google-ai-edge/LiteRT-LM", "litertlm-notices.txt"),
+    Credit("What the assistant looks up", "Wikipedia and its authors, named with each answer", "CC BY-SA 4.0", "https://en.wikipedia.org"),
     Credit("App building blocks", "Android Jetpack by the Android Open Source Project, Kotlin by JetBrains", "Apache License 2.0", "https://github.com/androidx/androidx", "Apache-2.0.txt"),
 )

@@ -99,4 +99,22 @@ class GeminiTest {
         assertEquals("One", withTimeout(5000) { seen.await() })
         withTimeout(3000) { job.cancelAndJoin() }
     }
+
+    /** The same server, now answering like Wikipedia. */
+    @Test fun wikipedia(): Unit = runBlocking {
+        fun page(i: Int, t: String, text: String) = """{"index":$i,"title":"$t","extract":"$text"}"""
+        val intro = "Creatine is a compound that is found in the muscles of animals."
+        val found = """{"query":{"pages":[${page(1, "Creatine", intro)},${page(2, "Kidney", "The kidneys are two organs of the body that filter blood.")},${page(3, "Empty", "")},${page(0, "Creatine kinase", "Creatine kinase is an enzyme of the muscles, brain and kidneys.")},${page(4, "Creatine (word)", "Creatine may refer to: kidneys")}]}}"""
+        val whole = """{"query":{"pages":[{"title":"Creatine","extract":"$intro\\n== Safety ==\\nIn healthy people creatine did not harm the kidneys in studies that were done.\\n== History ==\\nA chemist found it in soup in 1832, a long time ago."}]}}"""
+        val w = Wikipedia("http://127.0.0.1:${server.localPort}")
+        answers += 200 to found; answers += 200 to whole
+        val a = w.find("creatine kidneys & more")
+        assertEquals(listOf("Creatine", "Kidney"), a.map { it.title }); assertTrue("did not harm" in a[0].text); assertEquals(2, asked.size)
+        assertTrue("gsrsearch=creatine+kidneys+%26+more" in asked[0].line); assertTrue(a.any { it.url == "https://en.wikipedia.org/wiki/Creatine" })
+        // Turned away after the search: the introductions are still there. Turned away at once: that's a problem.
+        answers += 200 to found; answers += 429 to "{}"; assertEquals(2, w.find("creatine").size); assertEquals(intro, w.also { answers += 200 to found; answers += 429 to "" }.find("creatine")[0].text)
+        answers += 429 to "{}"; assertTrue(runCatching { w.find("x") }.exceptionOrNull() is java.io.IOException)
+        answers += 200 to """{"batchcomplete":true}"""; assertTrue(w.find("qqqq").isEmpty())
+        answers += 200 to "<html>"; assertTrue(runCatching { w.find("x") }.exceptionOrNull() is java.io.IOException)
+    }
 }
