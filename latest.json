@@ -1,12 +1,12 @@
 {
-  "versionCode": 12,
-  "version": "1.01",
-  "apk": "RepMacro-1.01.apk",
-  "size": 6951151,
-  "sha256": "9e70ea0deb39a8d9bdbaa3946cea6e9425a5e655fd815ccb3fffcfff65f35f27",
+  "versionCode": 13,
+  "version": "1.02",
+  "apk": "RepMacro-1.02.apk",
+  "size": 17148643,
+  "sha256": "fa5d5c9c70311710a674519d440baf9d2997bab611afca0b3081b1b43c5a2dc0",
   "notes": [
-    "Pictures for foods, with credit to their makers",
-    "5,000 more meals, drinks and snacks",
-    "309 more exercises, and more names to find them by"
+    "Export and import your exercises, workouts and past sessions",
+    "An assistant for food and training, with Gemini or a model on your phone",
+    "The download is bigger, because the part that runs the model is built in"
   ]
 }
