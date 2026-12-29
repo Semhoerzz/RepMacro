@@ -1,5 +1,13 @@
 package com.repmacro.app.ui
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.foundation.text.TextAutoSize
 import com.repmacro.app.data.Theme
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.heightIn
@@ -257,17 +265,38 @@ fun <T> Segments(options: List<T>, selected: T, label: (T) -> String, onSelect: 
 fun MealChips(selected: Meal, onSelect: (Meal) -> Unit, modifier: Modifier = Modifier) =
     Pills(listOf(Meal.BREAKFAST, Meal.LUNCH, Meal.DINNER, Meal.SNACK), selected, { it.label }, onSelect, modifier)
 
+/** One line that gets a little smaller rather than losing its last letters. */
+@Composable
+fun FitText(text: String, modifier: Modifier = Modifier, style: TextStyle = LocalTextStyle.current, color: Color = Color.Unspecified, textAlign: TextAlign? = null) =
+    Text(text, modifier, color, autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = style.fontSize), textAlign = textAlign, softWrap = false, maxLines = 1, style = style)
+
+/** Shows a unit behind what was typed, without it becoming part of it. */
+private class UnitAfter(private val unit: String) : VisualTransformation {
+    override fun filter(text: AnnotatedString) = if (text.isEmpty()) TransformedText(text, OffsetMapping.Identity) else TransformedText(
+        text + AnnotatedString(" $unit"),
+        object : OffsetMapping {
+            override fun originalToTransformed(offset: Int) = offset
+            override fun transformedToOriginal(offset: Int) = offset.coerceAtMost(text.length)
+        },
+    )
+    override fun equals(other: Any?) = other is UnitAfter && other.unit == unit
+    override fun hashCode() = unit.hashCode()
+}
+
 @Composable
 fun NumberField(
     label: String, value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier,
     suffix: String? = null, error: String? = null, last: Boolean = false, onDone: () -> Unit = {},
-) {
+) = BoxWithConstraints(modifier.fillMaxWidth()) {
+    // A unit on the right also takes that room from the label, so in a narrow field it follows the number.
+    val narrow = maxWidth / LocalDensity.current.fontScale < 130.dp
     TextField(
         value = value,
         onValueChange = { v -> onChange(v.filter { it.isDigit() || it in ".,/ " }.take(12)) },
-        modifier = modifier.fillMaxWidth(),
-        label = { Text(label, maxLines = 1) },
-        suffix = suffix?.let { { Text(it) } },
+        modifier = Modifier.fillMaxWidth(),
+        label = { FitText(label) },
+        suffix = suffix?.takeIf { !narrow }?.let { { Text(it) } },
+        visualTransformation = if (narrow && suffix != null) UnitAfter(suffix) else VisualTransformation.None,
         isError = error != null,
         supportingText = error?.let { { Text(it) } },
         singleLine = true, shape = FieldShape, colors = fieldColors(),

@@ -1,0 +1,61 @@
+package com.repmacro.app
+
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.*
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.style.TextOverflow
+import com.repmacro.app.data.*
+import org.junit.Assert.*
+import org.junit.Test
+import org.robolectric.annotation.Config
+
+/** No word may lose its end or be split in two, whatever the font. Texts that end in "…" are meant to. */
+@OptIn(ExperimentalTestApi::class)
+class CutOffTest : Driver() {
+    private val found = sortedSetOf<String>()
+
+    private fun look(page: String) {
+        rule.waitForIdle()
+        val font = app.repo.settings.prefs.value.look.let { "${it.theme} ${it.font}" }
+        fun visit(n: SemanticsNode) {
+            val layouts = mutableListOf<TextLayoutResult>()
+            n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
+            for (t in layouts) {
+                val s = t.layoutInput.text.text
+                val cut = t.layoutInput.overflow != TextOverflow.Ellipsis && s.isNotEmpty() &&
+                    (t.multiParagraph.didExceedMaxLines || (0 until t.lineCount).any { t.getLineRight(it) - t.getLineLeft(it) > t.size.width + 2 })
+                val split = (0 until t.lineCount - 1).any { val e = t.getLineEnd(it); e in 1 until s.length && s[e - 1].isLetter() && s[e].isLetter() }
+                if (cut || split) found += "$page | $s | ${if (cut) "cut" else "split"} | $font"
+            }
+            n.children.forEach(::visit)
+        }
+        rule.onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes().forEach(::visit)
+    }
+
+    private fun everywhere() {
+        seed(); var id = 0
+        val cards = Widget.entries.flatMap { w -> w.styles.flatMap { s -> (if (w.wideOnly) listOf(true) else listOf(false, true)).map { wide -> Module(++id, w, s, wide, title = "Group") } } }
+        app.repo.settings.update { it.copy(modules = cards) }
+        see("Dashboard"); rule.waitUntil(10_000) { rule.onAllNodes(hasText("Pull day", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        val looks = AppFont.entries.map { Look(font = it.name) } + Look().with(Theme.ONE_UI)
+        fun each(page: String) = looks.forEach { l -> app.repo.settings.update { it.copy(look = l) }; look(page) }
+        each("Dashboard")
+        tab("Settings"); see("Daily goals"); each("Settings"); shot("cut-settings")
+        for (f in listOf("Protein", "Carbs", "Fat")) rule.onNode(hasSetTextAction() and hasText(f)).performTextClearance()
+        each("Settings, empty"); shot("cut-settings-empty")
+        for ((f, v) in listOf("Protein" to "125", "Carbs" to "225", "Fat" to "67")) rule.onNode(hasSetTextAction() and hasText(f)).performTextInput(v)
+        tab("Workout"); see("My workouts"); each("Workout")
+        tab("Food"); see("kcal left"); each("Food")
+        rule.onAllNodes(hasScrollToNodeAction())[0].performScrollToNode(hasContentDescription("Add to breakfast")); rule.onNodeWithContentDescription("Add to breakfast").performClick()
+        see("New food"); each("Search"); shot("cut-search"); tap("Quick add"); see("Protein"); each("Quick add"); rule.onNodeWithContentDescription("Back").performClick()
+        tap("New food"); see("Protein"); each("New food"); rule.onNodeWithContentDescription("Back").performClick()
+        tap("Porridge"); see("Protein"); each("Amount")
+        assertEquals("", found.joinToString("\n"))
+    }
+
+    @Test @Config(qualifiers = "w360dp-h780dp-xxhdpi") fun commonPhone() = everywhere()
+    @Test @Config(qualifiers = "w411dp-h891dp-xhdpi") fun widePhone() = everywhere()
+    @Test @Config(qualifiers = "w360dp-h780dp-xxhdpi", fontScale = 1.3f) fun largerText() = everywhere()
+}

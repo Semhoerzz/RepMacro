@@ -70,9 +70,9 @@ fun SearchScreen(
                 item {
                     Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         val pad = PaddingValues(horizontal = 8.dp)
-                        OutlinedButton(onScan, Modifier.weight(1f), contentPadding = pad) { Text("Scan", maxLines = 1) }
-                        OutlinedButton(onQuickAdd, Modifier.weight(1f), contentPadding = pad) { Text("Quick add", maxLines = 1) }
-                        OutlinedButton(onCreate, Modifier.weight(1f), contentPadding = pad) { Text("New food", maxLines = 1) }
+                        OutlinedButton(onScan, Modifier.weight(1f), contentPadding = pad) { FitText("Scan") }
+                        OutlinedButton(onQuickAdd, Modifier.weight(1f), contentPadding = pad) { FitText("Quick add") }
+                        OutlinedButton(onCreate, Modifier.weight(1f), contentPadding = pad) { FitText("New food") }
                     }
                 }
                 if (recent.isEmpty()) item {

@@ -207,8 +207,8 @@ private fun BigNumber(value: String, unit: String, modifier: Modifier) = Column(
 private fun Stats(stats: List<Pair<String, String>>) = Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
     stats.forEach { (label, value) ->
         Column(Modifier.weight(1f)) {
-            Text(value, style = MaterialTheme.typography.titleMedium, maxLines = 1)
-            Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+            FitText(value, style = MaterialTheme.typography.titleMedium)
+            FitText(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -326,8 +326,8 @@ private fun Shortcuts(d: DashData, actions: DashActions) {
     val meal = remember { Meal.forHour(LocalTime.now().hour) }
     val running = d.workouts.any { it.session.endedAt == null }
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Button({ actions.onLogFood(meal) }, Modifier.weight(1f).height(52.dp)) { Text("Log ${meal.label.lowercase()}", maxLines = 1) }
-        FilledTonalButton(actions.onWorkout, Modifier.weight(1f).height(52.dp)) { Text(if (running) "Go to workout" else "Start workout", maxLines = 1) }
+        Button({ actions.onLogFood(meal) }, Modifier.weight(1f).height(52.dp)) { FitText("Log ${meal.label.lowercase()}") }
+        FilledTonalButton(actions.onWorkout, Modifier.weight(1f).height(52.dp)) { FitText(if (running) "Go to workout" else "Start workout") }
     }
 }
 
@@ -467,7 +467,7 @@ private fun WeeklyNutrition(d: DashData, onClick: () -> Unit) {
             Row(Modifier.padding(top = 6.dp)) {
                 Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     days.forEach { day ->
-                        Text(day.format(dayLetter), Modifier.weight(1f), textAlign = TextAlign.Center, style = MaterialTheme.typography.labelMedium, color = if (day == d.today) MaterialTheme.colorScheme.onSurface else muted)
+                        FitText(day.format(dayLetter), Modifier.weight(1f), textAlign = TextAlign.Center, style = MaterialTheme.typography.labelMedium, color = if (day == d.today) MaterialTheme.colorScheme.onSurface else muted)
                     }
                 }
                 Spacer(Modifier.width(78.dp * scale))
