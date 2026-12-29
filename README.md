@@ -4,10 +4,11 @@ Android app (8.0 and newer) for tracking calories, macros and strength training.
 
 **Download:** the newest APK is in the [downloads branch](../../tree/downloads).
 
-- **Packaged food:** text search and barcode scan through Open Food Facts.
-- **Everyday food:** 8,789 USDA foods built into the app, with household portions, usable offline.
+- **Packaged food:** text search and barcode scan through Open Food Facts, with product photos.
+- **Everyday food:** 8,789 basic foods and 5,022 meals, drinks and snacks from the USDA built into the app, with household portions, usable offline.
+- **Food pictures:** most everyday foods come with a photo; product photos load when you see them and stay in the cache (`data/Pictures.kt`).
 - **Amounts:** g, oz, lb, kg, ml, fl oz, cups, spoons, servings, whole packs and USDA portions. Decimals work with a dot or a comma.
-- **Training sessions:** warm-up sets, sets, reps and weights (kg or lb) for 736 built-in exercises or your own, last time's numbers next to each set, a rest timer, history and repeat.
+- **Training sessions:** warm-up sets, sets, reps and weights (kg or lb) for 1,045 built-in exercises or your own, last time's numbers next to each set, a rest timer, history and repeat.
 - **My workouts:** put together, named and edited in advance, then started with every set ready to fill in (`ui/RoutineScreen.kt`).
 - **Muscle map:** weekly sets per muscle on a front and back body. A set counts 1 for the main muscles and 0.5 for helpers, a warm-up set doesn't count; the zones start at 6 and 13 sets (`Volume` in `data/Training.kt`).
 - **First-start setup:** units, body data, activity and goal, then suggested daily goals (Mifflin-St Jeor, `data/Plan.kt`), look, reminders. Can be skipped and repeated.
@@ -63,7 +64,9 @@ reminders then still arrive, just less punctually. Health Connect access also ne
 - `notify/`: reminders and the rest timer
 - `ui/`: Compose screens
 - `tools/build_usda.py`: regenerates `assets/usda.tsv` from the USDA SR28 text files
-- `tools/build_exercises.py`, `tools/build_body.js`: regenerate `assets/exercises.tsv` and `assets/body.tsv`
+- `tools/build_dishes.py`: regenerates `assets/dishes.tsv` from the USDA survey foods (FNDDS) CSV files
+- `tools/build_pictures.py`: fetches the food pictures (`tools/food_photos.tsv` names the photos, `tools/food_pictures.txt` which food gets which) and adds them to both food lists. Run it after either of the two above
+- `tools/build_exercises.py`, `tools/build_body.js`: regenerate `assets/exercises.tsv` and `assets/body.tsv`. RepMacro's own exercises are in `tools/more_exercises.txt`, extra search words in `tools/exercise_names.txt`
 
 ## License
 
@@ -72,5 +75,6 @@ see [LICENSE](LICENSE). It comes with no warranty. You may use, change and share
 
 This covers the app's own code. The parts below were made by others and keep their own licenses.
 
-Data: Open Food Facts (Open Database License); USDA National Nutrient Database for Standard Reference, release 28 (public domain). Exercises: Free Exercise DB (public domain).
+Data: Open Food Facts (Open Database License, photos CC BY-SA 3.0); USDA National Nutrient Database for Standard Reference, release 28, and Food and Nutrient Database for Dietary Studies 2021-2023 (public domain). Exercises: Free Exercise DB (public domain) and RepMacro's own.
+Pictures of everyday foods: Flickr photos from Open Images (CC BY 2.0) and Wikimedia Commons, cropped and made smaller; each author and license is in `assets/licenses/food-pictures.txt`.
 Body drawing: react-native-body-highlighter (MIT). Fonts: DM Sans, Atkinson Hyperlegible Next, Lexend, Nunito, Space Grotesk and Lora (SIL Open Font License); Alte Haas Grotesk by Yann Le Coroller (freeware, must be passed on with its text file), Walkway by Graham Meade (listed as 100% free on dafont.com, no license text) and Mayonice by Khurasan (free for personal and commercial use). The app lists all of this under Settings > Credits (`data/Credits.kt`). All licenses are in `assets/licenses`.

@@ -355,6 +355,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 .distinctUntilChanged().conflate().collect { live.refresh() }
         }
         viewModelScope.launch { live.rest.collect { rest = it } }
+        viewModelScope.launch { repo.addMissingPictures() }
     }
 
     private fun train(block: suspend () -> Unit) = act { setLock.withLock { block() } }

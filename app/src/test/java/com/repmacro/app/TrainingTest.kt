@@ -133,13 +133,14 @@ class TrainingTest {
     @Test fun diarySurvivesTheUpdateFrom1() = diarySurvives(1)
     @Test fun diarySurvivesTheUpdateFrom2() = diarySurvives(2)
     @Test fun diarySurvivesTheUpdateFrom3() = diarySurvives(3)
+    @Test fun diarySurvivesTheUpdateFrom4() = diarySurvives(4)
     /** Phones out there hold these versions. Changing one, or leaving out the way up from it, would lose people's data. */
     @Test fun everyReleasedDatabaseCanBeUpdated() {
-        val released = mapOf(3 to "46986af3c13c6b4f076e8010de874ba8", 4 to "99718d8c1de94d99d31161f6954262dc")
+        val released = mapOf(3 to "46986af3c13c6b4f076e8010de874ba8", 4 to "99718d8c1de94d99d31161f6954262dc", 5 to "8bb459ba8cea90c2726fb618fc12ec31")
         fun schema(v: Int) = JSONObject(File("schemas/com.repmacro.app.data.MacroDb/$v.json").readText()).getJSONObject("database")
         released.forEach { (v, hash) -> assertEquals("version $v is on phones: add a new version instead of changing it", hash, schema(v).getString("identityHash")) }
         val now = db.openHelper.readableDatabase.version
-        assertEquals("each older version needs a diarySurvivesTheUpdate test, then goes here", 4, now)
+        assertEquals("each older version needs a diarySurvivesTheUpdate test, then goes here", 5, now)
         assertEquals((1..now).toList(), File("schemas/com.repmacro.app.data.MacroDb").list()!!.map { it.removeSuffix(".json").toInt() }.sorted())
     }
     private fun diarySurvives(version: Int) {
@@ -173,15 +174,16 @@ class TrainingTest {
             if (version >= 3) {
                 old.execSQL("INSERT INTO sessions VALUES (7, 'workout-a', 'Push', 1000, 2000, 2000, 1)")
                 old.execSQL("INSERT INTO session_exercises VALUES (8, 7, 0, 'bench', 'Bench', 'CHEST', 'TRICEPS')")
-                old.execSQL("INSERT INTO sets VALUES (9, 8, 0, 62.5, 8, 1)")
+                old.execSQL("INSERT INTO sets (id, exerciseId, position, weightKg, reps, done) VALUES (9, 8, 0, 62.5, 8, 1)")
                 old.execSQL("INSERT INTO routines VALUES (3, 'Push day')")
-                old.execSQL("INSERT INTO routine_exercises VALUES (4, 3, 0, 'bench', 'Bench', 'CHEST', 'TRICEPS', 5)")
+                old.execSQL("INSERT INTO routine_exercises (id, routineId, position, exerciseKey, name, primaryMuscles, secondaryMuscles, sets) VALUES (4, 3, 0, 'bench', 'Bench', 'CHEST', 'TRICEPS', 5)")
             }
         }
         val updated = MacroDb.open(ctx)
         runBlocking {
             val e = updated.dao().allOn(today).single()
             assertEquals("Oats", e.info.name)
+            assertNull("nobody looked for a picture yet", e.info.image)
             assertEquals(380.0, e.nutrients.kcal, 0.001)
             assertEquals(1, updated.dao().allFoods().size)
             if (version >= 3) {
@@ -197,10 +199,24 @@ class TrainingTest {
         updated.close()
     }
 
+    @Test fun moreExercises() = runTest {
+        val lib = ExerciseLibrary(ctx)
+        val all = lib.search("", emptyList(), null)
+        assertEquals(1045, all.size)
+        assertEquals("ids are stored with workouts", all.size, all.map { it.key }.toSet().size)
+        assertEquals("the first 736 keep theirs", 736, all.count { !it.key.startsWith("rm-") })
+        assertTrue(all.none { e -> e.primary.isEmpty() || e.primary.any { it in e.secondary } })
+        for ((q, name) in mapOf(
+            "bulgarian split squat" to "Bulgarian Split Squat", "pec deck" to "Butterfly", "overhead press" to "Standing Military Press", "RDL" to "Romanian Deadlift", "pendlay" to "Pendlay Row",
+            "nordic" to "Nordic Hamstring Curl", "bench press" to "Barbell Bench Press - Medium Grip", "squat" to "Barbell Squat", "side plank" to "Side Plank Hip Dip", "hip thrust" to "Barbell Hip Thrust",
+        )) lib.search(q, emptyList(), null).let { r -> assertTrue("$q: ${r.take(6).map { it.name }}", r.take(6).any { it.name == name }) }
+        assertTrue(lib.search("bicycle crunch", emptyList(), null).any { it.name == "Air Bike" })
+    }
+
     @Test fun exerciseLibrary() = runTest {
         val lib = ExerciseLibrary(ctx)
         val all = lib.search("", emptyList(), null)
-        assertEquals(736, all.size)
+        assertEquals(1045, all.size)
         assertTrue(all.first().common && all.all { it.primary.isNotEmpty() })
         assertEquals("every muscle can be trained", Muscle.entries.toSet(), all.flatMap { it.primary }.toSet())
         assertTrue(lib.search("bench press", emptyList(), null).first().name.contains("Bench Press"))

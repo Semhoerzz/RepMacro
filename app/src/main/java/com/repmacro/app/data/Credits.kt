@@ -18,9 +18,10 @@ val FONT_CREDITS = listOf(
 )
 
 val OTHER_CREDITS = listOf(
-    Credit("Packaged foods", "Open Food Facts and its volunteers", "Open Database License", "https://world.openfoodfacts.org"),
-    Credit("Everyday foods", "U.S. Department of Agriculture, National Nutrient Database, release 28", "Public domain", "https://fdc.nal.usda.gov"),
-    Credit("Exercises", "Free Exercise DB by yuhonas", "Public domain", "https://github.com/yuhonas/free-exercise-db"),
+    Credit("Packaged foods and their photos", "Open Food Facts and its volunteers", "Data: Open Database License. Photos: CC BY-SA 3.0", "https://world.openfoodfacts.org"),
+    Credit("Everyday foods", "U.S. Department of Agriculture, National Nutrient Database (release 28) and survey foods (FNDDS 2021-2023)", "Public domain", "https://fdc.nal.usda.gov"),
+    Credit("Pictures of everyday foods", "Photographers who share their work on Flickr (found through Open Images) and Wikimedia Commons, all named in the list", "CC BY 2.0 and other free licenses, named with each picture", "https://storage.googleapis.com/openimages/web/index.html", "food-pictures.txt"),
+    Credit("Exercises", "Free Exercise DB by yuhonas, with additions for RepMacro", "Public domain", "https://github.com/yuhonas/free-exercise-db"),
     Credit("Body drawing", "react-native-body-highlighter by Hicham Elabbassi", "MIT License", "https://github.com/HichamELBSI/react-native-body-highlighter", "body-highlighter-LICENSE.txt"),
     Credit("Barcode scanner", "ZXing and ZXing Android Embedded by their authors", "Apache License 2.0", "https://github.com/journeyapps/zxing-android-embedded", "Apache-2.0.txt"),
     Credit("App building blocks", "Android Jetpack by the Android Open Source Project, Kotlin by JetBrains", "Apache License 2.0", "https://github.com/androidx/androidx", "Apache-2.0.txt"),

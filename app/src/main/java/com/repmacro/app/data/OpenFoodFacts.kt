@@ -22,6 +22,12 @@ class OpenFoodFacts {
         return json.optJSONObject("product")?.let(::parseProduct)
     }
 
+    /** Blank when the product has no photo. */
+    suspend fun photo(code: String): String {
+        val body = get("$BASE/api/v2/product/${enc(code)}.json?fields=image_front_small_url", notFoundIsNull = true) ?: return ""
+        return JSONObject(body).optJSONObject("product")?.photo().orEmpty()
+    }
+
     suspend fun search(query: String): List<FoodInfo> {
         val q = enc(query.trim())
         // Search-a-licious is the current text search; the older endpoint covers its outages.
@@ -58,9 +64,9 @@ class OpenFoodFacts {
     companion object {
         private const val BASE = "https://world.openfoodfacts.org"
         private const val SEARCH = "https://search.openfoodfacts.org"
-        private const val USER_AGENT = "RepMacro/1.0 (Android)"
+        const val USER_AGENT = "RepMacro/1.01 (Android)"
         private const val FIELDS = "code,product_name,product_name_en,generic_name,brands,quantity," +
-            "serving_size,serving_quantity,serving_quantity_unit,product_quantity,product_quantity_unit,nutriments"
+            "serving_size,serving_quantity,serving_quantity_unit,product_quantity,product_quantity_unit,nutriments,image_front_small_url"
 
         private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
 
@@ -116,8 +122,11 @@ class OpenFoodFacts {
                     (per100("sodium") ?: per100("salt")?.div(2.5))?.times(1000),
                 ),
                 portions = portions,
+                image = p.photo(),
             )
         }
+
+        private fun JSONObject.photo() = text("image_front_small_url").takeIf(Pictures::isProductPhoto).orEmpty()
 
         /** Fields arrive as a string, a number, or (from the search service) a list of strings. */
         private fun JSONObject.text(key: String): String = when (val v = opt(key)) {

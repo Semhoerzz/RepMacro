@@ -134,9 +134,10 @@ private fun FoodRow(info: FoodInfo, food: Food?, starred: Boolean, onClick: () -
     else measures.reference(info.base)
     val n = info.per100 * (qty / 100)
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 4.dp, vertical = 12.dp),
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 4.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        FoodPicture(info.image, 48.dp)
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (starred) Icon(Icons.Filled.Star, "Starred", Modifier.size(16.dp))

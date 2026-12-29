@@ -57,8 +57,11 @@ object Volume {
 data class Exercise(
     val key: String, val name: String, val equipment: String,
     val primary: List<Muscle>, val secondary: List<Muscle>, val common: Boolean = false,
+    /** Other names to find it by. */
+    val alsoCalled: String = "",
 ) {
     internal val words: List<String> by lazy { tokens("$name $equipment") }
+    internal val allWords: List<String> by lazy { words + tokens(alsoCalled) }
 }
 
 @Entity(tableName = "exercises")
@@ -186,7 +189,7 @@ fun List<Workout>.previousSets(exerciseKey: String, before: Session): List<WorkS
         .firstNotNullOfOrNull { w -> w.exercises.firstOrNull { it.exercise.exerciseKey == exerciseKey && it.done.isNotEmpty() }?.sets?.filter { it.done } }
         .orEmpty()
 
-/** Bundled list of 736 exercises from free-exercise-db (public domain). */
+/** Bundled list of exercises: free-exercise-db (public domain) and RepMacro's own additions. */
 class ExerciseLibrary(private val context: Context) {
     private val builtIn: List<Exercise> by lazy {
         context.assets.open("exercises.tsv").bufferedReader().useLines { it.mapNotNull(::parseExercise).toList() }
@@ -201,7 +204,7 @@ fun parseExercise(line: String): Exercise? {
     val c = line.split('\t')
     if (c.size < 6) return null
     fun muscles(s: String) = s.split(',').filter { it.isNotEmpty() }.map(Muscle::valueOf)
-    return Exercise(c[0], c[1], c[2], muscles(c[3]), muscles(c[4]), c[5] == "1")
+    return Exercise(c[0], c[1], c[2], muscles(c[3]), muscles(c[4]), c[5] == "1", c.getOrElse(6) { "" })
 }
 
 fun searchExercises(all: List<Exercise>, query: String, group: MuscleGroup?): List<Exercise> {
@@ -209,7 +212,7 @@ fun searchExercises(all: List<Exercise>, query: String, group: MuscleGroup?): Li
     val q = tokens(query)
     fun lead(e: Exercise) = if (e.key.startsWith("custom-")) 0 else if (e.common) 1 else 2
     if (q.isEmpty()) return pool.sortedWith(compareBy({ lead(it) }, { it.name }))
-    return pool.mapNotNull { e -> score(e.words, q)?.let { (if (e.common) it - 25 else it) to e } }
+    return pool.mapNotNull { e -> (score(e.words, q) ?: score(e.allWords, q))?.let { (if (e.common) it - 25 else it) to e } }
         .sortedWith(compareBy({ it.first }, { it.second.name.length })).map { it.second }
 }
 

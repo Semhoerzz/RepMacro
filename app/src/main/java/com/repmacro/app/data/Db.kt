@@ -32,9 +32,13 @@ data class FoodInfo(
     val base: Base = Base.GRAM,
     @Embedded val per100: Nutrients,
     val portions: List<Portion> = emptyList(),
+    /** See [Pictures]. Blank when there is none, null while nobody looked. */
+    val image: String? = null,
 ) {
     val units: List<Portion> get() = Units.optionsFor(base, portions)
 }
+
+data class FoodCode(val code: String, val source: Source)
 
 /** A food the user logged, starred or created. */
 @Entity(tableName = "foods", indices = [Index("code"), Index("lastUsed")])
@@ -134,6 +138,17 @@ interface MacroDao {
     @Query("SELECT * FROM foods WHERE favorite = 1 OR lastUsed > 0 ORDER BY favorite DESC, lastUsed DESC LIMIT 60")
     fun recentFoods(): Flow<List<Food>>
 
+    /** Foods from before the app had pictures. */
+    @Query("SELECT code, source FROM (SELECT code, source, image, lastUsed AS at FROM foods UNION ALL SELECT code, source, image, eatenAt AS at FROM entries) WHERE image IS NULL AND code != '' AND source IN ('USDA', 'OFF') GROUP BY code, source ORDER BY MAX(at) DESC")
+    suspend fun withoutPicture(): List<FoodCode>
+    @Query("UPDATE foods SET image = :image WHERE code = :code AND source = :source AND image IS NULL") suspend fun setFoodPicture(code: String, source: Source, image: String)
+    @Query("UPDATE entries SET image = :image WHERE code = :code AND source = :source AND image IS NULL") suspend fun setEntryPicture(code: String, source: Source, image: String)
+    @Transaction
+    suspend fun setPicture(food: FoodCode, image: String) {
+        setFoodPicture(food.code, food.source, image)
+        setEntryPicture(food.code, food.source, image)
+    }
+
     @Query("SELECT * FROM foods") suspend fun allFoods(): List<Food>
 
     @Query("SELECT * FROM foods WHERE code = :code AND source = :source LIMIT 1")
@@ -222,7 +237,7 @@ interface TrainingDao {
         Session::class, SessionExercise::class, WorkSet::class, CustomExercise::class,
         Routine::class, RoutineExercise::class,
     ],
-    version = 4, exportSchema = true, autoMigrations = [AutoMigration(1, 2), AutoMigration(2, 3), AutoMigration(3, 4)],
+    version = 5, exportSchema = true, autoMigrations = [AutoMigration(1, 2), AutoMigration(2, 3), AutoMigration(3, 4), AutoMigration(4, 5)],
 )
 @TypeConverters(Converters::class)
 abstract class MacroDb : RoomDatabase() {

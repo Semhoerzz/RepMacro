@@ -1,0 +1,591 @@
+# Which picture a food gets. The first line that fits the lower-case name wins, so dishes come before their ingredients.
+# picture | "photo": the one in food_photos.tsv. Else the Wikipedia article whose main picture is used, or File:… on Wikimedia Commons | pattern (from the start of the name; what follows ~ fits anywhere)
+# "-" means no picture, "=" the same as elsewhere in this list.
+- | - | baby|infant|child formula|toddler|usda commodity food|milk, human|sauce,.*enchilada|lemon grass|grape leaves|olive loaf|pickle and pimiento|mustard spinach|garlic sauce|salsify|taro (leaves|shoots)|seeds?, .*(flour|meal)|~water ?chestnut
+- | - | custard-apple|(lamb|veal|beef|pork),? .*(brain|\blungs?\b|spleen|pancreas|thymus|tripe)|nuts, formulated
+creamer | photo | cream substitute
+cocktail | photo | cape cod
+maple-syrup | Maple syrup | ~pancake syrup|table syrup
+ranch | Ranch dressing | creamy dressing
+cookie | photo | cookies?, peanut butter sandwich
+oatmeal | photo | ~instant oatmeal
+pickle | photo | pickle relish
+milkshake | photo | ~\b(vanilla|chocolate|strawberry) shakes?\b
+ice-cream | photo | ~ice cream, soft serve|ice cream bar.*nugget
+yogurt | photo | ~soy yogurt
+martini | photo | ~\bvodka\b(?!.*sauce)|^gin\b
+beef-stew | photo | beef(,| and| with) (rice|noodles|potatoes|vegetables)(?!.*soy-based)
+stir-fry | photo | (chicken|turkey|pork|chicken or turkey)(,| and| with) (rice|noodles|vegetables|potatoes)
+pasta | photo | tuna noodle
+bun | photo | rolls?, .*(hamburger|hot ?dog)
+steak | photo | steak\b|beef.*\bsteaks?\b(?!.*(ground|sauce))
+gravy | photo | gravy
+olive-oil | photo | ~olive oil|oil, olive
+cooking-oil | photo | oil,|fish oil|~(?<!with )(?<!in )(?<!or )\boil$
+arugula | photo | ~arugula
+sesame | photo | seeds?, sesame|~tahini
+# Dishes
+pizza | photo | ~\bpizza\b(?! (sauce|rolls))
+calzone | photo | calzone
+burrito | photo | ~\bburrito(?! bowl)|chimichanga
+burrito-bowl | photo | burrito bowl
+taco | photo | ~\btaco(s|)\b(?! (sauce|shell|seasoning|filling))
+nachos | photo | ~\bnachos?\b
+quesadilla | photo | ~quesadilla
+enchilada | photo | ~\benchiladas?\b(?! sauce)
+tamale | photo | ~\btamales?\b
+taquito | photo | taquito
+fajita | photo | ~fajitas?\b
+gordita | Gordita | gordita
+pupusa | photo | ~pupusa
+empanada | photo | empanada
+cheeseburger | photo | ~cheeseburger|whopper.*with cheese|big mac|mcdouble|quarter pounder with cheese|double cheese ?burger
+hamburger | photo | ~\bhamburger(?! (bun|helper|roll))|whopper|quarter pounder|slider|(turkey|chicken) burger
+veggie-burger | photo | ~veggie ?burger|soyburger|veggie patt|black bean burger|garden burger
+hot-dog-bun | photo | ~hot ?dog sandwich|chili hot dog|fast foods, hotdog|fast food.*hot ?dog
+corn-dog | photo | ~corn ?dogs?\b
+chicken-sandwich | photo | ~chicken fillet (sandwich|biscuit)|chicken sandwich|mcchicken|chicken.*(filet|fillet).*sandwich
+blt | photo | ~bacon.*lettuce.*tomato sandwich|\bblt\b
+grilled-cheese | photo | ~(grilled )?cheese sandwich
+cheesesteak | photo | ~cheese ?steak|philly
+club-sandwich | photo | ~club sandwich|(turkey|ham|roast beef|corned beef|bologna|salami|multiple meat|turkey and ham|chicken deli).* sandwich
+pbj | Peanut butter and jelly sandwich | ~peanut butter (and jelly )?sandwich|jelly sandwich|butter and jelly sandwich
+submarine | photo | ~sandwich or sub\b|submarine sandwich|subway,
+gyro | photo | gyro
+tuna-sandwich | photo | ~tuna (salad )?sandwich
+fish-sandwich | photo | ~fish (cake )?sandwich|filet-o-fish
+egg-sandwich | photo | ~egg (white )?sandwich|egg mcmuffin|biscuit sandwich|muffin sandwich|english muffin,? with (egg|cheese)|breakfast sandwich|with egg.*biscuit|biscuit, with egg|mcgriddles
+sandwich-other | photo | ~^(?!.*(cookie|cracker|ice cream|spread|sandwich-type)).*\bsandwich\b
+bruschetta | photo | bruschetta
+lasagna | photo | ~lasagna
+mac-cheese | photo | macaroni (or noodles|and cheese)|~mac(aroni)? (and|&|n') ?cheese
+ravioli | photo | ~ravioli
+tortellini | photo | ~tortellini
+gnocchi | photo | gnocchi
+carbonara | photo | ~pasta with cream sauce|alfredo(?!.*sauce$)
+spaghetti-bolognese | photo | ~pasta with tomato-based sauce and meat|spaghetti with meat|pasta with meat sauce|beef macaroni
+pasta-tomato | photo | ~pasta with (tomato|sauce)|spaghetti.*(tomato|sauce)(?!.*ready-to-serve)|spaghettios
+pasta-salad | photo | ~(macaroni|pasta).* salad
+- | - | stuffed shells|manicotti|cannelloni
+fried-rice | photo | ~\bfried rice|rice, fried
+lo-mein | photo | lo mein
+chow-mein | photo | ~chow mein|chow fun|yat ga mein
+pad-thai | photo | pad thai
+sushi | photo | sushi
+egg-roll | photo | egg rolls?\b
+spring-roll | photo | roll with meat and/or shrimp
+dumpling | photo | ~wonton(?! wrapper)|potsticker|dumpling
+bao | photo | bao bun
+biryani | photo | biryani
+paella | photo | ~paella
+jambalaya | photo | jambalaya
+bibimbap | photo | bibimbap
+tteokbokki | Tteokbokki | dukboki
+congee | photo | congee
+curry | photo | ~\bcurry\b(?! powder)
+palak-paneer | photo | palak paneer|channa saag
+dal | photo | sambar|lentil curry
+samosa | photo | samosa
+pakora | photo | pakora
+dosa | Dosa (food) | dosa
+idli | Idli | idli
+falafel | photo | falafel
+hummus | photo | ~hummus
+tzatziki | photo | tzatziki
+guacamole | photo | ~guacamole
+sweet-sour | photo | ~sweet and sour (pork|chicken|shrimp|beef|sauce)|with sweet and sour
+kung-pao | photo | ~kung pao
+general-tso | photo | ~general tso|orange chicken|sesame chicken
+beef-broccoli | photo | beef and broccoli
+teriyaki | photo | ~teriyaki(?! sauce)
+stir-fry | photo | ~soy-based sauce
+ramen | photo | ramen|soup, ramen|~ramen noodle
+chicken-noodle-soup | photo | ~chicken.*(noodle|rice).* soup|soup, chicken|campbell's.*chicken.*(noodle|rice)
+clam-chowder | photo | ~chowder
+tomato-soup | photo | ~soup, tomato|tomato soup|campbell's.*tomato soup
+minestrone | photo | ~minestrone
+pea-soup | photo | ~split pea.* soup|soup, (split )?pea\b|campbell's.*pea
+lentil-soup | photo | ~soup, lentil|lentil soup
+onion-soup | photo | ~soup, onion|onion soup
+mushroom-soup | photo | ~(soup, )?cream of mushroom|soup, mushroom
+miso-soup | photo | ~soup, miso|miso soup
+broth | photo | broth|bouillon|~soup.*(broth|bouillon|stock)|\bbroth$
+vegetable-soup | photo | ~\bsoups?\b|campbell's(?!.*(juice|beans))
+chili | photo | ~\bchili (with|con carne|beans)|^chili\b(?! (sauce|powder|pepper))|chili,
+beef-stew | photo | ~(?<!for )\bstew\b|stewed (beef|meat)
+meatloaf | photo | ~meat ?loaf
+meatball | photo | ~meatballs?\b
+salisbury | photo | ~salisbury steak
+pot-pie | photo | ~pot ?pie
+shepherds-pie | photo | ~shepherd'?s pie
+stuffed-pepper | photo | ~stuffed pepper|chiles rellenos|peppers?, stuffed
+caesar-salad | photo | ~caesar salad
+greek-salad | photo | ~greek salad
+cobb-salad | photo | ~cobb salad|garden salad
+potato-salad | photo | ~potato salad
+coleslaw | photo | ~cole ?slaw|slaw salad
+tuna-salad | photo | ~tuna salad
+egg-salad | Egg salad | egg salad
+chicken-salad | photo | ~chicken(?: or turkey)? salad
+fruit-salad | photo | ~fruit (salad|cocktail)
+salad | photo | ~lettuce, salad|\bsalad\b(?! dressing)(?!.*dressing)|seven-layer
+fish-sticks | Fish finger | ~fish,? (sticks?|portions and sticks|fingers?)
+nuggets | Chicken nugget | ~(?<!grain )nuggets?\b
+chicken-tenders | photo | ~(chicken|tenders?).*(tenders?|strips)\b|popcorn chicken
+wings | photo | ~chicken "?wings|hot wings|chicken wing
+fried-chicken | photo | ~(kfc|popeyes).*(chicken|breast|thigh|drumstick|wing)|fast foods?, fried chicken|chicken.*(fried|breaded|batter)
+calamari | photo | ~squid|calamari
+sauerkraut | photo | sauerkraut
+kimchi | photo | ~kimchi
+quiche | photo | ~quiche
+omelet | photo | ~omelet
+scrambled-eggs | photo | ~scrambled
+fried-egg | photo | eggs?,.*fried
+boiled-egg | photo | eggs?,.*(boiled|poached)
+egg | photo | eggs?,|egg white|(duck|goose|quail) egg|egg substitute|egg mix
+souffle | photo | ~souffle
+fried-plantain | photo | plantains?.*(fried|cooked)|tostone
+# Bread and breakfast
+bagel | photo | bagels?\b(?! chips)
+croissant | photo | croissants?
+english-muffin | photo | ~english muffin|muffin, english
+blueberry-muffin | photo | ~\bmuffins?\b
+donut | photo | ~dough ?nut|beignet
+danish | photo | ~danish pastry|pan dulce|pastry, (?!puff)
+cinnamon-roll | photo | ~cinnamon (bun|roll)|sweet rolls?|roll, sweet
+churro | photo | churro
+coffee-cake | photo | ~coffee ?cake
+potato-pancake | photo | potato pancake
+pancake | photo | pancakes?\b|~pancake
+waffle | photo | ~\bwaffles?\b
+french-toast | photo | ~french toast
+crepe | photo | crepe
+granola-bar | photo | ~granola bar|cereal bar|breakfast bar|nutrition bar|formulated bar|clif|snack bar|bars?, .*granola
+oatmeal | photo | oatmeal|~\boats?\b(?!.*(bran|bread|cookie|milk|cluster|ready-to-eat|flour))
+grits | Grits | ~\bgrits\b|cornmeal mush
+muesli | photo | ~muesli
+granola | photo | ~\bgranola\b
+corn-flakes | photo | ~corn ?flakes
+cereal | photo | cereals?\b
+garlic-bread | photo | garlic bread
+banana-bread | photo | ~banana bread|bread, banana
+cornbread | photo | ~corn ?bread(?! stuffing)|corn pone|johnnycake|hush ?pupp
+naan | photo | ~\bnaan
+pita | Pita | ~\bpita\b(?! chips)
+focaccia | photo | focaccia
+baguette | photo | ~french or vienna|baguette|bread, french
+rye-bread | photo | bread, (rye|pumpernickel)
+wholewheat-bread | photo | bread, (whole|wheat|multi|reduced-calorie, (wheat|oat)|oat|cracked)|rolls?,.*(whole|wheat|multi)
+stuffing | photo | ~stuffing|dressing with
+breadsticks | photo | ~bread ?sticks
+breadcrumbs | Bread crumbs | bread ?crumbs
+croutons | Crouton | croutons
+toast | photo | bread.*toasted
+white-bread | photo | bread\b
+bun | photo | rolls?,|rolls\b
+biscuit | photo | biscuits?\b
+scone | photo | scone
+corn-tortilla | Corn tortilla | ~tortillas?,.*corn(?!.*chips)
+flour-tortilla | Flour tortilla | tortillas?(?! chips)
+- | - | ~taco shell
+- | - | phyllo|puff pastry
+pie-crust | photo | pie crust|pie shell
+# Sweets
+brownie | photo | ~brownies?\b
+cheesecake | photo | ~cheese ?cake
+tiramisu | photo | tiramisu
+baklava | photo | baklava
+carrot-cake | photo | ~carrot cake|cake.*carrot
+chocolate-cake | photo | ~cake.*(chocolate|devil)
+sponge-cake | photo | ~cake.*(sponge|yellow|white|pound|angel)
+cupcake | photo | ~cupcake
+cake | photo | cakes?\b(?! made)|snack cake|ice cream cake
+apple-pie | photo | ~pie.*apple|apple pie(?! filling)
+pumpkin-pie | photo | ~pie.*pumpkin
+pecan-pie | photo | ~pie.*pecan
+lemon-pie | photo | ~pie.*lemon(?!.*filling)
+cherry-pie | photo | pie, (cherry|blueberry|berry|peach|raspberry|strawberry|blackberry|fried)
+key-lime | photo | ~key lime pie|pie.*lime
+cream-pie | photo | pie\b(?! filling)
+cobbler | photo | cobbler|crisp,
+strudel | photo | strudel
+tart | photo | ~toaster pastr|pop-tart|breakfast tart
+oreo | photo | ~cookies?.*sandwich|oreo
+oatmeal-cookie | photo | ~cookies?.*oatmeal|oatmeal.*cookie
+pb-cookie | photo | ~cookies?.*peanut butter
+sugar-cookie | photo | ~cookies?.*sugar(?!.*(free|wafer))(?<!reduced sugar)
+shortbread | photo | ~cookies?.*shortbread
+gingerbread | photo | ~ginger ?(bread|snap)
+fig-roll | Fig roll | ~fig bar|cookies?,.*fig
+graham | photo | ~graham cracker
+marie | photo | marie biscuit
+cookie | photo | ~cookies?\b
+rice-cake | Puffed rice cake | ~rice ?cakes?\b|popcorn cake
+rice-crispy | photo | ~rice (krispies|crisp) treat
+ice-sundae | photo | ~sundae|banana split
+ice-cone | photo | ~ice cream cones?|frozen yogurt cone|soft serve
+ice-sandwich | photo | ~ice cream (cookie )?sandwich
+ice-bar | photo | ~ice cream bar|frozen yogurt bar|ice cream candy bar|fudgesicle|creamsicle
+popsicle | photo | ~popsicle|ice pop|freezer pop|frozen fruit juice bar|juice bar
+sorbet | photo | ~sorbet|sherbet|italian ice|snow cone
+frozen-yogurt | photo | ~frozen yogurt
+ice-cream | photo | ~ice creams?\b|gelato
+milkshake | photo | ~milk ?shakes?|shake, fast food|frappuccino
+jello | photo | ~gelatin
+creme-brulee | photo | creme brulee
+flan | photo | flan|egg custards?|custard
+rice-pudding | photo | ~pudding.*rice|rice pudding|firni
+chocolate-pudding | photo | ~pudding.*chocolate|mousse
+pudding | Custard | ~\bpuddings?\b
+marshmallow | photo | ~marshmallow
+gummy | photo | ~gumm(y|i)|jelly ?beans?|gumdrop|fruit snack|skittles|starburst
+lollipop | photo | ~hard candy|candies, hard|lollipop|butterscotch
+fudge | photo | candies,.*fudge|fudge
+caramel | Caramel candy | ~candies, caramel|\bcaramels\b
+dark-chocolate | Dark chocolate | ~dark chocolate|chocolate, dark|baking chocolate|semisweet
+white-chocolate | White chocolate | ~white chocolate
+snickers | photo | ~snickers
+mms | photo | ~m&m
+peanut-cup | photo | ~reese
+kitkat | photo | ~kit kat
+milk-chocolate | photo | ~candies.*chocolate|chocolate candy|milk chocolate(?! (milk|drink|syrup))|hershey|twix|mars |milky way|candy bar|nestle.*(crunch|butterfinger)
+candy | photo | cand(y|ies)\b
+gum | Chewing gum | ~chewing gum
+# Snacks
+tortilla-chips | photo | ~tortilla chips|corn chips|bean chips
+cheese-puffs | photo | ~cheese puffs|cheetos|cheese flavored corn snacks|corn-based, extruded
+pretzel | photo | ~pretzels?\b
+popcorn | photo | ~popcorn\b(?! (chips|shrimp))
+trail-mix | photo | ~trail mix|snack mix|chex mix
+beef-jerky | photo | ~jerky|beef sticks
+potato-chips | photo | ~potato (chips|sticks)|chips, potato|snacks, potato|sweet potato chips|vegetable chips|plantain chips|taro chips
+crackers | photo | ~\bcrackers?\b(?! meal)|melba|zwieback|saltine
+# Drinks
+cocktail | photo | long island|whiskey and
+latte | photo | ~\blatte\b
+cappuccino | photo | ~cappuccino|macchiato
+espresso | photo | ~espresso
+iced-coffee | photo | ~(iced|frozen).*coffee|coffee.*iced
+coffee | photo | coffee\b(?! creamer)|~beverages, coffee
+iced-tea | photo | ~iced tea|tea, iced|tea.*(ready-to-drink|instant)
+green-tea | photo | ~\btea,.*green|green tea
+tea | photo | tea\b|~beverages, tea\b
+hot-chocolate | photo | ~hot chocolate|cocoa mix|hot cocoa
+chocolate-milk | photo | ~chocolate milk|milk.*chocolate|chocolate.*milk
+soy-milk | photo | ~soy ?milk|vitasoy|^silk
+almond-milk | photo | ~almond milk
+oat-milk | Oat milk | ~\boat milk
+rice-milk | photo | ~rice milk
+coconut-milk | photo | ~coconut (milk|cream)
+coconut-water | photo | ~coconut water
+smoothie | photo | ~smoothie|licuado
+horchata | photo | horchata|atole
+eggnog | photo | eggnog
+lemonade | photo | ~lemonade|limeade
+energy-drink | photo | ~energy drink|red bull|monster
+sports-drink | photo | ~sports drink|gatorade|powerade|fluid replacement
+protein-shake | photo | ~protein (supplement|powder|shake)|nutritional (powder|drink)|whey|muscle milk|slimfast|soy protein isolate
+cola | photo | ~\bcola\b
+soft-drink | photo | ~soft drink|carbonated beverage|ginger ale|root beer|lemon-lime|orange soda|sprite
+beer | photo | ~\bbeer\b(?!wurst)|malt beverage|hard cider|michelada
+red-wine | photo | ~wine.*red|red.* wine|sangria
+white-wine | photo | ~wine.*white|white.* wine
+champagne | photo | ~champagne|mimosa|sparkling wine
+wine | photo | ~\bwine\b
+margarita | photo | ~margarita|daiquiri
+pina-colada | photo | ~pina colada
+bloody-mary | photo | ~bloody mary
+mojito | photo | ~mojito|mint julep
+martini | photo | ~martini|manhattan|gimlet|cosmopolitan
+whiskey | photo | ~whiske?y|bourbon|brandy|\brum\b|alcoholic beverage, distilled|tequila(?! lime)
+cocktail | photo | cocktail|alcoholic|liqueur|kamikaze|long island
+fruit-punch | photo | ~fruit punch|fruit flavored drink|fruit juice drink|punch
+orange-juice | photo | ~orange juice|tangerine juice
+apple-juice | Apple juice | ~\bapple (juice|cider)
+grape-juice | photo | ~grape juice
+cranberry-juice | Cranberry juice | ~cranberry juice
+grapefruit-juice | photo | ~grapefruit juice
+pineapple-juice | photo | ~pineapple juice
+tomato-juice | photo | ~tomato( and vegetable)? juice|vegetable juice
+carrot-juice | photo | ~carrot juice
+lemon-juice | photo | (lemon|lime) juice
+juice | photo | ~\bjuice\b|nectar\b
+water | photo | water\b(?! ?ches)|~beverages, water
+# Dairy
+butter | photo | butter\b|~honey butter|ghee
+margarine | photo | margarine|shortening|vegetable oil-butter|table fat|oil or table fat
+mozzarella | photo | ~mozzarella
+cheddar | photo | cheese.*(cheddar|colby|monterey)|cheddar|colby|usda commodity, cheese, cheddar
+parmesan | photo | cheese.*(parmesan|romano)|parmesan
+brie | photo | ~\bbrie\b|camembert
+feta | photo | ~\bfeta|queso (fresco|anejo|cotija|asadero)
+goat-cheese | photo | cheese, goat
+gouda | photo | ~gouda|\bedam\b
+swiss | photo | ~cheese,? (swiss|gruyere)|swiss cheese
+blue-cheese | photo | ~cheese, (blue|roquefort|gorgonzola)
+cottage | photo | cottage cheese|cheese,? cottage
+ricotta | photo | ~ricotta
+cream-cheese | photo | ~cream cheese|cheese,? cream|neufchatel
+american-cheese | photo | cheese.*american|american cheese|cheese (food|spread|product|sauce|dip)|kraft.*(american|velveeta|cheez whiz)
+fondue | photo | cheese fondue
+cheese | photo | cheeses?\b|usda commodity, cheese|queso
+sour-cream | photo | cream, sour|sour cream|kraft.*sour cream
+whipped-cream | photo | ~whipp(ed|ing)|dessert topping|reddi
+cream | photo | cream\b(?! (puff|of|sauce))|half and half
+creamer | photo | ~creamer|cream substitute
+parfait | photo | ~parfait
+greek-yogurt | photo | ~yogurt.*greek|greek yogurt
+yogurt | photo | ~yogh?urt(?!.*(coating|coated|dressing|cereal))
+kefir | photo | kefir
+buttermilk | photo | ~buttermilk(?!.*(dressing|biscuit))
+condensed-milk | photo | ~milk.*(condensed|evaporated)|dulce de leche
+milk-powder | Powdered milk | milk.*dry
+milk | photo | milk\b(?!.*(bar|dessert))|goat milk
+# Meat and fish
+bacon | photo | ~\bbacon\b(?!.*(ranch|bits|dressing|beans))|pork.*cured.*bacon
+bacon-bits | photo | ~bacon bits
+pepperoni | photo | ~pepperoni
+salami | photo | ~salami|cervelat|thuringer
+bologna | photo | ~bologna|mortadella
+pastrami | photo | ~pastrami
+corned-beef | photo | ~corned beef|brisket.*corned
+chorizo | photo | ~chorizo
+bratwurst | photo | ~bratwurst|bockwurst|knockwurst|knackwurst|brotwurst
+liverwurst | photo | ~liverwurst|liver (sausage|cheese)|braunschweiger|\bpate\b
+blood-sausage | photo | ~blood sausage
+frankfurter | photo | ~frankfurter|hot ?dogs?\b|wiener|vienna sausage
+sausage | photo | ~sausages?\b|kielbasa|beerwurst
+prosciutto | photo | ~\bham\b(?!burger)|prosciutto
+spare-ribs | photo | pork.*(ribs|spareribs)|ribs\b|spare
+pork-belly | photo | pork.*belly
+pulled-pork | photo | ~pulled pork|barbecue pork
+pork-tenderloin | photo | pork.*tenderloin
+pork-chop | photo | pork.*(chop|loin|cutlet)
+pork | photo | pork\b(?! skin)
+pork-rinds | photo | ~pork.?skins?|rinds
+ground-beef | photo | ~beef, (ground|.*, ground)|ground beef|beef.*patt(y|ies)
+brisket | photo | beef.*brisket
+roast-beef | photo | ~roast beef|beef.*\b(roast|roasted)\b|beef, (round|chuck|bottom)
+beef-ribs | photo | beef.*(short ribs|plate|back ribs)
+steak | photo | steak|beef.*(steak|tenderloin|loin|sirloin|rib|flank|skirt|porterhouse|t-bone|ribeye)
+beef-liver | Liver (food) | ~\bliver\b|kidney(?!.*beans)|gizzard|giblets
+tongue | photo | ~\btongue
+tripe | photo | ~\btripe|chitterlings
+beef | photo | beef\b
+veal | photo | veal\b
+lamb-chop | photo | (lamb|mutton)\b|new zealand
+venison | photo | ~venison|\bdeer\b|elk|moose|caribou|antelope
+turkey-breast | photo | ~\bturkey\b
+duck | photo | duck\b|goose\b
+roast-chicken | photo | chicken\b(?!.*(feet|spread))(?!,? skin)|(chicken|turkey) (breast|thigh|leg|drumstick)|cornish game hen|poultry
+smoked-salmon | photo | ~salmon.*(smoked|lox)
+salmon | photo | ~\bsalmon\b
+tuna-can | photo | ~tuna.*(canned|can)
+tuna | photo | ~\btuna\b
+cod | photo | ~\bcod\b(?! liver)|haddock|pollock|whiting|\bhake\b
+sardine | photo | ~sardines?\b
+anchovy | photo | ~anchov
+mackerel | photo | ~mackerel
+herring | photo | ~herring
+trout | photo | ~\btrout
+tilapia | photo | ~tilapia
+caviar | photo | ~caviar|\broe\b
+surimi | Crab stick | ~surimi|imitation crab
+crab | photo | ~\bcrabs?\b
+shrimp | photo | ~\bshrimps?\b(?! chips)
+lobster | photo | ~\blobster\b
+oyster | photo | ~\boysters?\b(?! (sauce|crackers|mushroom))
+mussels | photo | ~\bmussels?\b
+clams | photo | ~\bclams?\b
+scallops | photo | ~\bscallops?\b
+crayfish | photo | ~crayfish
+octopus | photo | ~octopus
+fish | photo | fish\b(?!.*\b(oil|sauce)\b)
+# Plant protein
+tofu | photo | ~\btofu\b|mori-nu|soybean curd
+tempeh | photo | ~tempeh
+natto | photo | natto
+edamame | photo | ~edamame|soybeans, green
+soybeans | Soybean | soybeans?
+baked-beans | photo | ~baked beans|beans, baked|pork and beans
+refried | Refried beans | ~refried
+black-beans | photo | ~black (turtle )?beans?|beans, black
+kidney-beans | photo | ~kidney beans?|beans, kidney
+white-beans | photo | ~(white|navy|great northern) beans?|beans,.*(white|navy|great northern)
+pinto | photo | ~pinto|beans, (pink|cranberry)|pink beans
+fava | photo | ~broad ?beans|fava
+lima | photo | ~lima beans|succotash
+mung | photo | ~mung beans?(?!.*sprout)
+chickpeas | photo | ~chickpeas?|garbanzo
+lentils | photo | lentils?
+blackeyed | photo | ~cowpeas|black-?eyed
+green-beans | photo | ~green beans?|beans, snap|string beans|yellow string
+beansprouts | photo | ~sprout(s|ed)\b(?<!brussels sprouts)(?!.*(bread|wheat))
+beans | photo | beans?\b
+# Nuts and seeds
+peanut-butter | photo | ~peanut butter
+almond-butter | photo | ~(almond|cashew|nut|sunflower seed) butter|seeds?.*butter
+nutella | photo | ~hazelnut spread|nutella
+almonds | photo | ~\balmonds?\b
+walnuts | photo | ~\bwalnuts?\b
+cashews | photo | ~cashew
+pistachio | photo | ~pistachio
+pecans | photo | ~\bpecans?\b
+hazelnuts | photo | ~hazelnut|filbert
+macadamia | photo | ~macadamia
+brazil-nut | Brazil nut | ~brazil ?nut
+pine-nuts | photo | ~pine nuts?|pilinuts
+chestnut | photo | ~(?<!water )chestnuts?\b(?!.*water)
+coconut | photo | ~\bcoconut\b(?! oil)
+peanuts | photo | ~\bpeanuts?\b(?! oil)
+mixed-nuts | photo | nuts\b|mixed nuts
+chia | photo | ~\bchia
+flaxseed | photo | ~flax ?seed(?! oil)
+sunflower-seeds | photo | ~sunflower seed(?! oil)
+pumpkin-seeds | photo | ~pumpkin (and squash )?seed|squash seed
+sesame | photo | ~sesame (seed|butter)|tahini
+# Grains
+quinoa | photo | ~quinoa
+couscous | photo | ~couscous
+bulgur | photo | ~bulgur
+barley | Pearl barley | barley(?! (malt|flour))
+buckwheat | photo | buckwheat(?!.*flour)
+millet | photo | millet(?!.*flour)
+wild-rice | photo | ~wild rice
+brown-rice | photo | rice,.*brown
+rice-noodles | photo | ~rice noodles
+rice | photo | rice\b(?! (flour|bran|paper|and vermicelli|drink))
+noodles | photo | noodles?\b
+spaghetti | photo | spaghetti\b(?! (sauce|squash))
+pasta | photo | pasta\b|macaroni|vermicelli
+flour | photo | ~\bflour\b|corn ?starch|corn ?meal|semolina
+# Fruit
+apple | photo | apples?\b(?!.*(juice|filling))
+applesauce | photo | applesauce
+apricot | photo | apricots?
+avocado | photo | avocados?
+banana | photo | bananas?(?! chips)
+blackberry | photo | blackberries|boysenberries
+blueberry | photo | blueberries|bluberries|berries,
+cherry | photo | cherries(?!.*maraschino)|cherry\b
+cranberry | photo | cranberries
+cranberry-sauce | photo | cranberry sauce
+currant | photo | currants
+date | photo | dates?,
+dragonfruit | photo | dragon fruit
+fig | photo | figs?\b
+grapefruit | photo | grapefruit
+grape | photo | grapes?\b
+guava | photo | guavas?\b
+jackfruit | photo | jackfruit
+kiwi | photo | kiwi
+lemon | photo | lemons?\b
+lime | photo | limes?\b
+lychee | photo | litchis|lychee
+mandarin | photo | tangerines?|clementine|mandarin
+mango | photo | mango(s|es)?\b
+cantaloupe | photo | cantaloupe|melons?, cantaloupe
+honeydew | photo | honeydew|melons?, (honeydew|casaba)
+nectarine | photo | nectarines?
+olive | photo | olives?\b(?! oil)
+orange | photo | oranges?\b
+papaya | photo | papayas?
+passionfruit | photo | passion-? ?fruit
+peach | photo | peach(es)?\b
+pear | photo | pears?\b
+persimmon | photo | persimmons?
+pineapple | photo | pineapple
+plantain | photo | plantains?
+plum | photo | plums?\b
+pomegranate | photo | pomegranates?
+prune | photo | prunes?
+raisins | photo | raisins
+raspberry | photo | raspberries
+rhubarb | photo | rhubarb
+starfruit | photo | starfruit|carambola
+strawberry | photo | strawberries
+watermelon | photo | watermelon
+# Vegetables
+onion-rings | photo | ~onion rings
+fries | photo | ~french ?fries|french fried|potato.*fries|fries\b|potato tots|tater tots
+hash-browns | photo | ~hash ?brown|home fries
+mashed-potato | photo | potato.*mashed|mashed potato
+scalloped-potato | photo | ~potato.*(scalloped|au gratin)
+sweet-potato | photo | sweet potato(es)?\b|yam\b
+baked-potato | photo | potato(es)?.*(baked|microwaved)
+potato | photo | potato(es)?\b
+artichoke | photo | artichokes?
+asparagus | photo | asparagus
+beet | photo | beets?\b(?! greens)
+bell-pepper | photo | peppers?,.*(sweet|bell|green|red|yellow)(?!.*(hot|chil))
+broccoli | photo | broccoli\b(?! raab)
+brussels | photo | brussels
+cabbage | photo | cabbage(?!.*(chinese|pak))
+bok-choy | photo | ~pak-choi|bok choy
+carrot | photo | carrots?\b
+cauliflower | photo | cauliflower
+celery | photo | celery\b
+chard | photo | chard
+chili-pepper | photo | ~peppers?,.*(hot|chili|jalapeno|serrano|ancho)|jalapeno
+collards | photo | collards|~(mustard|turnip|beet|dandelion) greens|greens\b
+corn | photo | corn,|corn\b(?! (oil|syrup|flour|bran|nuts|grain|beverage))|hominy
+cucumber | photo | cucumbers?
+eggplant | photo | eggplants?
+fennel | photo | fennel
+garlic | photo | garlic\b
+ginger | photo | ginger root
+kale | photo | kale
+leek | photo | leeks?
+lettuce | photo | lettuce|romaine|mixed salad greens
+arugula | photo | arugula
+mushroom | Edible mushroom | mushrooms?\b
+okra | photo | okra
+onion | photo | onions?\b(?! (dip|soup))
+parsnip | photo | parsnips?
+peas-carrots | photo | peas and carrots
+snow-pea | photo | snow ?peas|peas, edible-podded
+peas | photo | (green )?peas?\b
+pumpkin | photo | pumpkin(?!.*(pie|seed))
+radish | photo | radish(es)?
+spinach | photo | spinach(?! (dip|souffle))
+zucchini | photo | squash, summer|summer squash|zucchini
+butternut | photo | squash, winter|winter squash|squash\b
+sun-dried-tomato | photo | ~sun-dried
+tomato | photo | tomato(es)?\b(?!.*(sauce|paste|puree|powder))
+turnip | photo | turnips?\b|rutabaga
+seaweed | photo | seaweed
+cassava | photo | cassava|~yuca
+taro | photo | taro\b
+mixed-vegetables | photo | ~mixed vegetables|vegetables, mixed|classic mixed
+# Sauces, spreads and the rest
+ketchup | photo | ~ketchup|catsup
+mustard | photo | ~\bmustard\b(?!.*(greens|seed|dressing))
+mayonnaise | photo | ~mayonnaise|tartar sauce
+bbq-sauce | photo | ~barbecue.* sauce|sauce,.*barbecue
+soy-sauce | photo | ~soy sauce|teriyaki sauce
+hot-sauce | photo | ~hot (pepper |thai )?sauce|buffalo sauce|sriracha|sauce.*pepper
+salsa | photo | ~\bsalsa\b
+pesto | photo | ~pesto
+tomato-paste | photo | ~tomato.*(paste|puree)
+tomato-sauce | photo | ~marinara|spaghetti sauce|tomato (products|sauce)|prego|sauce, pasta
+gravy | photo | ~\bgravy\b
+italian-dressing | Vinaigrette | ~(italian|vinaigrette|balsamic).*dressing|dressing.*(italian|vinaigrette|vinegar)
+ranch | Ranch dressing | ~dressing|ranch dip
+olive-oil | photo | ~olive oil|oil, olive
+cooking-oil | photo | ~\boils?\b(?!.*(margarine|fish oil))
+vinegar | photo | vinegar
+honey | photo | honey\b
+maple-syrup | Maple syrup | ~syrup.*(maple|pancake)|pancake syrup|maple syrup
+chocolate-syrup | photo | ~chocolate.*syrup|syrup.*chocolate
+jam | photo | ~\bjams?\b|jell(y|ies)\b|marmalade|preserves|fruit butter
+sugar | photo | sugars?\b(?! (substitute|apple))
+sweetener | photo | ~sugar substitute|sweeteners?,
+salt | photo | salt, table
+black-pepper | photo | spices, pepper, black
+cinnamon | photo | spices, cinnamon
+spices | photo | spices,
+basil | photo | basil
+parsley | photo | parsley
+pickle | photo | pickles?\b|~relish
+frosting | photo | frosting|icing
+- | - | cocoa

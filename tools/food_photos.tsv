@@ -1,0 +1,513 @@
+# Photos from Open Images (CC BY 2.0), picked by hand. picture, photo, part of it that is used (left,top,right,bottom; blank = the middle), author, page
+almond-butter	train/00e2d50acc3b64b6		ImpromptuKitchen	https://www.flickr.com/photos/74046279@N05/8462207962
+almond-milk	train/591c5215cdbd0a17		Mike Mozart	https://www.flickr.com/photos/jeepersmedia/14902569768
+almonds	validation/67d5bde1978ebf02		narayan.nikita	https://www.flickr.com/photos/128218207@N02/15650191325
+american-cheese	train/bd36fe11a22be88b		Krista	https://www.flickr.com/photos/scaredykat/2896076335
+anchovy	train/093a3341cd0c7e83		Jonas Lamis	https://www.flickr.com/photos/jonaslamis/274976990
+apple	validation/dfec55965c1cdf19	0.000,0.000,0.977,0.990	Steven Depolo	https://www.flickr.com/photos/stevendepolo/10675532566
+apple-pie	test/06b600198f4d8fd7		BlueJules	https://www.flickr.com/photos/bluejules/6778740033
+applesauce	train/3f8bfa26a4edbdb4		Stacy Spensley	https://www.flickr.com/photos/notahipster/4097283350
+apricot	validation/04ec94cc7290e841		Jitze Couperus	https://www.flickr.com/photos/jitze1942/8851263020
+artichoke	test/f143a8233c8a6992	0.000,0.000,1.000,1.000	regan76	https://www.flickr.com/photos/j_regan/290028462/in/album-72157600961577948/
+arugula	train/016f7298efac348b		monoprixgourmet	https://www.flickr.com/photos/54383933@N03/7985540907
+asparagus	validation/e996fb0776c8d79f		Kyle Adams	https://www.flickr.com/photos/kyleandkelly/7391240878
+avocado	test/8675e31c3b3d94b9		HarmonyRae	https://www.flickr.com/photos/harmonyraelingen/3665955599
+bacon	test/cbe6c3207683d923		kartfamily	https://www.flickr.com/photos/kartfamily/18802776869
+bacon-bits	train/0da5e895270ba233		Jason Ippolito	https://www.flickr.com/photos/jasonippolito/3636494895
+bagel	validation/ea4c16d7742b041c	0.000,0.071,1.000,1.000	Don	https://www.flickr.com/photos/98562442@N00/425084743
+baguette	validation/c5b68c01a922931d		Yukiko Matsuoka	https://www.flickr.com/photos/yukikomatsuoka/12138445895
+baked-beans	test/fe002076b6429962		Lee Coursey	https://www.flickr.com/photos/leeco/490549983
+baked-potato	train/bbd8aa05b15b3284		Stephanie	https://www.flickr.com/photos/sbogdanich/9215208363
+baklava	train/4caefc257c3052b0		UpSticksNGo Crew	https://www.flickr.com/photos/upsticksngo/16270157620
+banana	test/5451e8d4f723941f	0.000,0.000,1.000,1.000	torbakhopper	https://www.flickr.com/photos/gazeronly/7849659582
+banana-bread	validation/5396526cb47e235e		flippinyank	https://www.flickr.com/photos/26326001@N08/13367676624/
+bao	test/964efa46e7fd6e89		Yuya Tamai	https://www.flickr.com/photos/tamaiyuya/3973866569
+basil	test/25822a6d1e169df9		mnchilemom	https://www.flickr.com/photos/50228879@N00/6101909462
+bbq-sauce	train/013bea8f6ff4e873		L.A. Foodie	https://www.flickr.com/photos/lafoodie/9810157865
+beans	test/ce58325f46d27be1		crabchick	https://www.flickr.com/photos/crabchick/2561577839
+beansprouts	train/dd2fb943525a3052		Christine Rondeau	https://www.flickr.com/photos/crondeau/5571530597
+beef	test/f228f5c411c8a854		Ryan McDonough	https://www.flickr.com/photos/timomcd/4965257999
+beef-broccoli	train/a34fb6af4b0ef47f		Arnold Gatilao	https://www.flickr.com/photos/arndog/13418006623
+beef-jerky	train/41b7c92ea5aeb3e8		Arnold Gatilao	https://www.flickr.com/photos/arndog/11105289296
+beef-ribs	train/45547d9d8fa877f4		Southern Foodways Alliance	https://www.flickr.com/photos/southernfoodwaysalliance/4309249016
+beef-stew	train/6877971f278a8217		jeffreyw	https://www.flickr.com/photos/jeffreyww/15707525894
+beer	test/aa348568c23b0007	0.090,0.098,0.789,0.883	Jason Baker	https://www.flickr.com/photos/jasonbaker/5691950786
+beet	test/340411e948f835bd		istolethetv	https://www.flickr.com/photos/istolethetv/121680380
+bell-pepper	test/089dbf53f5b55a4b	0.000,0.000,1.000,1.000	Jose Ibarra	https://www.flickr.com/photos/hozae/3927121816
+bibimbap	test/8f00568415ca5706		aemosion	https://www.flickr.com/photos/21664821@N05/2205248834
+biryani	test/7833610456cbe883		Gagandeep Sapra	https://www.flickr.com/photos/gagandeepsapra/5276421343
+biscuit	test/c95ccec06da8f59e		Toukou Sousui 淙穂鶫箜	https://www.flickr.com/photos/sousui/15717390904
+black-beans	train/003278f4d3a3b606		cookbookman17	https://www.flickr.com/photos/cookbookman/5683907585
+black-pepper	test/82cb2a0da16335a3		Elizabeth McClay	https://www.flickr.com/photos/emcclay/4596620023
+blackberry	train/6de5306ed8ecd31c		Stephen Nakatani	https://www.flickr.com/photos/snakphotography/5671997579
+blackeyed	train/c69d3043b601fa29		Robert Couse-Baker	https://www.flickr.com/photos/29233640@N07/5310962929
+blood-sausage	test/0e27ed1ac8ff942d		Marit &amp; Toomas Hinnosaar	https://www.flickr.com/photos/hinnosaar/6534119025
+bloody-mary	test/bdf3c2daf94872bc		Terrisa Meeks	https://www.flickr.com/photos/43025149@N02/9260804962
+blt	test/48c2f28a96686cc9		Richa Yadav	https://www.flickr.com/photos/worldaroundricha/9040091721
+blue-cheese	test/eaa55297f9e400fe		Phuket@photographer.net	https://www.flickr.com/photos/linvoyage/14687007119
+blueberry	test/16942ed574822534		Rebecca Siegel	https://www.flickr.com/photos/grongar/7551583034
+blueberry-muffin	test/d8ddb062ee29f410	0.000,0.000,0.937,0.881	Mathieu Plourde	https://www.flickr.com/photos/mathplourde/15841450980
+boiled-egg	validation/ca6d41958f4136d8		yoppy	https://www.flickr.com/photos/spilt-milk/15519364851
+bok-choy	train/221668f4489b5ede		jules	https://www.flickr.com/photos/stone-soup/7175229715
+bologna	test/1aaf33807cfa303b		medea_material	https://www.flickr.com/photos/medea_material/3041779248
+bratwurst	test/901fac74a64a0b13		Mike Haller	https://www.flickr.com/photos/mhaller1979/4636095441
+breadsticks	train/4aa7927e08be2074		manda_wong	https://www.flickr.com/photos/superdupermanda/3638024604
+brie	train/015f77138c69dd9f		Frédérique Voisin-Demery	https://www.flickr.com/photos/vialbost/8751715300
+brisket	test/de96f2b8429f053e		Daniel Zemans	https://www.flickr.com/photos/28655296@N05/12721839864
+broccoli	test/2c43afa289de9046	0.000,0.000,1.000,1.000	Mike Mozart	https://www.flickr.com/photos/jeepersmedia/14948233929
+broth	test/72ab7d5773c7cc4b		Peter Smith	https://www.flickr.com/photos/purpaboo/4435305982
+brown-rice	test/ce677835a527a4b2		Rob &amp; Dani	https://www.flickr.com/photos/rob-qld/2889140143
+brownie	test/4516ebd60726e690		Kurtis Garbutt	https://www.flickr.com/photos/kjgarbutt/5646271137
+bruschetta	test/0dea8b5f046435f4		erik forsberg	https://www.flickr.com/photos/hepp/5922705584
+brussels	validation/c0b6756c4b0bb5d7		Barbara L. Hanson	https://www.flickr.com/photos/baha1210/60022315
+buckwheat	test/e145e300259fc400		umstwit	https://www.flickr.com/photos/40994455@N06/9053055525
+bulgur	validation/0d94bb50c0ec4c1b		demi	https://www.flickr.com/photos/vaionnoth/8076797545
+bun	train/f8a6919d428ad567		Jeremy Keith	https://www.flickr.com/photos/adactio/9183885009
+burrito	validation/5ae368cfb0f8f6f3	0.000,0.105,0.998,0.998	Viviendo Madrid	https://www.flickr.com/photos/viviendomadrid/16323331240
+burrito-bowl	train/6058bb68a6661ebd		Gaurav Mishra	https://www.flickr.com/photos/gauravonomics/12447884924
+butter	validation/44718b76bdbce255		Jessica Merz	https://www.flickr.com/photos/jessicafm/71922825
+buttermilk	train/286f551eb6f0f1d0		jeffreyw	https://www.flickr.com/photos/jeffreyww/4075663345
+butternut	train/19030b4235c3db6e		Frédérique Voisin-Demery	https://www.flickr.com/photos/vialbost/8595353213
+cabbage	test/57eae1588c265448	0.000,0.000,1.000,1.000	Lindsey Turner	https://www.flickr.com/photos/theogeo/567394333
+caesar-salad	test/da8a3a29f7ca9a8a		aemosion	https://www.flickr.com/photos/21664821@N05/2215856537/in/album-72157603634794514/
+cake	test/025a48a652ee2709		Lee Coursey	https://www.flickr.com/photos/leeco/5121669428
+calamari	train/3953475611ef8775		Zhao !	https://www.flickr.com/photos/kodomut/4859216347
+calzone	train/058259ada12fd255		Steve Dunham	https://www.flickr.com/photos/dunham/5104006018
+candy	test/42cd4f724cf3198d	0.000,0.000,1.000,1.000	Bob	https://www.flickr.com/photos/mullica/5187685855
+cantaloupe	validation/6280218c3acff468	0.475,0.090,0.881,0.697	alisdair	https://www.flickr.com/photos/alisdair/240813175
+cappuccino	test/e68fdc0e1599c679		Benjamin Thomas	https://www.flickr.com/photos/23927132@N05/2367999358
+carbonara	train/d9568d9d96e5d100		Joy	https://www.flickr.com/photos/joyosity/8974664332
+carrot	test/0c060026076de4f2	0.000,0.002,1.000,1.000	Ari Helminen	https://www.flickr.com/photos/picsoflife/4778284666
+carrot-cake	validation/073c0119516166a3		Benny&#x27;s Chop House	https://www.flickr.com/photos/bennyschophouse/8436827452
+carrot-juice	train/0fdaf044f3f955b6		Jacob Munk-Stander	https://www.flickr.com/photos/jacobms/2133407074
+cashews	validation/8f238a19fac3123c		David	https://www.flickr.com/photos/bootbearwdc/21766832
+cassava	train/c00eabde96d944df		Guy Evans	https://www.flickr.com/photos/birminghamculture/8164358142
+cauliflower	test/d654d3189d6943c9		shankar s.	https://www.flickr.com/photos/shankaronline/7637731570
+caviar	test/e904a4a78b2253db		sumiisan	https://www.flickr.com/photos/sumiisan/141237166
+celery	test/9689218d02d444bf		Zaskoda	https://www.flickr.com/photos/zaskoda/3851545276
+cereal	test/d09ec676ccac9f89		frankieleon	https://www.flickr.com/photos/armydre2008/7298929544
+champagne	validation/c3072bd89a7efd87		Stacy Herbert	https://www.flickr.com/photos/stacyherbert/4230980382
+chard	test/c6ef8ef13309a530		Steven Jackson	https://www.flickr.com/photos/jackson3/4053546659
+cheddar	test/2b8f5adbf64c1d1f		opacity	https://www.flickr.com/photos/opacity/8669831713
+cheese	test/23ca2d8d139b7060	0.233,0.025,0.869,1.000	Beck	https://www.flickr.com/photos/beckayork/3809148674
+cheese-puffs	train/022fd7b4556c1f4f		Mike Mozart	https://www.flickr.com/photos/jeepersmedia/14248445625
+cheeseburger	test/dbbd35ba7addfc7c		Razor512	https://www.flickr.com/photos/razor512/4088184943
+cheesecake	test/5e74a347a0c60327		Debbie Tingzon	https://www.flickr.com/photos/ilove9and23/12819150825
+cheesesteak	validation/4de522cfc952ca23		Bryce Edwards	https://www.flickr.com/photos/bryce_edwards/721736101
+cherry	validation/05cff292f6c177f4		Paul Asman and Jill Lenoble	https://www.flickr.com/photos/pauljill/4828845854
+cherry-pie	test/f370514600695ecd		nathanmac87	https://www.flickr.com/photos/nathanmac87/17917065949
+chestnut	test/cc76a4a0d645fb7d		Scott Veg	https://www.flickr.com/photos/thrivingveg/12010924615
+chia	train/69bb53807463c395		Mumumío	https://www.flickr.com/photos/mumumio/17110541558
+chicken-noodle-soup	train/20d4226ee89eb59c		Lauren Lonergan	https://www.flickr.com/photos/57890884@N05/12818901083
+chicken-salad	train/eff51165f3c51a41		Ralph Daily	https://www.flickr.com/photos/ralphandjenny/194006087
+chicken-sandwich	train/c40656f135faf44c		Michael Bentley	https://www.flickr.com/photos/donhomer/14986978699
+chicken-tenders	validation/e3d2c5b0b750bba1		Michael Neel	https://www.flickr.com/photos/scoregasm/108443240
+chickpeas	test/aa7a606a947bfdd3		adil113	https://www.flickr.com/photos/64884898@N04/5963818428
+chili	test/88ebce1ab6114dfb		Glory Foods	https://www.flickr.com/photos/gloryfoods/6236147520
+chili-pepper	validation/75d8befd1522ea89		Iwan Gabovitch	https://www.flickr.com/photos/qubodup/7698343400
+chocolate-cake	validation/504285b6a2f0cdbc		regan76	https://www.flickr.com/photos/j_regan/4002782511
+chocolate-milk	train/011e7f10e939447e		Jamie	https://www.flickr.com/photos/jbcurio/2172845474
+chocolate-pudding	test/19ad608441dc84da		Geoff Peters	https://www.flickr.com/photos/gpeters/3370127734
+chocolate-syrup	train/ea3345d429b905b1		Katie	https://www.flickr.com/photos/61192399@N04/9306938809
+chorizo	validation/f4e381f303b1b15d		Parker Knight	https://www.flickr.com/photos/rocketboom/9662251796
+chow-mein	test/d4e5bc670b67eb00		Breville USA	https://www.flickr.com/photos/breville/14091402096
+churro	test/e8a74a16bab60629		Cafeterías Nebraska	https://www.flickr.com/photos/nebraskacafeterias/8435589352
+cinnamon	validation/343f01878768a190		Cris	https://www.flickr.com/photos/31314555@N02/6778570685
+cinnamon-roll	validation/e4e82e58871fd407		Barbara Samuel	https://www.flickr.com/photos/60255232@N00/3523476577
+clam-chowder	test/d668f9efbe8debdd		Clemson	https://www.flickr.com/photos/clemson/409522439
+clams	test/7a0a407c8ad59ee1		Kathleen Tyler Conklin	https://www.flickr.com/photos/ktylerconk/2465680499
+club-sandwich	train/1c25ea7d1e13a1dd		Seph Swain	https://www.flickr.com/photos/seph_swain/5544783938
+cobb-salad	train/29d8b6f5045d1e1e		Ted Kerwin	https://www.flickr.com/photos/tedkerwin/4825218228
+cobbler	train/00e126e6fa60b3c1		Ralph Daily	https://www.flickr.com/photos/ralphandjenny/2521996917
+cocktail	validation/8fd0b4ad21398c24	0.208,0.081,0.948,1.000	Jeff Wilcox	https://www.flickr.com/photos/jeffwilcox/8045933607
+coconut	train/86ca4aa5c3c35ecb		John Revo Puno	https://www.flickr.com/photos/fruitlush/8289444878
+coconut-milk	train/03bff10959beeaeb		Kai Hendry	https://www.flickr.com/photos/hendry/6592710755
+coconut-water	train/001e4a514b1089b3		Mike Mozart	https://www.flickr.com/photos/39160147@N03/15107174817
+cod	test/ad6a3152f803e230		Linda N.	https://www.flickr.com/photos/22748341@N00/10700277915
+coffee	train/7c55ae9d92c70132		david pacey	https://www.flickr.com/photos/63723146@N08/11288827415
+coffee-cake	train/eb73ae11c8b1092d		Daniel Rossi	https://www.flickr.com/photos/rossination/5702482140
+cola	validation/4f7d053dae54f52e		Mohan Patcha	https://www.flickr.com/photos/mohanpatcha/407635255
+coleslaw	test/7599e7ac3769cca5		Scott Veg	https://www.flickr.com/photos/thrivingveg/8522499632
+collards	train/dfa57e1048872cd2		Lee Coursey	https://www.flickr.com/photos/leeco/11315458614
+condensed-milk	train/e3e812d14e406a50		Andrea Nguyen	https://www.flickr.com/photos/andrea_nguyen/8078237039
+congee	test/1a861810c39cf7f7		iannnnn	https://www.flickr.com/photos/iannnnn/5522636563
+cookie	test/0b8d7fb48d4f17b9		Jamison Judd	https://www.flickr.com/photos/jamisonjudd/4810986199
+cooking-oil	train/700ebb76fd4c1e72	0.000,0.100,0.340,0.950	United Soybean Board	https://www.flickr.com/photos/unitedsoybean/19349485773
+corn	validation/03e1ad04a7e40cd9		Steven Depolo	https://www.flickr.com/photos/stevendepolo/3666164527
+corn-dog	train/03ee74c4190f1b20		Bradley Gordon	https://www.flickr.com/photos/icanchangethisright/3291519714/
+corn-flakes	test/2c04328be9134648		Janet Ramsden	https://www.flickr.com/photos/ramsd/7942630658
+cornbread	train/68735ae56471c799		Arnold Gatilao	https://www.flickr.com/photos/arndog/3412548310
+corned-beef	test/1ff181d69ef19502		syvwlch	https://www.flickr.com/photos/27164521@N00/4957252172
+cottage	validation/8e328bea1502bb9c		Bordecia34	https://www.flickr.com/photos/habesha/389922635
+couscous	train/3d15b32a7d5e00fb		Jeremy Noble	https://www.flickr.com/photos/uberculture/1871675480
+crab	train/128792955fb5a563		saragoldsmith	https://www.flickr.com/photos/saragoldsmith/3188359659
+crackers	validation/8cb48240468f0253		liz west	https://www.flickr.com/photos/calliope/8533179009
+cranberry	test/6343780a2f77973b		Andrew Yee	https://www.flickr.com/photos/halfchinese/305095614
+cranberry-sauce	train/f80cbc6b47b1e138		Karen and Brad Emerson	https://www.flickr.com/photos/karenandbrademerson/4070500120
+crayfish	test/3752fff29a062f3b		jc.winkler	https://www.flickr.com/photos/51653562@N00/505317632
+cream	validation/e4d68abd0c1a2c84		~Pawsitive~Candie_N	https://www.flickr.com/photos/scjn/3533592997
+cream-cheese	test/dd78a23ad2f2fa0b		Yun Huang Yong	http://www.flickr.com/photos/goosmurf/126274321
+cream-pie	train/019ce74c79ce2b79		Katie	https://www.flickr.com/photos/61192399@N04/10987358526
+creamer	train/b0f86ff586cd57ed		Larry &amp; Teddy Page	https://www.flickr.com/photos/igboo/8613046513
+creme-brulee	train/3a6da5c8b26093ea		Arnold Gatilao	https://www.flickr.com/photos/arndog/2116635695
+crepe	test/124462f732a5aa2c		Frédérique Voisin-Demery	https://www.flickr.com/photos/vialbost/8192106303
+croissant	test/f0ee4078efce81a8	0.000,0.000,1.000,1.000	Sam Greenhalgh	https://www.flickr.com/photos/zapthedingbat/4610321956
+cucumber	test/32129227bd6a8817	0.042,0.092,1.000,0.934	Annie Mole	https://www.flickr.com/photos/anniemole/2792318110
+cupcake	validation/243a91ffe8b682dd		Maurina Rara	https://www.flickr.com/photos/maurina/7186972004
+currant	test/c6166b3e006e9cf6		Paul Albertella	https://www.flickr.com/photos/paulspace/3635999873
+curry	test/36fc135eddaea02e		Patty Ho	https://www.flickr.com/photos/patio/4159327022
+dal	train/eda700e684000f0d		Yusuke Kawasaki	https://www.flickr.com/photos/u-suke/5564065900
+danish	validation/da29bdd19b9fd7d7		Crastino	https://www.flickr.com/photos/27018633@N03/3435791478
+date	test/2114f350f99f5b90		Laura Hadden	https://www.flickr.com/photos/raucousrage/16226438781
+donut	validation/1dd49a602ada623e	0.027,0.047,0.904,0.857	JB Kilpatrick	https://www.flickr.com/photos/29381982@N08/14009614331
+dragonfruit	test/b161290530a19c49		John Loo	https://www.flickr.com/photos/johnloo/3957332524
+duck	train/dcd5c32893a065b0		Krista	https://www.flickr.com/photos/scaredykat/1465791964
+dumpling	test/dcc215b74e4e2fcb		John	https://www.flickr.com/photos/jrs4/5387244778
+edamame	test/e7c37b020e8ac7c2		Christian Van Der Henst S.	https://www.flickr.com/photos/cvander/3362210018
+egg	test/6db57cbb60c0334f	0.000,0.115,1.000,1.000	Dr. V	https://www.flickr.com/photos/pawcurious/4925738208
+egg-roll	validation/12035a12bd8343bb		Debs (ò‿ó)♪	https://www.flickr.com/photos/littledebbie11/3085469441
+egg-sandwich	test/4e68439f7fa34300		www.bluewaikiki.com	https://www.flickr.com/photos/lfl/2355408227
+eggnog	train/3629ba65bb0ad55a		David Armano	https://www.flickr.com/photos/7855449@N02/11157752383
+eggplant	test/8fa15d284eb9f61c		Mike Mozart	https://www.flickr.com/photos/jeepersmedia/14948233400
+empanada	validation/13ff39f9aa9552e1		Juan Pablo Olmo	https://www.flickr.com/photos/juanpol/9533189840
+enchilada	train/7f6e0f62fc6495a2		Jim Legans, Jr	https://www.flickr.com/photos/9575673@N08/2761695428
+energy-drink	test/7bd0b275014960c8		Creative Tools	https://www.flickr.com/photos/creative_tools/4324925632
+english-muffin	validation/3749a24ae43d82d7		Roland Tanglao	https://www.flickr.com/photos/roland/11910668615
+espresso	test/68e544dcc2d80cfe		Timothy Vollmer	https://www.flickr.com/photos/sixteenmilesofstring/2972624787
+fajita	validation/948beaef65c39443		tomatoes and friends	https://www.flickr.com/photos/tomatoesandfriends/14271347306
+falafel	validation/489f1c02b8601b0a		momo	https://www.flickr.com/photos/kudumomo/3933231871
+fava	train/a806313bfbe82f94		Dino Giordano	https://www.flickr.com/photos/joliebean/2697283204
+fennel	test/4523ecea58d98c31		Health Gauge	https://www.flickr.com/photos/healthgauge/9715337139
+feta	train/2074018a10154ce9		Rebecca Siegel	https://www.flickr.com/photos/grongar/4721425358
+fig	train/a79288e78dfd2327		Clemson	https://www.flickr.com/photos/clemson/1499233687
+fish	validation/3c0a97d5e173d8ad	0.000,0.000,1.000,1.000	Maarit Lundbäck	https://www.flickr.com/photos/78474083@N03/6880214932
+fish-sandwich	train/427c50590ebc905a		m01229	https://www.flickr.com/photos/39908901@N06/13927166025
+flan	test/1e1283c785486215		demi	https://www.flickr.com/photos/vaionnoth/8387690878
+flaxseed	train/e008fecea5449fa8		Alisha Vargas	https://www.flickr.com/photos/alishav/3462218206
+flour	test/ae81ab9752fe221e		thedabblist	https://www.flickr.com/photos/64636759@N07/9669540222
+focaccia	test/01a8d6843ca760fd		Leo Rey	https://www.flickr.com/photos/leorey/15104969030
+fondue	train/2559ce5a23f36f5b		Theresa Power	https://www.flickr.com/photos/theresapower1983/8474003675
+frankfurter	test/8a42ee08c95fac14		Rusty Clark - On the Air M-F 8am-noon	https://www.flickr.com/photos/rusty_clark/5815800891
+french-toast	validation/953f7d940162ee47		Ralph Daily	https://www.flickr.com/photos/ralphandjenny/16251867289
+fried-chicken	test/da22ef3f756b4ffe		Mike DelGaudio	https://www.flickr.com/photos/mydailycommute/25200172
+fried-egg	test/eefed11264749b42		ella	https://www.flickr.com/photos/cookylida/3776733941
+fried-plantain	train/065a18d6848309f9		jeffreyw	https://www.flickr.com/photos/jeffreyww/4580820053
+fried-rice	validation/21a3d3f406a07f2c		Patrick Woodward	https://www.flickr.com/photos/patrickwoodward/2208031777/
+fries	test/5eae631d4ff71e89	0.289,0.231,1.000,0.921	iamkaspar	https://www.flickr.com/photos/pacroon/2776256262
+frosting	test/a97492f41040bfdd		Mansi Sharma	https://www.flickr.com/photos/cupcakeonme/7786897182
+frozen-yogurt	test/54cc9ce2621aee71		Katherine Lim	https://www.flickr.com/photos/ultrakml/12999373983
+fruit-punch	validation/b7bd07d5b6ca3e4e		Elin B	https://www.flickr.com/photos/beckmann/19439595900
+fruit-salad	train/4b9bca76e20745f2		jeffreyw	https://www.flickr.com/photos/jeffreyww/20220475958
+fudge	test/2ec3fdbdff9656f2		a- kang	https://www.flickr.com/photos/akang/404358626
+garlic	validation/bf9edf21ea45694a		André Mouraux	https://www.flickr.com/photos/spigoo/7558501
+garlic-bread	train/21ae5af8db667c6d		Yusuke Kawasaki	https://www.flickr.com/photos/u-suke/5322867591
+general-tso	validation/dc121af7952c4d24		TheCulinaryGeek	https://www.flickr.com/photos/preppybyday/4665999863
+ginger	validation/cb614d8545d6b06c		Thomas Won	https://www.flickr.com/photos/thomaswon9121/2836510402
+gingerbread	test/163d87a7655d6887		oatsy40	https://www.flickr.com/photos/oatsy40/6245568533
+gnocchi	train/0901254716c4339e		Cristina Valencia	https://www.flickr.com/photos/cristinavalencia/2401240465
+goat-cheese	train/014ec93794ac5f1e		Stephanie Chapman	https://www.flickr.com/photos/imcountingufoz/3135811117
+gouda	train/b53fbeb5e174c245		Eelke	https://www.flickr.com/photos/eelkedekker/5447913516
+graham	train/7c2f78f21d8f5279		Andrea Goh	https://www.flickr.com/photos/thebokeeffect/7308569298
+granola	validation/b0a4fd1a1a5e827d		A Girl With Tea	https://www.flickr.com/photos/agirlwithtea/5121328880
+granola-bar	train/beb703773d4da658		Debbie Tingzon	https://www.flickr.com/photos/ilove9and23/9567628031
+grape	test/7d0075d6ab0b6f4e	0.000,0.000,1.000,1.000	@admatooth	https://www.flickr.com/photos/adirparaagir/8293690521
+grape-juice	train/005d010d0cd5cbc6		Didriks	https://www.flickr.com/photos/dinnerseries/6515916285
+grapefruit	test/78f156ebe5bfb182	0.056,0.159,0.954,0.872	Duncan Hull	https://www.flickr.com/photos/dullhunk/5456511612
+grapefruit-juice	train/01192ddf8a782ca6		Foodista	https://www.flickr.com/photos/foodista/9010530103
+gravy	validation/ee1f6935255965a3		Jo	https://www.flickr.com/photos/jshontz/6142885220
+greek-salad	test/2b3e0f77fe71147a		Karl Baron	https://www.flickr.com/photos/kalleboo/6700233847
+greek-yogurt	train/82af3613b581ce5b		jules	https://www.flickr.com/photos/stone-soup/6848997330
+green-beans	test/30a37d3f0b9a55f7		Mohammed Mahdi	https://www.flickr.com/photos/mobentec/5362356515
+green-tea	train/3a591b356c5d0e53		City Foodsters	https://www.flickr.com/photos/cityfoodsters/12391835724
+grilled-cheese	train/f348c5409f4702df		Bruce Clay, Inc	https://www.flickr.com/photos/bruceclay/5536126272
+ground-beef	train/b8c7fb5984b03a2c		Ryan McDonough	https://www.flickr.com/photos/timomcd/4546666327
+guacamole	test/65620ea48e6354c8	0.058,0.101,0.975,0.953	William Beutler	https://www.flickr.com/photos/washingtoncanard/14900448360
+guava	train/95f44924e1706242		Rusty Clark - On the Air M-F 8am-noon	https://www.flickr.com/photos/rusty_clark/7809249738
+gummy	train/d418ed9c1d1b55f6		jamz196	https://www.flickr.com/photos/92756229@N05/8434191556
+gyro	train/d934b86133329af4		jeffreyw	https://www.flickr.com/photos/jeffreyww/14321367057
+hamburger	test/ca3d723dd55bbff7	0.052,0.034,0.931,0.980	Mate Marschalko	https://www.flickr.com/photos/mares87/5946699127
+hash-browns	test/6a2b3b4ceba97b82		Alper Çuğun	https://www.flickr.com/photos/alper/16207136961/
+hazelnuts	validation/2dec3ee0b88de502		Erik (HASH) Hersman	https://www.flickr.com/photos/whiteafrican/3825543353
+herring	test/3b77e29c6d4ca766		David Pursehouse	https://www.flickr.com/photos/mdid/6158212515
+honey	test/474cf90891bb6079		J.H. Fearless	https://www.flickr.com/photos/jessicareeder/3881377113
+honeydew	test/63893c07b7fd0605		Rob Bertholf	https://www.flickr.com/photos/robbertholf/13902179715
+horchata	test/a2c77e003dde0b54		ta@keshi kimi	https://www.flickr.com/photos/kimi-/4216176832
+hot-chocolate	test/f57432f6c4167007		Jeffrey Davis	https://www.flickr.com/photos/jsdavis/5566775294
+hot-dog-bun	test/4d5ea45956808585	0.188,0.151,0.806,0.844	Kevin Jarrett	https://www.flickr.com/photos/kjarrett/8040673641
+hot-sauce	train/902b8cf14489c26a		Mike Mozart	https://www.flickr.com/photos/jeepersmedia/14952985269
+hummus	train/f2f443516e584bda		Takahiro Yamagiwa	https://www.flickr.com/photos/yama2k/5758521961
+ice-bar	train/10d98b1164977326		Bodo	https://www.flickr.com/photos/schoko-riegel/8045972295
+ice-cone	test/980d2ed43c5d94ad		jencu	https://www.flickr.com/photos/jennycu/4415206974
+ice-cream	validation/8fb383dab5674397	0.120,0.133,0.903,0.912	Kimberly Vardeman	https://www.flickr.com/photos/kimberlykv/3246570600
+ice-sandwich	train/1c17b3418f865789		Jason Meredith	https://www.flickr.com/photos/merfam/3518956522
+ice-sundae	test/6938ed2a449faf21		&gt;littleyiye&lt;	https://www.flickr.com/photos/little_yiye/6051673701
+iced-coffee	test/4f976207b28fd502		Helder Mira	https://www.flickr.com/photos/citizenhelder/14754212070
+iced-tea	test/0058e2b10cee7ef9		lamarotte	https://www.flickr.com/photos/29588615@N07/2765139015
+jackfruit	test/06b2e9d58a80d78d		Rajib Ghosh	https://www.flickr.com/photos/syshook/20247412219
+jam	train/f72aafc34a225380		Carrie Stroud	https://www.flickr.com/photos/8649635@N06/4759338872
+jambalaya	test/7bd6d5607eed1fec		Patricia H.	https://www.flickr.com/photos/rocknroll_guitar/2950665858
+jello	test/8dc384876a0f46e6		prilfish	https://www.flickr.com/photos/silkebaron/11028112093/
+juice	validation/bd1e8cddc514a892	0.133,0.313,0.869,0.973	Jossimer	https://www.flickr.com/photos/27937212@N08/6852341583
+kale	train/78bde6b2123c8d3b		Dwight Sipler	https://www.flickr.com/photos/photofarmer/6025692440
+kefir	train/00c9ebcfe494e31b		Cara Faus	https://www.flickr.com/photos/39794839@N03/4761318856
+ketchup	train/61f47b465a491893		Mike Mozart	https://www.flickr.com/photos/jeepersmedia/17007918570
+key-lime	validation/8a7c172790f00b16		Alden Cornell	https://www.flickr.com/photos/alden_cornell_molokai_hawaii/8498114563
+kidney-beans	test/704996332c9479f0		tamba2010	https://www.flickr.com/photos/53573914@N08/6068213855
+kimchi	test/f8788e21649b197b		Indi Samarajiva	https://www.flickr.com/photos/indi/7989300489
+kitkat	train/cd7ed929b38a02e8		David Pursehouse	https://www.flickr.com/photos/mdid/2904720154
+kiwi	test/68c99f4957ddd18e		Jim Lightfoot	https://www.flickr.com/photos/112095551@N02/11620466435
+kung-pao	test/14b9bb1c50ee44b3		Manolo Gómez	https://www.flickr.com/photos/verborrea/17741179825
+lamb-chop	train/41d6397f32d2a1c8		waferboard	https://www.flickr.com/photos/waferboard/4340921852
+lasagna	train/58b35b4aec978be3		Jameson Fink	https://www.flickr.com/photos/jamesonfink/10745820414
+latte	test/9a24e2dec65ac659		Jacob Bøtter	https://www.flickr.com/photos/jakecaptive/68984650
+leek	test/bf0ad1c2a08e14b3		Karen and Brad Emerson	https://www.flickr.com/photos/karenandbrademerson/3388423657
+lemon	train/3325ea85b6f7b86a		Samuel M. Livingston	https://www.flickr.com/photos/39747297@N05/3654475067
+lemon-juice	test/890d35847d1ebb9b		Andy Bullock	https://www.flickr.com/photos/andybullock77/4607609510
+lemon-pie	train/774d31e36d3209f6		jules	https://www.flickr.com/photos/stone-soup/2463931502
+lemonade	test/aed02644a065d81e		AngryJulieMonday	https://www.flickr.com/photos/angryjuliemonday/5979910121
+lentil-soup	train/91fab661bbbe58c1		Salvatore D&#x27;Alia	https://www.flickr.com/photos/saldalia/8252384965
+lentils	train/ae06383a70708648		nick mote	https://www.flickr.com/photos/mote/144634037
+lettuce	test/12aa32840cff5ed6		Eric BC Lim	https://www.flickr.com/photos/ericlbc/3704845618
+lima	train/d63f361aec0c7141		thebittenword.com	https://www.flickr.com/photos/galant/5898339412/
+lime	test/d9ee789b78cc3c6e		Alejandro Cuellar	https://www.flickr.com/photos/alxkueyar/445509947
+liverwurst	train/1523eb1ace8228ca		Arnold Gatilao	https://www.flickr.com/photos/arndog/15445063894
+lo-mein	test/624491471e910c7b		James Cridland	https://www.flickr.com/photos/jamescridland/5279312414
+lobster	validation/9598486c445f4383	0.000,0.177,1.000,0.830	Vernon Chan	https://www.flickr.com/photos/vernieman/20554284626
+lollipop	train/abdf30890808f36e		Steven Greenberg	https://www.flickr.com/photos/greenbes/7678201010
+lychee	train/5f048e7fd38e6be8		rjp	https://www.flickr.com/photos/zimpenfish/413048081
+mac-cheese	train/ab52fc832e4aacf7		Krista	https://www.flickr.com/photos/scaredykat/8320708356
+macadamia	test/372f7968479cf337		Richard Ashurst	https://www.flickr.com/photos/-wichid/5396725938
+mackerel	validation/9c7b3bd000f7d3ab		David Blaikie	https://www.flickr.com/photos/nikonvscanon/15804197781/
+mandarin	test/e3fc8ecbc849ddec		Steven Depolo	https://www.flickr.com/photos/stevendepolo/6513274817
+mango	test/0fe79b500bce814d	0.000,0.000,1.000,1.000	Martin Howard	https://www.flickr.com/photos/martinhoward/5397244901
+margarine	train/516689d8ac8ea1af		Mike Haller	https://www.flickr.com/photos/mhaller1979/6533869645
+margarita	test/94f5ae948ab65e2e		Frank	https://www.flickr.com/photos/my_world_perspective/2542162893
+marie	train/363a20ec93a9c68a		Alan Levine	https://www.flickr.com/photos/cogdog/16000256966
+marshmallow	train/ea593203187a2f9c		Katy	https://www.flickr.com/photos/the_pink_princess/558367118
+martini	test/e5042fe76f845b23		John Morgan	https://www.flickr.com/photos/aidanmorgan/4656018627
+mashed-potato	validation/ab3ec6f1f4f6b3d3		ma_shimaro	https://www.flickr.com/photos/ma_shimaro/8111898457
+mayonnaise	test/9e9808234459fca1		kanenas.net	https://www.flickr.com/photos/kanenas-net/6855061218
+meatball	validation/931434f001780cdd		Maggie Hoffman	https://www.flickr.com/photos/maggiejane/4512781793
+meatloaf	test/b8c2ef93ff88d0bb		Kitchen Life of a Navy Wife	https://www.flickr.com/photos/51047615@N06/8357818363/
+milk	test/ea0dd0b0acbe15c6	0.001,0.000,0.668,0.817	Day Donaldson	https://www.flickr.com/photos/thespeakernews/15479047167
+milk-chocolate	validation/0cd76710f90bf31e		Camy West	https://www.flickr.com/photos/camy/444666796
+milkshake	test/83c84d0edeeba2fb		@joefoodie	https://www.flickr.com/photos/montage_man/4113933662
+millet	test/7aca23cbc1f36bc1		FolsomNatural	https://www.flickr.com/photos/87249144@N08/14709744090
+minestrone	train/02f657709fdc4c29		smittenkittenorig	https://www.flickr.com/photos/smittenkittenoriginals/3742419151
+miso-soup	train/99f4bb3f7df2683a		Guilhem Vellut	https://www.flickr.com/photos/o_0/9490396681
+mixed-nuts	train/0b78042ab1ed4326		Rex Roof	https://www.flickr.com/photos/rexroof/4298815300
+mixed-vegetables	test/978ac911b1acaf5c		oatsy40	https://www.flickr.com/photos/oatsy40/8419653814
+mms	validation/eea2936c0f6f2562	0.000,0.000,1.000,1.000	Luci Correia	https://www.flickr.com/photos/lucorreia/4151990768
+mojito	test/7b6cd7c10abed9aa		stupid systemus	https://flickr.com/40750945@N06/19001324670
+mozzarella	train/7bcd1de1deb26e0e		The Pizza Bike	https://www.flickr.com/photos/thepizzabike/15992023573
+muesli	validation/9d68c6033c78361c		Tony Alter	https://www.flickr.com/photos/78428166@N00/18144084194
+mung	test/8eb864d1d304cecf		David Masters	https://www.flickr.com/photos/davidmasters/3658171390
+mushroom-soup	validation/b0528130e8c59f2d		Johan Bichel Lindegaard	https://www.flickr.com/photos/accidentdesigns/5727369386
+mussels	test/52041deac3313fd2		Tristan Ferne	https://www.flickr.com/photos/tristanf/2682954962
+mustard	train/c29ba60db12577e6		Kirsten Loza	https://www.flickr.com/photos/kirstenloza/4961658236
+naan	test/5fd8e74b3fe855b3		Adam Dachis	https://www.flickr.com/photos/dachis/14831026399
+nachos	test/561d610b797ca2f9		Rachel Kramer Bussel	https://www.flickr.com/photos/rachelkramerbusseldotcom/5419898601/
+natto	train/361676c2d29e9301		Arnold Gatilao	https://www.flickr.com/photos/arndog/19236984148
+nectarine	train/ee149952732d1303		Market Manager	https://www.flickr.com/photos/37884983@N03/3838746058
+noodles	test/529b041ec6b893e7		John	https://www.flickr.com/photos/jrs4/5386639907
+nutella	train/01a6f2488b27053c		Crazy_Zou	https://www.flickr.com/photos/crazy_zou/8651994995
+oatmeal	train/dd0aa4a03dbf4c1d		TheCulinaryGeek	https://www.flickr.com/photos/preppybyday/5076894938
+oatmeal-cookie	train/1a33f1ff359e6fc4		thebittenword.com	https://www.flickr.com/photos/galant/15835781400
+octopus	test/0bf5980ee7b42dd0		16:9clue	https://www.flickr.com/photos/53255320@N07/6817012973
+okra	test/4d494f45b298193b		McKay Savage	https://www.flickr.com/photos/mckaysavage/3986240771
+olive	validation/bc27434397e35317		James Cridland	https://www.flickr.com/photos/jamescridland/8530151333
+olive-oil	test/f3810091b3aae3b7		italiagermaniablog	https://www.flickr.com/photos/76764873@N03/11099131276
+omelet	test/197db3513ebba333		Clotee Allochuku	https://www.flickr.com/photos/clotee_allochuku/11701146753
+onion	validation/a22b0935d58029f2		Alexis Lamster	https://www.flickr.com/photos/amlamster/6608862125
+onion-rings	test/b0ccdfe7326d7731		m01229	https://www.flickr.com/photos/39908901@N06/8639278436
+onion-soup	train/2a0b40b6552354c8		Ralph Daily	https://www.flickr.com/photos/ralphandjenny/5434903854
+orange	test/1dfc784c3efb9ea8		Leonardo Aguiar	https://www.flickr.com/photos/sensechange/521943369
+orange-juice	train/acb057f2b328de84		Geoff Peters	https://www.flickr.com/photos/gpeters/3249410157
+oreo	train/0a893e40f6feaf26		mihoda	https://www.flickr.com/photos/mihoda/303165301
+oyster	validation/6e6497a9fb37f10d	0.053,0.126,0.927,0.902	adil113	https://www.flickr.com/photos/64884898@N04/5957185688
+pad-thai	test/e93c302c9c69f55b		Debbie Tingzon	https://www.flickr.com/photos/ilove9and23/17352643086
+paella	validation/5de8832d639f179b		Jonathan Pincas	https://www.flickr.com/photos/saynototheoffice/7892935092
+pakora	validation/d645aa035c7d1117		Seba Della y Sole Bossio	https://www.flickr.com/photos/sebadella/8509507604
+palak-paneer	train/17600b0650759d0c		CCFoodTravel.com	https://www.flickr.com/photos/cumidanciki/17440161985
+pancake	validation/95794b7b29c76dff	0.000,0.000,0.937,1.000	elizaraxi	https://www.flickr.com/photos/65186679@N07/16797881691
+papaya	test/4e23acb4d78901ee		Emilian Robert Vicol	https://www.flickr.com/photos/free-stock/4791934404
+parfait	validation/0f1dfcdc9899d3a8		Roderick Eime	https://www.flickr.com/photos/rodeime/15041951715
+parmesan	train/63a2161647aaba0a		THOR	https://www.flickr.com/photos/geishaboy500/4341277992
+parsley	test/6ce02f55c3a91e2c		Jeremy Keith	https://www.flickr.com/photos/adactio/2856031477
+parsnip	train/2a2f9d6acb49a216		Robert Couse-Baker	https://www.flickr.com/photos/29233640@N07/3066678673
+passionfruit	train/36d3f79d5123a9e7		CucombreLibre	https://www.flickr.com/photos/33200530@N04/15455141043
+pasta	validation/6087af01b65c06a6	0.000,0.000,1.000,1.000	LollyKnit	https://www.flickr.com/photos/lollyknit/461531563
+pasta-salad	test/352bc50bba7eb5f4		Heather	https://www.flickr.com/photos/verybadlady/3813528998
+pasta-tomato	test/98e6f9ee8c958a9e		-JvL-	https://www.flickr.com/photos/-jvl-/13589451004
+pastrami	validation/2d85b29553517db6		Jay Cross	https://www.flickr.com/photos/jaycross/366657593/
+pb-cookie	test/33fcd32311b32e6d		Aimee Plesa	https://www.flickr.com/photos/aimeeplesa/5044666692
+pea-soup	train/006d71a3eb188c47		Ryosuke Hosoi	https://www.flickr.com/photos/rhosoi/35313175
+peach	validation/93a65ad209801d34	0.117,0.078,0.919,0.834	Bob Doran	https://www.flickr.com/photos/humblog/9603393898
+peanut-butter	train/8916cb8744871c78		Vicki C	https://www.flickr.com/photos/vchili/6028138814
+peanut-cup	train/59cc5b78cbb537ef		Bodo	https://www.flickr.com/photos/schoko-riegel/10048793273
+peanuts	test/8f44741082075df5		Peter Zoon	https://www.flickr.com/photos/peterzen/7661797436/
+pear	test/27a186e12640b5d6	0.097,0.129,0.921,0.866	Apple and Pear Australia Ltd	https://www.flickr.com/photos/applesnpearsau/11923594156
+peas	validation/9c40e4c4fe575bc5		Robert Couse-Baker	https://www.flickr.com/photos/29233640@N07/17365495612
+peas-carrots	test/978ac911b1acaf5c		oatsy40	https://www.flickr.com/photos/oatsy40/8419653814
+pecan-pie	validation/afc4337bc2a130dc		Steve Snodgrass	https://www.flickr.com/photos/stevensnodgrass/4032946508
+pecans	train/8f47a668ee85103a		xbobmx	https://www.flickr.com/photos/23561433@N07/3355886272
+pepperoni	validation/a72df035f1c14259	0.000,0.000,1.000,1.000	Christian Schnettelker	https://www.flickr.com/photos/manoftaste-de/9147352158
+persimmon	test/8dd5eacb05c48c52		Yvonne Esperanza	https://www.flickr.com/photos/yvonsita/15266289104
+pesto	test/f17ef23425d1f03e		Lori L. Stalteri	https://www.flickr.com/photos/llstalteri/9349183933
+pickle	test/976248e0db7a0256		brownpau	https://www.flickr.com/photos/brownpau/6173123640
+pie-crust	validation/f84bfe44087aefd1		Sam Beckwith	https://www.flickr.com/photos/sambeckwith/2496055201
+pina-colada	test/9c31465f76fef04c		Foodista	https://www.flickr.com/photos/foodista/3275130365
+pine-nuts	train/b9660573e701b71e		DeNotenboer.nl	https://www.flickr.com/photos/74260741@N07/6691400165/
+pineapple	test/1e4dcc92b20614b1	0.192,0.012,0.876,0.917	Derek Gavey	https://www.flickr.com/photos/derekgavey/5295509320
+pineapple-juice	train/3c8883074ec2f2c7		brown727	https://www.flickr.com/photos/49357655@N05/8648450704
+pinto	train/05410ed665a460ed		Tristan Kenney	https://www.flickr.com/photos/tristankenney/4677913941
+pistachio	test/87810238327b184e		Lindsey Turner	https://www.flickr.com/photos/theogeo/532034075
+pizza	validation/006389262f7ba7f1	0.000,0.010,1.000,0.998	Steve Cavers	https://www.flickr.com/photos/stevecavers/14669025680
+plantain	train/390be4b3afc20f27		Hafiz Issadeen	https://www.flickr.com/photos/yimhafiz/4036900331
+plum	train/408192b51d700c42		SMcGarnigle	https://www.flickr.com/photos/mcbarnicle/5925107418
+pomegranate	test/5677a09b5ffb8abf	0.000,0.064,1.000,0.978	Samantha Forsberg	https://www.flickr.com/photos/74444001@N00/15799835919
+popcorn	validation/cf938b7f958e650c	0.170,0.049,1.000,0.807	F_A	https://www.flickr.com/photos/seelensturm/7894472640
+popsicle	train/8fd0697bee256156		Joy	https://www.flickr.com/photos/joyosity/14540240084
+pork	test/d1a2f194b7ddb045		Think YUM!	https://www.flickr.com/photos/thinkyum/2925026383
+pork-belly	train/9bafde19c74c7911		Roland Tanglao	https://www.flickr.com/photos/roland/8588151914
+pork-chop	test/1ef6a2b88e284c33		Tristan Kenney	https://www.flickr.com/photos/tristankenney/4570714558
+pork-rinds	train/1c97f5b10ababb81		Arnold Gatilao	https://www.flickr.com/photos/arndog/6321297217
+pork-tenderloin	train/0461735b16253d5c		kae71463	https://www.flickr.com/photos/75231152@N00/6838686035
+pot-pie	validation/64fa37d57b9d6c15		Rusty Clark - On the Air M-F 8am-noon	https://www.flickr.com/photos/rusty_clark/17014297349
+potato	validation/461bab1cda8201a5	0.000,0.166,1.000,1.000	jamonation	https://www.flickr.com/photos/jamonation/5935031211
+potato-chips	test/ecca054f7b85e58b		Lars K Jensen	https://www.flickr.com/photos/larskjensen/3135691895
+potato-pancake	validation/d4775e7d676e155e		~ezs	https://www.flickr.com/photos/missizss/3091846125
+potato-salad	test/4ac54f96f5a48136		Amazing Almonds	https://www.flickr.com/photos/71430589@N02/8596717434
+pretzel	validation/451e7ba901ad661d	0.108,0.082,0.832,0.907	Melinda	https://www.flickr.com/photos/melindasutton/6217529284
+prosciutto	test/4b9a1731f0f27a0c		Clemson	https://www.flickr.com/photos/clemson/318364964
+protein-shake	train/946379c0c2163fc4		slgckgc	https://www.flickr.com/photos/slgc/4421009386
+prune	train/63a4b6367922748e		david pacey	https://www.flickr.com/photos/63723146@N08/8363922117
+pulled-pork	test/bd08aeed6a255860		L.A. Foodie	https://www.flickr.com/photos/lafoodie/8732242751
+pumpkin	test/2965b9e3e47b55a0	0.199,0.064,0.830,0.925	shuttermonkey	https://www.flickr.com/photos/shuttermonkey/4039958977
+pumpkin-pie	validation/08d3861491d5e1fd		Marit &amp; Toomas Hinnosaar	https://www.flickr.com/photos/hinnosaar/2987744377
+pumpkin-seeds	train/03aab9456268f002		Whitney	https://www.flickr.com/photos/whitneyinchicago/2956908046
+pupusa	test/8b3858e9a6813e5f		Krista	https://www.flickr.com/photos/scaredykat/241144159
+quesadilla	test/c92c9492253d2afa		Jan Murin	https://www.flickr.com/photos/murinjan/9035727076
+quiche	validation/5208364d33599ff7		L.A. Foodie	https://www.flickr.com/photos/lafoodie/16185153262
+quinoa	train/7225708df234a306		Courtney Boyd Myers	https://www.flickr.com/photos/courtbean/9550526338
+radish	validation/1e2692d51c623bbc	0.000,0.000,1.000,1.000	Kurtis Garbutt	https://www.flickr.com/photos/kjgarbutt/5195097711
+raisins	test/2c1c4f3beb2e5976		David Harris	https://www.flickr.com/photos/davidrossharris/2350853795
+ramen	validation/5763bfc2c2c6e760		Naotake Murayama	https://www.flickr.com/photos/naotakem/16826010729
+raspberry	test/b69957d20777dd56		Roland Tanglao	https://www.flickr.com/photos/roland/5928731573
+ravioli	train/86caf41d89ac819f		tokyofoodcast	https://www.flickr.com/photos/tokyofoodcast/155952253
+red-wine	test/9a9a64c417f36c00		THOR	https://www.flickr.com/photos/geishaboy500/4545497400
+rhubarb	train/d5d07fb0f7c62543		Kari Sullivan	https://www.flickr.com/photos/ilovemypit/160169575
+rice	test/e35b8669f000448d		Steven Jackson	https://www.flickr.com/photos/jackson3/3769693295
+rice-crispy	train/ee8cfbb3fa33a94d		Mike Mozart	https://www.flickr.com/photos/jeepersmedia/16374101956
+rice-milk	test/4bcdd5a142b125a1		thedabblist	https://www.flickr.com/photos/64636759@N07/8512269530
+rice-noodles	train/38cf28b6b5e9dce4		Gary Stevens	https://www.flickr.com/photos/garysoup/18093262972
+rice-pudding	train/0001f65de725a864		Didriks	https://www.flickr.com/photos/dinnerseries/7582922714
+ricotta	train/258bef3025689310		fugzu	https://www.flickr.com/photos/70253321@N00/3043069985
+roast-beef	test/7832908c62edca16		Steve Johnson	https://www.flickr.com/photos/artbystevejohnson/4667347377
+roast-chicken	train/cd4f42365431e241		Annie Mole	https://www.flickr.com/photos/anniemole/3137187851
+rye-bread	test/dc06d439419f721d		Bryan Alexander	https://www.flickr.com/photos/bryanalexander/2473217829
+salad	validation/b288431ea661436a	0.009,0.014,0.991,0.986	Ryan Ruppe	https://www.flickr.com/photos/ryanrocketship/9211707942
+salami	test/9ba63b02506fca75		ilovebutter	https://www.flickr.com/photos/jdickert/1803556045
+salisbury	test/a8941989e92c39e1		C˙˙˙ C˙˙˙	https://www.flickr.com/photos/c424/4599212898
+salmon	validation/97e2c0b5400a295e		Elsie Hui	https://www.flickr.com/photos/elsiehui/15229649169
+salsa	train/425b3027af519469		jeffreyw	https://www.flickr.com/photos/jeffreyww/5923456035
+salt	train/98e28b3a56dd1388		Shardayyy	https://www.flickr.com/photos/shardayyy/4844909517
+samosa	train/7d2fce9bed5f7ff8		nociveglia	https://www.flickr.com/photos/40385177@N07/9316387431
+sandwich-other	validation/ccd1dfa08a48a934	0.205,0.000,0.999,0.872	Jhong Dizon	https://www.flickr.com/photos/japokskee/8214883917
+sardine	train/025986494625731b		Jon Rawlinson	https://www.flickr.com/photos/london/3635067156
+sauerkraut	test/0cf98efa67d18dba		John Ong	https://www.flickr.com/photos/puck777/19273235399
+sausage	test/9c345fe799f57ba4		shankar s.	https://www.flickr.com/photos/shankaronline/14602479811
+scalloped-potato	validation/023600db0b78ac52		Jennifer	https://www.flickr.com/photos/23126594@N00/476802461
+scallops	train/91fbfeff8e9fecd0		Naotake Murayama	https://www.flickr.com/photos/naotakem/15026659277
+scone	validation/45ac9158da16d811		Suzette - www.suzette.nu	https://www.flickr.com/photos/suzettesuzette/17298656371
+scrambled-eggs	test/20e4ac8de5e81a2e		kazuh	https://www.flickr.com/photos/kazuh/2973615
+seaweed	train/00138a70f355e3da		Ken Hawkins	https://www.flickr.com/photos/khawkins04/5473790679
+sesame	test/3b285d020b38096d		adam nicholson	https://www.flickr.com/photos/adamgn/5433414835
+shepherds-pie	train/a6d0955ebf334c61		Kurman Communications, Inc.	https://www.flickr.com/photos/kurmanphotos/7847424292
+shortbread	train/0065d77fba58461e		Bryan Alexander	https://www.flickr.com/photos/bryanalexander/3021254329
+shrimp	train/15f53fcf48c46e31		Roberto Verzo	https://www.flickr.com/photos/verzo/9250306747
+smoked-salmon	validation/3ef94587e53c4a4f		Rool Paap	https://www.flickr.com/photos/roolrool/4685843517
+smoothie	validation/50cae92f70c64ddb		Naotake Murayama	https://www.flickr.com/photos/naotakem/16377511966
+snickers	train/5fe33e1486cc3bdc		Bodo	https://www.flickr.com/photos/schoko-riegel/10048675205
+snow-pea	train/06a0eb6b88e26844		Jennifer C.	https://www.flickr.com/photos/29638108@N06/7519008496
+soft-drink	test/39fb433297c958e1		twitchery	https://www.flickr.com/photos/84369496@N00/840661170
+sorbet	test/96ad6c04338ce374		lydiajoy1	https://www.flickr.com/photos/51560758@N05/4949957130
+souffle	test/4618f52fe6dbfdaf		Seika	https://www.flickr.com/photos/nseika/7542633742
+sour-cream	train/00ae1387ccdfe7d1		Russell James Smith	https://www.flickr.com/photos/russelljsmith/18319174
+soy-milk	train/0120d6cc13c9a43e		Mike Roberts	https://www.flickr.com/photos/mikebroberts/336865574
+soy-sauce	train/861335255e2e9b5e		Jacque Davis	https://www.flickr.com/photos/jacquedavis/7442285006
+spaghetti	test/95eb9309f6ca59b2		Kelly Hunter	https://www.flickr.com/photos/inspirekelly/6899614215
+spaghetti-bolognese	test/66b773cf22f25754		Blowing Puffer Fish	https://www.flickr.com/photos/changyisheng/20026233176
+spare-ribs	test/c8801b69ecf85fe7		jeffreyw	https://www.flickr.com/photos/jeffreyww/5870696558
+spices	train/9d8d9dd1aa233db7		John Mason	https://www.flickr.com/photos/91451979@N00/20996088569
+spinach	validation/173b3068cf7ba98e		Anna B	https://www.flickr.com/photos/annas_bananas/8039953648
+sponge-cake	validation/6172064bbb38cafb		Roland Tanglao	https://www.flickr.com/photos/roland/12197033
+sports-drink	train/02352c9c5a13aa94		Robert Nelson	https://www.flickr.com/photos/robertnelson/1360548704
+spring-roll	validation/9dccf45b7dbfe493		N1NJ4	https://www.flickr.com/photos/dist0rtedwave/2318587649
+starfruit	test/57a26993a5bea16c		Dana Moos	https://www.flickr.com/photos/dana_moos/14195206520
+steak	test/45c7b17f2ababd78		Gloria Cabada-Leman	https://www.flickr.com/photos/67238971@N04/6893013551
+stir-fry	train/202848ef435897f7		Whitney	https://www.flickr.com/photos/whitneyinchicago/3346033544
+strawberry	validation/1e8a39add490c98c	0.000,0.000,1.000,1.000	Adam Naif	https://www.flickr.com/photos/adamnaif/374435512
+strudel	train/a0e7bd2e7308e01b		Arnold Gatilao	https://www.flickr.com/photos/arndog/14244216188
+stuffed-pepper	train/207549eed74a82e7		darwin Bell	https://www.flickr.com/photos/darwinbell/319731031
+stuffing	test/88c0c39a964d7b5a		Amber DeGrace	https://www.flickr.com/photos/ink_mama/6413445217
+submarine	validation/cd8d5cc658ef59ec	0.000,0.110,0.938,0.825	Chris Kennedy	https://www.flickr.com/photos/sampitech/1343734560
+sugar	test/c016241a4985047c		Melissa Wiese	https://www.flickr.com/photos/42dreams/2452033439
+sugar-cookie	train/8fc37c1adcf6fd3a		Stacy Spensley	https://www.flickr.com/photos/notahipster/2140838713
+sun-dried-tomato	validation/720251e6760ad003	0.000,0.000,1.000,1.000	Andrew Deacon	https://www.flickr.com/photos/aedeacon/497503617
+sunflower-seeds	test/49fc6bf532ed8086		oatsy40	https://www.flickr.com/photos/oatsy40/8923459422
+sushi	test/8638c2d2d511ebad	0.022,0.040,0.961,0.925	London Chow	https://www.flickr.com/photos/singaporeaninlondon/5347920356
+sweet-potato	test/d18f0fe3c620cfec		nevena kukoljac	https://www.flickr.com/photos/misskukoljac/16680941695
+sweet-sour	test/8227d9ded9f919d4		snak	https://www.flickr.com/photos/zakki/208048725
+sweetener	train/b041f14427de5cc3		Mike Mozart	https://www.flickr.com/photos/jeepersmedia/14977846597
+swiss	test/5829ea708a18a6f6	0.032,0.000,0.921,0.998	UpSticksNGo Crew	https://www.flickr.com/photos/upsticksngo/16059397974
+taco	test/9b1c8f0774f89999	0.002,0.069,0.834,0.975	L.A. Foodie	https://www.flickr.com/photos/lafoodie/14266955673
+tamale	train/6a9b41258a420a18		Southern Foodways Alliance	https://www.flickr.com/photos/southernfoodwaysalliance/9715444461
+taquito	test/aa6b106dd92028e4		Ade Magnaye	https://www.flickr.com/photos/darkspear/9151012469
+taro	train/0127195c599ee109		961832p	https://www.flickr.com/photos/961832p/6403111049
+tart	validation/810a4d63f1f8eb4b	0.193,0.058,1.000,1.000	realfoodforager	https://www.flickr.com/photos/64326243@N07/8551896499
+tea	test/1d73f1609c5463fe	0.125,0.036,0.929,0.809	ami harikoshi	https://www.flickr.com/photos/ami_harikoshi/2463925858
+tempeh	train/8b20607fad406cb1		Stacy Spensley	https://www.flickr.com/photos/notahipster/6098595617
+teriyaki	test/f4c7c60d96e5d9e6		mosespreciado	https://www.flickr.com/photos/mosespreciado/6870393191
+tilapia	test/f2e7c3df51e4ae24		Germán Enrique Padilla Díaz	https://www.flickr.com/photos/gepadi/1859202981
+tiramisu	train/50b16ff3cc192a8c		Andrea Nguyen	https://www.flickr.com/photos/andrea_nguyen/5568886610
+toast	validation/4a98361bf14971d0		Brighton Guy	https://www.flickr.com/photos/pink_floyd/2409133589
+tofu	test/682fc58fe004eff9		Micah Sittig	https://www.flickr.com/photos/msittig/8688009707
+tomato	validation/ef6d4a155ae3285e	0.000,0.000,1.000,1.000	Darya Pino	https://www.flickr.com/photos/summertomato/4402446730
+tomato-juice	validation/772c9cec276f5f87		Ofer Deshe	https://www.flickr.com/photos/desheboard/3556592233
+tomato-paste	train/014053f6fa83acee		Maggie Hoffman	https://www.flickr.com/photos/maggiejane/4965413805
+tomato-sauce	test/400b077e3a57430f		Christopher Schmidt	https://www.flickr.com/photos/crschmidt/2981824267
+tomato-soup	test/9c911c20059c0d4a		dirt	https://www.flickr.com/photos/dirt/406107725
+tongue	train/0fdfafc64070e1e7		Wilson Hui	https://www.flickr.com/photos/wilsonhui/9037161805
+tortellini	test/5059cb8fdcfeee5d		scott feldstein	https://www.flickr.com/photos/scottfeldstein/69185272
+tortilla-chips	validation/a49f783b32e2f3d3		Rob Bertholf	https://www.flickr.com/photos/robbertholf/17115931385
+trail-mix	train/a96a4ee9a2835ed6		Ruth Hartnup	https://www.flickr.com/photos/ruthanddave/2485963047
+tripe	train/e3153c24898cf215		La Cesta Bar Restaurante	https://www.flickr.com/photos/lacestabar/5326914113
+trout	test/8f48f06d98a53d31		Nick Saltmarsh	https://www.flickr.com/photos/nsalt/2808163577
+tuna	train/6bcf2dae1a8777e1		hindyg	https://www.flickr.com/photos/hindyg/8711818151
+tuna-can	train/00878e1cb55d4c2f		David Weekly	https://www.flickr.com/photos/dweekly/2849067435
+tuna-salad	validation/2d9449bca6cc75a2		Javier Aroche	https://www.flickr.com/photos/j_aroche/1415494775
+tuna-sandwich	train/f112ce004a9dacf8		Karen	https://www.flickr.com/photos/56832361@N00/506653490
+turkey-breast	train/41e6d663364bfbdc		brownpau	https://www.flickr.com/photos/brownpau/15274856363
+turnip	test/87fa2379ab4ea411		pulaw	https://www.flickr.com/photos/pulaw/11909179954
+tzatziki	train/a4b8a59d738fa9bd		Alexander Baxevanis	https://www.flickr.com/photos/futureshape/6818317217
+veal	test/36f7e4a7db6fa6aa		TheDeliciousLife	https://www.flickr.com/photos/thedelicious/4232191795
+vegetable-soup	train/5b46d84a7920f2a8		rusvaplauke	https://www.flickr.com/photos/rusvaplauke/1039497940
+veggie-burger	test/e662eb7cbc8c5422		Stephan Mosel	https://www.flickr.com/photos/moe/9076091924
+venison	test/f8fc42d746790eb4		Isaac Wedin	https://www.flickr.com/photos/izik/3302796956
+vinegar	train/c9e32b55620cc793		Mike Mozart	https://www.flickr.com/photos/jeepersmedia/15459193433
+waffle	test/2f00cae0a87c40d1	0.051,0.004,0.996,0.996	yaybiscuits123	https://www.flickr.com/photos/33755808@N08/3805631916
+walnuts	test/834cea1bb87fda95		Pauline Mak	https://www.flickr.com/photos/__my__photos/5591677002
+water	test/6f14ec453234b66f		PUMP AID	https://www.flickr.com/photos/worldwaterday/8534578744
+watermelon	validation/a2e15f6c7a2edc83	0.000,0.003,0.966,0.924	Purple Slog	https://www.flickr.com/photos/purpleslog/3008648157
+whipped-cream	test/e39b2afaa1f57dc3		Paul Downey	https://www.flickr.com/photos/psd/284010663
+whiskey	test/2151b751582ccfce		Stefan Evertz	https://www.flickr.com/photos/hirnrinde_de/7375510432
+white-beans	train/003278f4d3a3b606	0.000,0.000,0.560,0.480	cookbookman17	https://www.flickr.com/photos/cookbookman/5683907585
+white-bread	train/2885eb339207af1a		mitchenall	https://www.flickr.com/photos/mitchenall/8216306373
+white-wine	test/d4fc73fb1263c120		TNS Sofres	https://www.flickr.com/photos/124561666@N02/14374807966
+wholewheat-bread	train/0bc744c3c1735f75		Stacy Spensley	https://www.flickr.com/photos/notahipster/2852527000
+wild-rice	train/472cb27cb0a1fb67		Takahiro Yamagiwa	https://www.flickr.com/photos/yama2k/15571775843
+wine	validation/24e7a124ecb7ef0f		Paul IJsendoorn	https://www.flickr.com/photos/ijsendoorn/4858959/
+wings	test/052a20b50262c9ee		Jeremy Keith	https://www.flickr.com/photos/adactio/14801384115
+yogurt	test/69d36c77c7f92589		Karen Lee	https://www.flickr.com/photos/ecokaren/6554283227
+zucchini	validation/c50b5e3b5907dbde	0.000,0.058,0.989,0.625	Michael Napoleon	https://www.flickr.com/photos/cusegoyle/2602147528

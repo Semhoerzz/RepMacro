@@ -8,7 +8,10 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.BufferedReader
 
-/** Bundled USDA Standard Reference 28: ~8,800 generic foods with household portions, fully offline. */
+/**
+ * Bundled USDA foods with household portions, fully offline: Standard Reference 28 (~8,800 basic foods)
+ * and the survey foods of 2021-2023 (~5,000 meals, drinks and other foods as people eat them).
+ */
 class Usda(private val context: Context) {
     private var index: List<Item>? = null
     private val lock = Mutex()
@@ -16,7 +19,7 @@ class Usda(private val context: Context) {
     private suspend fun load(): List<Item> = lock.withLock {
         // Finishes even if the search that asked for it is replaced by the next keystroke.
         index ?: withContext(NonCancellable + Dispatchers.IO) {
-            context.assets.open("usda.tsv").bufferedReader().use(::parseUsda)
+            FILES.flatMap { context.assets.open(it).bufferedReader().use(::parseUsda) }
         }.also { index = it }
     }
 
@@ -26,6 +29,11 @@ class Usda(private val context: Context) {
         val items = load()
         return withContext(Dispatchers.Default) { searchItems(items, query, limit) }
     }
+
+    /** The picture of a food by its number, null when it is not in the list. */
+    suspend fun picture(code: String): String? = load().firstOrNull { it.food.code == code }?.food?.image
+
+    companion object { val FILES = listOf("usda.tsv", "dishes.tsv") }
 
     class Item(val food: FoodInfo, val staple: Boolean) {
         val words: List<String> = tokens(food.name)
@@ -45,6 +53,7 @@ fun parseUsda(reader: BufferedReader): List<Usda.Item> = reader.lineSequence().m
                 n(2) ?: 0.0, n(3) ?: 0.0, n(4) ?: 0.0, n(5) ?: 0.0, n(6), n(7), n(8), n(9),
             ),
             portions = parsePortions(c[10], ";"),
+            image = c.getOrNull(12).orEmpty().let { if (it.isEmpty()) "" else Pictures.BUNDLED + it },
         ),
         staple = c.getOrNull(11) == "1",
     )

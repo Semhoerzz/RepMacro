@@ -33,6 +33,15 @@ class Repo(
         return mine to usda.search(query).filter { it.code !in seen }
     }
 
+    /** Finds pictures for what was logged before the app had them. Without a connection the rest waits for the next start. */
+    suspend fun addMissingPictures() {
+        val (packaged, basic) = dao.withoutPicture().partition { it.source == Source.OFF }
+        basic.forEach { dao.setPicture(it, usda.picture(it.code).orEmpty()) }
+        try {
+            packaged.take(50).forEach { dao.setPicture(it, off.photo(it.code)) }
+        } catch (e: FoodLookupException) { }
+    }
+
     suspend fun searchOnline(query: String): List<FoodInfo> = off.search(query)
 
     /** The user's own version of a barcode always beats the public one. Null when nobody knows it. */

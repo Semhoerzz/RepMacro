@@ -205,9 +205,11 @@ private fun MealPanel(meal: Meal, entries: List<Entry>, onAdd: (Meal) -> Unit, o
         entries.forEach { e ->
             HorizontalDivider(Modifier.padding(horizontal = 20.dp), color = MaterialTheme.colorScheme.outlineVariant)
             Row(
-                Modifier.fillMaxWidth().clickable(onClickLabel = "Edit") { onEntry(e) }.padding(horizontal = 20.dp, vertical = 12.dp),
+                Modifier.fillMaxWidth().clickable(onClickLabel = "Edit") { onEntry(e) }.padding(horizontal = 20.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                FoodPicture(e.info.image, 40.dp)
+                Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text(e.info.name, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     val sub = listOf(e.info.brand, if (e.info.source == Source.QUICK) "" else amountText(e.amount, e.unit))

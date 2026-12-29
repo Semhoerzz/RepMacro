@@ -29,16 +29,21 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.repmacro.app.App
 import com.repmacro.app.data.Base
 import com.repmacro.app.data.Entry
 import com.repmacro.app.data.Food
 import com.repmacro.app.data.Meal
+import com.repmacro.app.data.PictureCredit
+import com.repmacro.app.data.Pictures
 import com.repmacro.app.data.Portion
 import com.repmacro.app.data.Source
 import com.repmacro.app.data.Units
@@ -56,6 +61,7 @@ fun AmountScreen(
     var current by remember { mutableStateOf(food) }
     val info = current.info
     val measures = LocalMeasures.current
+    val pictures = (LocalContext.current.applicationContext as App).pictures
     val units = Units.optionsFor(info.base, info.portions, measures)
     // An entry remembers its own unit; a food remembers the last one used.
     val startUnit = units.find { it.label == (entry?.unit ?: food.lastUnit) } ?: units.first()
@@ -92,9 +98,12 @@ fun AmountScreen(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Column(Modifier.padding(horizontal = 4.dp)) {
-                Text(info.name, style = MaterialTheme.typography.headlineSmall)
-                Text(listOf(info.brand, info.source.label).filter { it.isNotBlank() }.joinToString(", "), color = muted)
+            Row(Modifier.padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (!info.image.isNullOrEmpty()) FoodPicture(Pictures.large(info.image), 88.dp)
+                Column(Modifier.weight(1f)) {
+                    Text(info.name, style = MaterialTheme.typography.headlineSmall)
+                    Text(listOf(info.brand, info.source.label).filter { it.isNotBlank() }.joinToString(", "), color = muted)
+                }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
                 NumberField(
@@ -147,6 +156,8 @@ fun AmountScreen(
                 }
             }
             MealChips(meal, { meal = it })
+            val credit by produceState<PictureCredit?>(null, info.image) { value = pictures.credit(info.image) }
+            credit?.let { Text("Photo: ${it.author}, ${it.terms}", Modifier.padding(start = 4.dp, end = 4.dp, bottom = 4.dp), style = MaterialTheme.typography.bodySmall, color = muted) }
         }
         Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             if (entry != null) TextButton(onDelete) { Text("Delete", color = MaterialTheme.colorScheme.error) }

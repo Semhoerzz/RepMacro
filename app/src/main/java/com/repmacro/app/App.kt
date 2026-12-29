@@ -4,6 +4,7 @@ import android.app.Application
 import com.repmacro.app.data.ExerciseLibrary
 import com.repmacro.app.data.MacroDb
 import com.repmacro.app.data.OpenFoodFacts
+import com.repmacro.app.data.Pictures
 import com.repmacro.app.data.Repo
 import com.repmacro.app.data.SettingsStore
 import com.repmacro.app.data.Updater
@@ -22,6 +23,7 @@ class App : Application() {
         val db = MacroDb.open(this)
         Repo(db.dao(), db.training(), Usda(this), OpenFoodFacts(), health, SettingsStore(this, fresh))
     }
+    val pictures by lazy { Pictures(this) }
     val updater by lazy { Updater(this) }
     val live by lazy { LiveWorkout(this, repo, notifier) }
 }

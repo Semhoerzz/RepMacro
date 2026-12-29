@@ -54,7 +54,8 @@ abstract class Driver {
     protected fun seed() {
         val repo = app.repo
         fun f(n: String, b: String, k: Double, p: Double, c: Double, f: Double) =
-            Food(info = FoodInfo(n, b, if (b.isEmpty()) Source.USDA else Source.OFF, n, per100 = Nutrients(k, p, c, f, 3.0, 5.0, 1.0, 90.0), portions = listOf(Portion("1 cup", 150.0))))
+            Food(info = FoodInfo(n, b, if (b.isEmpty()) Source.USDA else Source.OFF, n, per100 = Nutrients(k, p, c, f, 3.0, 5.0, 1.0, 90.0), portions = listOf(Portion("1 cup", 150.0)),
+                image = mapOf("Por" to "food:oatmeal", "Gre" to "food:greek-yogurt", "Chi" to "food:roast-chicken", "Ric" to "food:rice")[n.take(3)].orEmpty()))
         runBlocking {
             val g = Portion("g", 1.0)
             for (d in 0..26) {

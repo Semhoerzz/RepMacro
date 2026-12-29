@@ -1,0 +1,327 @@
+# Exercises written for RepMacro, on top of Free Exercise DB.
+# Name | equipment | main muscles | helpers | * if common | other names people search for
+# CH chest, LA lats, UB upper back, TR traps, LB lower back, FD SD RD front, side and rear delts, BI biceps, TI triceps, FA forearms,
+# QU quads, HA hamstrings, GL glutes, CA calves, AD adductors, AB abs, OB obliques
+
+# Legs
+Bulgarian Split Squat | Dumbbell | QU,GL | HA,AD | * | rear foot elevated split squat RFESS
+Bulgarian Split Squat with Barbell | Barbell | QU,GL | HA,AD | | rear foot elevated
+Bodyweight Bulgarian Split Squat | Bodyweight | QU,GL | HA,AD
+Smith Machine Bulgarian Split Squat | Machine | QU,GL | HA,AD
+Reverse Lunge with Barbell | Barbell | QU,GL | HA,AD
+Smith Machine Reverse Lunge | Machine | QU,GL | HA,AD
+Smith Machine Lunge | Machine | QU,GL | HA,AD
+Deficit Reverse Lunge | Dumbbell | GL,QU | HA,AD
+Bodyweight Reverse Lunge | Bodyweight | QU,GL | HA,AD
+Bodyweight Lunge | Bodyweight | QU,GL | HA,AD
+Lateral Lunge | Dumbbell | QU,AD | GL,HA | | side lunge
+Bodyweight Lateral Lunge | Bodyweight | QU,AD | GL,HA | | side lunge
+Curtsy Lunge | Dumbbell | GL,QU | AD,HA
+Dumbbell Walking Lunge | Dumbbell | QU,GL | HA,AD | *
+Front Foot Elevated Split Squat | Dumbbell | QU,GL | HA,AD
+Barbell Split Squat | Barbell | QU,GL | HA,AD
+Cossack Squat | Bodyweight | AD,QU | GL,HA
+Pistol Squat | Bodyweight | QU | GL,HA,AD | | single leg squat
+Shrimp Squat | Bodyweight | QU | GL,HA
+Sissy Squat | Bodyweight | QU | AB
+Wall Sit | Bodyweight | QU | GL
+Pause Squat | Barbell | QU,GL | AD,LB
+Tempo Squat | Barbell | QU,GL | AD,LB
+High-Bar Squat | Barbell | QU,GL | AD,LB | | back squat
+Low-Bar Squat | Barbell | QU,GL | AD,LB,HA | | back squat
+Pin Squat | Barbell | QU,GL | AD,LB
+Safety Bar Squat | Barbell | QU,GL | AD,UB,LB | | SSB squat
+Heels-Elevated Goblet Squat | Dumbbell | QU | GL,AD | | cyclist squat
+Heels-Elevated Squat | Barbell | QU | GL,AD | | cyclist squat
+Dumbbell Front Squat | Dumbbell | QU | GL,AB
+Belt Squat | Machine | QU,GL | AD
+Pendulum Squat | Machine | QU | GL,AD
+V-Squat Machine | Machine | QU,GL | AD
+Reverse Hack Squat | Machine | GL,QU | HA,AD
+Smith Machine Hack Squat | Machine | QU | GL
+Smith Machine Front Squat | Machine | QU | GL
+Smith Machine Sumo Squat | Machine | AD,GL | QU
+Landmine Squat | Barbell | QU,GL | AB
+Zercher Lunge | Barbell | QU,GL | HA,AB
+Sumo Goblet Squat | Kettlebell | AD,GL | QU
+Single-Leg Leg Press | Machine | QU,GL | AD,HA | | one leg
+Horizontal Leg Press | Machine | QU,GL | AD,HA | | seated leg press
+Vertical Leg Press | Machine | QU,GL | AD,HA
+High-Foot Leg Press | Machine | GL,HA | QU,AD
+Wide-Stance Leg Press | Machine | QU,AD | GL,HA | | sumo leg press
+Reverse Nordic Curl | Bodyweight | QU | AB
+Cable Leg Extension | Cable | QU
+Banded Leg Extension | Band | QU
+Terminal Knee Extension | Band | QU | | | TKE
+Peterson Step-Up | Bodyweight | QU | GL
+Step-Down | Bodyweight | QU | GL
+Poliquin Step-Up | Dumbbell | QU | GL
+Lateral Step-Up | Dumbbell | QU,GL | AD
+Bodyweight Step-Up | Bodyweight | QU,GL | HA
+Single-Leg Lying Leg Curl | Machine | HA | CA | | one leg
+Single-Leg Seated Leg Curl | Machine | HA | CA | | one leg
+Dumbbell Leg Curl | Dumbbell | HA | CA
+Cable Leg Curl | Cable | HA | CA
+Nordic Hamstring Curl | Bodyweight | HA | GL,CA | | nordics
+Sliding Leg Curl | Bodyweight | HA | GL
+Dumbbell Romanian Deadlift | Dumbbell | HA,GL | LB,AD | * | RDL
+Single-Leg Romanian Deadlift | Dumbbell | HA,GL | LB,AD | | RDL one leg
+B-Stance Romanian Deadlift | Dumbbell | HA,GL | LB,AD | | RDL kickstand
+Smith Machine Romanian Deadlift | Machine | HA,GL | LB,AD | | RDL
+Cable Romanian Deadlift | Cable | HA,GL | LB,AD | | RDL
+Kettlebell Romanian Deadlift | Kettlebell | HA,GL | LB,AD | | RDL
+Landmine Romanian Deadlift | Barbell | HA,GL | LB | | RDL
+Trap Bar Romanian Deadlift | Barbell | HA,GL | LB,TR | | RDL
+Snatch-Grip Deadlift | Barbell | HA,GL,UB | LB,TR,FA
+Pause Deadlift | Barbell | HA,GL,LB | QU,TR,FA
+Block Pull | Barbell | GL,LB | HA,TR,FA
+Dumbbell Deadlift | Dumbbell | HA,GL | LB,QU,FA
+Dumbbell Sumo Deadlift | Dumbbell | AD,GL | HA,QU,LB
+Kettlebell Deadlift | Kettlebell | HA,GL | LB,QU
+Suitcase Deadlift | Dumbbell | GL,OB | HA,FA
+Kettlebell Swing | Kettlebell | GL,HA | LB,FD | * | two-arm swing
+Weighted 45-Degree Back Extension | | LB,GL | HA | | hyperextension
+Glute-Focused Back Extension | Bodyweight | GL | HA,LB
+Single-Leg Back Extension | Bodyweight | GL,HA | LB
+Back Extension Machine | Machine | LB | GL
+Zercher Good Morning | Barbell | HA,GL | LB,AB
+Dumbbell Good Morning | Dumbbell | HA,GL | LB
+Hip Thrust Machine | Machine | GL | HA,QU | *
+Smith Machine Hip Thrust | Machine | GL | HA,QU
+Dumbbell Hip Thrust | Dumbbell | GL | HA,QU
+Single-Leg Hip Thrust | Bodyweight | GL | HA
+B-Stance Hip Thrust | Barbell | GL | HA,QU | | kickstand
+Banded Hip Thrust | Band | GL | HA
+Dumbbell Glute Bridge | Dumbbell | GL | HA
+Frog Pump | Bodyweight | GL | AD
+Glute Kickback Machine | Machine | GL | HA
+Banded Glute Kickback | Band | GL | HA
+Cable Hip Abduction | Cable | GL
+Standing Hip Abduction Machine | Machine | GL
+Side-Lying Hip Abduction | Bodyweight | GL
+Banded Side Walk | Band | GL | | | lateral band walk crab walk
+Clamshell | Band | GL
+Fire Hydrant | Bodyweight | GL
+Donkey Kick | Bodyweight | GL | HA
+Copenhagen Plank | Bodyweight | AD | OB
+Side-Lying Hip Adduction | Bodyweight | AD
+Leg Press Calf Raise, One Leg | Machine | CA
+Single-Leg Calf Raise | Bodyweight | CA
+Bodyweight Calf Raise | Bodyweight | CA
+Standing Machine Calf Raise, One Leg | Machine | CA
+Seated Dumbbell Calf Raise | Dumbbell | CA
+Hack Squat Calf Raise | Machine | CA
+
+# Chest
+Single-Arm Machine Chest Fly | Machine | CH | FD
+High-to-Low Cable Fly | Cable | CH | FD | * | lower chest
+Low-to-High Cable Fly | Cable | CH | FD | * | upper chest
+Mid Cable Fly | Cable | CH | FD | | standing
+Seated Cable Fly | Cable | CH | FD
+Incline Machine Chest Press | Machine | CH | FD,TI | *
+Decline Machine Chest Press | Machine | CH | FD,TI
+Single-Arm Machine Chest Press | Machine | CH | FD,TI
+Seated Cable Chest Press | Cable | CH | FD,TI
+Single-Arm Cable Chest Press | Cable | CH | FD,TI,OB
+Low-Incline Dumbbell Press | Dumbbell | CH | FD,TI
+Low-Incline Barbell Press | Barbell | CH | FD,TI
+Neutral-Grip Incline Dumbbell Press | Dumbbell | CH | FD,TI
+Squeeze Press | Dumbbell | CH | TI,FD | | hex press
+Pause Bench Press | Barbell | CH | FD,TI
+Spoto Press | Barbell | CH | FD,TI
+Larsen Press | Barbell | CH | FD,TI
+Tempo Bench Press | Barbell | CH | FD,TI
+Dumbbell Fly Press | Dumbbell | CH | FD,TI
+Machine Pullover | Machine | LA | CH,TI
+Weighted Dip | | CH,TI | FD | *
+Assisted Dip | Machine | CH,TI | FD
+Deficit Push-Up | Bodyweight | CH | FD,TI
+Weighted Push-Up | | CH | FD,TI
+Banded Push-Up | Band | CH | FD,TI
+Knee Push-Up | Bodyweight | CH | FD,TI
+Diamond Push-Up | Bodyweight | TI | CH,FD
+Archer Push-Up | Bodyweight | CH | FD,TI
+Pike Push-Up | Bodyweight | FD | TI,CH
+Pseudo Planche Push-Up | Bodyweight | CH,FD | TI
+Ring Push-Up | | CH | FD,TI,AB
+Ring Fly | | CH | FD,AB
+Landmine Chest Press | Barbell | CH | FD,TI
+Plate Press Out | | CH | FD
+
+# Back
+Pendlay Row | Barbell | UB,LA | BI,RD,LB | *
+Yates Row | Barbell | UB,LA | BI,TR
+Seal Row | Barbell | UB | LA,BI,RD
+Dumbbell Seal Row | Dumbbell | UB | LA,BI,RD
+Chest-Supported Dumbbell Row | Dumbbell | UB | LA,BI,RD | * | incline row
+Chest-Supported Machine Row | Machine | UB | LA,BI,RD | *
+Chest-Supported T-Bar Row | Machine | UB | LA,BI,RD | *
+Seated Machine Row | Machine | UB,LA | BI,RD | * | low row
+Single-Arm Machine Row | Machine | LA,UB | BI,RD
+Wide-Grip Seated Cable Row | Cable | UB | LA,BI,RD
+Close-Grip Seated Cable Row | Cable | LA,UB | BI | | v-bar
+Single-Arm Cable Row | Cable | LA,UB | BI,RD
+Standing Cable Row | Cable | UB,LA | BI,RD
+Meadows Row | Barbell | LA,UB | BI,RD | | landmine
+Landmine Row | Barbell | UB,LA | BI,RD
+Helms Row | Dumbbell | UB | LA,BI,RD
+Kroc Row | Dumbbell | LA,UB | BI,TR,FA
+Smith Machine Row, Underhand | Machine | LA,UB | BI
+Trap Bar Row | Barbell | UB,LA | BI,TR
+Gorilla Row | Kettlebell | LA,UB | BI
+Banded Row | Band | UB,LA | BI,RD
+Ring Row | | UB,LA | BI,RD
+Neutral-Grip Lat Pulldown | Cable | LA | BI,UB | * | close grip
+Lat Pulldown, Medium Grip | Cable | LA | BI,UB
+Plate-Loaded Lat Pulldown | Machine | LA | BI,UB | | hammer strength
+Single-Arm Half-Kneeling Pulldown | Cable | LA | BI,UB
+Kneeling Lat Pulldown | Cable | LA | BI,UB
+Banded Lat Pulldown | Band | LA | BI,UB
+Single-Arm Lat Pullover | Cable | LA | TI
+Neutral-Grip Pull-Up | Bodyweight | LA | BI,UB,FA
+Wide-Grip Pull-Up | Bodyweight | LA | BI,UB
+Weighted Chin-Up | | LA,BI | UB
+Assisted Pull-Up Machine | Machine | LA | BI,UB | *
+Assisted Chin-Up Machine | Machine | LA,BI | UB
+Negative Pull-Up | Bodyweight | LA | BI,UB
+Archer Pull-Up | Bodyweight | LA | BI,UB
+Ring Pull-Up | | LA | BI,UB
+Chest-to-Bar Pull-Up | Bodyweight | LA,UB | BI
+Dead Hang | Bodyweight | FA | LA
+Active Hang | Bodyweight | LA | FA,UB
+Front Lever Row | Bodyweight | LA,UB | BI,AB
+Kelso Shrug | Dumbbell | UB,TR
+Cable Shrug, One Arm | Cable | TR
+Trap Bar Shrug | Barbell | TR | FA
+Smith Machine Shrug | Machine | TR | FA
+Superman Hold | Bodyweight | LB | GL,UB
+Bird Dog | Bodyweight | LB | GL,AB
+
+# Shoulders
+Seated Barbell Overhead Press | Barbell | FD | TI,SD | | military press OHP
+Dumbbell Overhead Press, One Arm | Dumbbell | FD | TI,SD,OB
+Z Press | Barbell | FD | TI,AB
+Dumbbell Z Press | Dumbbell | FD | TI,AB
+Landmine Press | Barbell | FD | CH,TI | *
+Half-Kneeling Landmine Press | Barbell | FD | CH,TI,OB
+Viking Press | Machine | FD | TI,SD
+Single-Arm Machine Shoulder Press | Machine | FD | TI,SD
+Machine Lateral Raise | Machine | SD | TR | * | side delt raise
+Cable Lateral Raise | Cable | SD | TR | * | side delt raise one arm
+Behind-the-Back Cable Lateral Raise | Cable | SD | TR | | side delt
+Leaning Cable Lateral Raise | Cable | SD | TR | | side delt
+Leaning Dumbbell Lateral Raise | Dumbbell | SD | TR | | side delt
+Incline Y-Raise | Dumbbell | SD,UB | TR,RD
+Cable Y-Raise | Cable | SD,UB | TR,RD
+Lu Raise | | SD | TR,FD
+Super-ROM Lateral Raise | Dumbbell | SD | TR,FD
+Banded Lateral Raise | Band | SD | TR
+Chest-Supported Rear Delt Fly | Dumbbell | RD | UB
+Cross-Cable Rear Delt Fly | Cable | RD | UB
+Single-Arm Cable Rear Delt Fly | Cable | RD | UB
+Rear Delt Row, Dumbbell | Dumbbell | RD | UB,BI
+Banded Face Pull | Band | RD | UB,TR
+Prone T-Raise | Dumbbell | RD,UB | TR
+Barbell Front Raise | Barbell | FD | SD
+Cable Front Raise, Rope | Cable | FD | SD
+Cable Upright Row, Wide Grip | Cable | SD | TR,BI
+Dumbbell Cuban Rotation | Dumbbell | RD | TR
+Scapular Push-Up | Bodyweight | CH | FD
+Wall Walk | Bodyweight | FD | TI,AB
+Handstand Hold | Bodyweight | FD | TI,TR,AB
+Wall Slide | Bodyweight | UB | RD,TR
+
+# Arms
+Cable Curl, EZ Bar | Cable | BI | FA
+Bayesian Cable Curl | Cable | BI | FA | * | behind the back
+Single-Arm Cable Curl, High Pulley | Cable | BI
+Cable Rope Hammer Curl, One Arm | Cable | BI,FA
+Preacher Curl, EZ Bar | EZ bar | BI | FA | *
+Preacher Curl Machine, One Arm | Machine | BI
+Smith Machine Drag Curl | Machine | BI
+Dumbbell Spider Curl | Dumbbell | BI
+Lying Cable Curl, Rope | Cable | BI
+Banded Curl | Band | BI | FA
+Cheat Curl | Barbell | BI | FA,FD
+21s Curl | Barbell | BI | FA
+Waiter Curl | Dumbbell | BI
+Reverse EZ-Bar Curl | EZ bar | FA | BI
+Towel Pull-Up | Bodyweight | FA,LA | BI
+Plate Curl | | BI | FA
+Bodyweight Biceps Curl on Rings | | BI | AB
+Single-Arm Triceps Pushdown | Cable | TI | | *
+Cross-Cable Triceps Extension | Cable | TI | | * | cross body
+Overhead Cable Triceps Extension, One Arm | Cable | TI
+Overhead Cable Triceps Extension, Bar | Cable | TI | | | katana
+Dumbbell Skullcrusher | Dumbbell | TI
+Incline Skullcrusher | EZ bar | TI
+Overhead EZ-Bar Extension | EZ bar | TI | | | french press
+Triceps Press Machine | Machine | TI | CH | | seated dip machine
+Cable Triceps Kickback | Cable | TI
+Banded Triceps Pushdown | Band | TI
+Smith Machine JM Press | Machine | TI | CH
+Dumbbell Close-Grip Press on Floor | Dumbbell | TI | CH
+PJR Pullover | Dumbbell | TI | LA
+Rolling Triceps Extension | Dumbbell | TI
+Bodyweight Skullcrusher | Bodyweight | TI | AB
+Behind-the-Back Cable Wrist Curl | Cable | FA
+Dumbbell Wrist Extension | Dumbbell | FA
+Hand Gripper | | FA
+Dumbbell Hold | Dumbbell | FA | TR
+Reverse Wrist Curl, Cable | Cable | FA
+
+# Core
+Hollow Body Hold | Bodyweight | AB
+Hollow Rock | Bodyweight | AB
+V-Up | Bodyweight | AB
+Toes-to-Bar | Bodyweight | AB | LA,FA
+Hanging Knee Raise | Bodyweight | AB | FA | *
+Dragon Flag | Bodyweight | AB | LA
+L-Sit | Bodyweight | AB | TI,QU
+Weighted Plank | | AB | OB
+RKC Plank | Bodyweight | AB | GL
+Plank Shoulder Tap | Bodyweight | AB | OB,FD
+Side Plank Hip Dip | Bodyweight | OB | AB
+Stir the Pot | Exercise ball | AB | OB
+Body Saw | | AB | LA
+Ab Wheel Rollout, Standing | | AB | LA
+Decline Sit-Up, Weighted | | AB
+Lying Leg Raise | Bodyweight | AB | | *
+Lying Windshield Wiper | Bodyweight | OB | AB
+Hanging Windshield Wiper | Bodyweight | OB | AB,FA
+Hanging Oblique Knee Raise | Bodyweight | OB | AB
+High-to-Low Cable Wood Chop | Cable | OB | AB
+Low-to-High Cable Wood Chop | Cable | OB | AB
+Landmine Rotation | Barbell | OB | AB,FD
+Rotary Torso Machine | Machine | OB
+Cable Side Bend | Cable | OB
+Suitcase Carry | Dumbbell | OB | FA,TR
+Overhead Carry | Dumbbell | FD | AB,TR
+Front Rack Carry | Kettlebell | AB | UB,FD
+Bear Hold | Bodyweight | AB | QU,FD
+Bear Crawl | Bodyweight | AB | FD,QU
+Reverse Plank | Bodyweight | GL | LB,HA
+Weighted Russian Twist | | OB | AB
+
+# Whole body
+Burpee | Bodyweight | QU | CH,TI,AB,CA | *
+Burpee Pull-Up | Bodyweight | LA | QU,CH,BI
+Barbell Thruster | Barbell | QU,FD | GL,TI
+Dumbbell Thruster | Dumbbell | QU,FD | GL,TI
+Wall Ball | Medicine ball | QU | FD,GL
+Devil Press | Dumbbell | FD | CH,GL,HA
+Man Maker | Dumbbell | FD | CH,LA,QU
+Dumbbell Snatch | Dumbbell | GL,FD | HA,TR
+Dumbbell Clean and Press | Dumbbell | FD | HA,GL,TI,TR
+Dumbbell Push Press | Dumbbell | FD | TI,QU
+Hang Power Clean | Barbell | HA,TR | GL,QU
+Hang Power Snatch | Barbell | HA,TR | GL,FD
+Squat Clean | Barbell | QU,GL | HA,TR
+Trap Bar Carry | Barbell | FA,TR | GL,AB
+Sandbag Carry | | GL,UB | FA,QU
+Box Jump | Bodyweight | QU | GL,CA | *
+Jumping Lunge | Bodyweight | QU | GL,CA
+Jumping Jack | Bodyweight | CA | SD
+Double-Under | | CA | FA | | jump rope
+Inchworm | Bodyweight | AB | HA,FD
+Kettlebell Clean and Press | Kettlebell | FD | GL,HA,TI

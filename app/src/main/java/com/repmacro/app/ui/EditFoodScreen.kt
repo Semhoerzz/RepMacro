@@ -97,7 +97,7 @@ fun EditFoodScreen(food: Food?, barcode: String, onSave: (Food) -> Unit, onBack:
             if (old != null && old.base == base) old.portions.filter { it != oldServing } else emptyList(),
         )
         // Correcting a database food makes the user's own copy; editing one of theirs updates it.
-        onSave(if (old?.source == Source.CUSTOM) food.copy(info = info, lastAmount = null, lastUnit = null) else Food(info = info))
+        onSave(if (old?.source == Source.CUSTOM) food.copy(info = info.copy(image = old.image), lastAmount = null, lastUnit = null) else Food(info = info.copy(image = old?.image)))
     }
 
     Column(Modifier.fillMaxSize().imePadding()) {

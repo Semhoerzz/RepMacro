@@ -1,8 +1,9 @@
-"""Builds app/src/main/assets/exercises.tsv from free-exercise-db (public domain).
+"""Builds app/src/main/assets/exercises.tsv from free-exercise-db (public domain), more_exercises.txt and exercise_names.txt.
 Usage: python3 build_exercises.py exercises.json out.tsv
-Columns: id, name, equipment, primary muscles, secondary muscles (comma separated), 1 if common
+Columns: id, name, equipment, primary muscles, secondary muscles (comma separated), 1 if common, other names to search for
+Ids are stored with people's workouts, so never change the name of an exercise that is already in a released version.
 """
-import json, re, sys
+import json, os, re, sys
 src, out = sys.argv[1:3]
 KEEP = {"strength", "powerlifting", "olympic weightlifting", "strongman", "plyometrics"}
 MUSCLE = {"abdominals": "ABS", "abductors": "GLUTES", "adductors": "ADDUCTORS", "biceps": "BICEPS", "calves": "CALVES", "chest": "CHEST",
@@ -36,6 +37,14 @@ def muscles(x, key):
     if key == "primaryMuscles" and r == ["ABS"] and OBLIQUE.search(x["name"]): r = ["OBLIQUES"]
     return list(dict.fromkeys(r))
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+SHORT = dict(CH="CHEST", LA="LATS", UB="UPPER_BACK", TR="TRAPS", LB="LOWER_BACK", FD="FRONT_DELTS", SD="SIDE_DELTS", RD="REAR_DELTS", BI="BICEPS", TI="TRICEPS",
+             FA="FOREARMS", QU="QUADS", HA="HAMSTRINGS", GL="GLUTES", CA="CALVES", AD="ADDUCTORS", AB="ABS", OB="OBLIQUES")
+def lines(name):
+    for l in open(os.path.join(HERE, name), encoding="utf-8"):
+        if l.strip() and l[0] != "#": yield [c.strip() for c in l.split("|")]
+OTHER_NAMES = {n: o for n, o in lines("exercise_names.txt")}
+
 rows, seen = [], set()
 for x in json.load(open(src, encoding="utf-8")):
     if x["category"] not in KEEP: continue
@@ -44,7 +53,13 @@ for x in json.load(open(src, encoding="utf-8")):
     s = [m for m in muscles(x, "secondaryMuscles") if m not in p]
     if x["name"] in COMMON: seen.add(x["name"])
     e = x["equipment"]
-    rows.append("\t".join([x["id"], x["name"].replace("\t", " "), EQUIP.get(e, (e or "").capitalize()), ",".join(p), ",".join(s), "1" if x["name"] in COMMON else ""]))
-print("not in source:", COMMON - seen)
+    rows.append("\t".join([x["id"], x["name"].replace("\t", " "), EQUIP.get(e, (e or "").capitalize()), ",".join(p), ",".join(s), "1" if x["name"] in COMMON else "", OTHER_NAMES.pop(x["name"], "")]))
+print("not in source:", COMMON - seen, OTHER_NAMES)
+for c in lines("more_exercises.txt"):
+    name, equipment, main, helpers, common, other = (c + [""] * 6)[:6]
+    code = lambda v: ",".join(SHORT[m.strip()] for m in v.split(",") if m.strip())
+    assert code(main) and not set(code(main).split(",")) & set(code(helpers).split(",")), name
+    rows.append("\t".join(["rm-" + re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-"), name, equipment, code(main), code(helpers), "1" if common else "", other]))
+for i in (0, 1): assert len({r.split("\t")[i].lower() for r in rows}) == len(rows)
 open(out, "w", encoding="utf-8").write("\n".join(rows) + "\n")
 print(len(rows), "exercises")
