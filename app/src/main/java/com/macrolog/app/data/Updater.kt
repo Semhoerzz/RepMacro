@@ -165,11 +165,8 @@ class Updater(private val context: Context) {
     }
 
     companion object {
-        /**
-         * The branch with the downloads. GitHub sends the name the repository had here on to its current one, also after
-         * another rename, as long as nobody makes a new repository called macrosandgym on the same account.
-         */
-        const val BASE = "https://raw.githubusercontent.com/Semhoerzz/macrosandgym/downloads/"
+        /** The branch with the downloads. After a rename GitHub sends this address on to the new one. */
+        const val BASE = "https://raw.githubusercontent.com/Semhoerzz/RepMacro/downloads/"
         private const val DAY = 24 * 60 * 60 * 1000L
 
         private fun download(url: String): InputStream {

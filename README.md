@@ -44,7 +44,7 @@ Raise `versionCode` and `versionName`, build a signed release, then:
     tools/release.py app/build/outputs/apk/release/app-release.apk ../downloads "What's new" "Something else new"
 
 This copies the APK there and writes `latest.json`. Commit and push that branch, and phones find it within a day.
-The app uses the repository's first name, `macrosandgym`. GitHub keeps that working after a rename, but not if a new repository gets that name.
+If the repository is renamed, change `BASE` in `data/Updater.kt`. GitHub forwards the old address for versions already on phones, unless a new repository takes the old name.
 
 ## Database changes
 
