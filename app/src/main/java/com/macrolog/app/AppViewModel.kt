@@ -1,0 +1,570 @@
+package com.macrolog.app
+
+import android.app.Application
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.macrolog.app.data.CustomExercise
+import com.macrolog.app.data.Entry
+import com.macrolog.app.data.Exercise
+import com.macrolog.app.data.ExerciseWithSets
+import com.macrolog.app.data.Food
+import com.macrolog.app.data.FoodInfo
+import com.macrolog.app.data.FoodLookupException
+import com.macrolog.app.data.FontException
+import com.macrolog.app.data.Fonts
+import com.macrolog.app.data.Goals
+import com.macrolog.app.data.DEFAULT_MODULES
+import com.macrolog.app.data.Look
+import com.macrolog.app.data.Meal
+import com.macrolog.app.data.Measures
+import com.macrolog.app.data.Module
+import com.macrolog.app.data.MuscleGroup
+import com.macrolog.app.data.MyWorkout
+import com.macrolog.app.data.OwnFont
+import com.macrolog.app.data.Portion
+import com.macrolog.app.data.Prefs
+import com.macrolog.app.data.Profile
+import com.macrolog.app.data.Reminder
+import com.macrolog.app.data.ReminderPref
+import com.macrolog.app.data.Routine
+import com.macrolog.app.data.RoutineExercise
+import com.macrolog.app.data.Source
+import com.macrolog.app.data.Widget
+import com.macrolog.app.data.WorkSet
+import com.macrolog.app.data.Workout
+import com.macrolog.app.data.previousSets
+import com.macrolog.app.health.Activity
+import com.macrolog.app.health.Health
+import com.macrolog.app.health.HealthStatus
+import com.macrolog.app.ui.Nutrient
+import com.macrolog.app.ui.Rest
+import com.macrolog.app.ui.SetupStep
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.LocalTime
+
+sealed interface Screen {
+    data object Diary : Screen
+    data object Dashboard : Screen
+    data object Workout : Screen
+    data object Settings : Screen
+    data class Search(val meal: Meal) : Screen
+    /** Logging a food (entry == null) or editing something already logged. */
+    data class Amount(val food: Food, val meal: Meal, val entry: Entry? = null) : Screen
+    data class EditFood(val food: Food?, val meal: Meal, val barcode: String = "") : Screen
+    data class QuickAdd(val meal: Meal) : Screen
+    data class Calories(val nutrient: Nutrient = Nutrient.CALORIES) : Screen
+    data object Customize : Screen
+    data object AddCard : Screen
+    data class EditCard(val id: Int) : Screen
+    data object Units : Screen
+    data object Appearance : Screen
+    /** The first-start questions, or just some of them when opened from Settings. */
+    data class Setup(val steps: List<SetupStep> = SetupStep.entries) : Screen
+    data object Reminders : Screen
+    data class Muscles(val lastSession: Boolean = false) : Screen
+    data class Session(val id: Long) : Screen
+    data class EditSession(val session: com.macrolog.app.data.Session) : Screen
+    /** Making or changing one of the user's own workouts. */
+    data class EditRoutine(val id: Long) : Screen
+    data object Credits : Screen
+    /** Adds to a session, or to one of the user's own workouts when [routine] is set. */
+    data class PickExercise(val id: Long, val routine: Boolean = false) : Screen
+    data class NewExercise(val id: Long, val routine: Boolean, val name: String) : Screen
+}
+
+data class Notice(val text: String, val action: String? = null, val onAction: () -> Unit = {})
+
+sealed interface Online {
+    data object Idle : Online
+    data object Loading : Online
+    data class Done(val foods: List<FoodInfo>) : Online
+    data class Failed(val message: String) : Online
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class AppViewModel(app: Application) : AndroidViewModel(app) {
+    private val repo = (app as App).repo
+    private val health = (app as App).health
+    private val library = (app as App).library
+    private val notifier = (app as App).notifier
+
+    // --- navigation: the last item is what is on screen ---
+    val stack = mutableStateListOf(if (repo.settings.prefs.value.setupDone) Screen.Dashboard else Screen.Setup())
+    val screen: Screen get() = stack.last()
+
+    fun open(s: Screen) { stack.add(s) }
+    fun back() {
+        val left = screen
+        if (stack.size > 1) stack.removeAt(stack.lastIndex) else openTab(Screen.Dashboard)
+        if (left is Screen.EditRoutine) train { repo.training.deleteBlankRoutines() }
+    }
+    fun openTab(s: Screen) { stack.clear(); stack.add(s); refreshHealth() }
+
+    private val noticeChannel = Channel<Notice>(Channel.BUFFERED)
+    val notices: Flow<Notice> = noticeChannel.receiveAsFlow()
+    private fun notify(n: Notice) { noticeChannel.trySend(n) }
+
+    // --- diary ---
+    private val day = MutableStateFlow(LocalDate.now())
+    val date: StateFlow<LocalDate> = day
+    /** Null while the day is loading. */
+    val entries: StateFlow<List<Entry>?> = day.flatMapLatest { repo.dao.entriesOn(it) }.state(null)
+    val prefs: StateFlow<Prefs> = repo.settings.prefs
+    val recent: StateFlow<List<Food>> = repo.dao.recentFoods().state(emptyList())
+
+    fun setDate(d: LocalDate) {
+        day.value = d
+        activity = null
+        refreshHealth()
+    }
+
+    fun suggestedMeal() = Meal.forHour(LocalTime.now().hour)
+
+    private val today = MutableStateFlow(LocalDate.now())
+    /** Everything logged in the past year, for the dashboard and charts. Null while loading. */
+    val year: StateFlow<List<Entry>?> = today.flatMapLatest { repo.dao.entriesBetween(it.minusDays(363), it) }.state(null)
+
+    /** An app left open overnight moves on with the calendar. */
+    fun newDay() {
+        val now = LocalDate.now()
+        if (now == today.value) return
+        if (day.value == today.value) setDate(now)
+        today.value = now
+    }
+
+    fun log(food: Food, amount: Double, unit: Portion, meal: Meal) = act {
+        repo.log(food, amount, unit, meal, day.value)
+        stack.clear(); stack.add(Screen.Diary)
+    }
+
+    fun saveEntry(entry: Entry, amount: Double, unit: Portion, meal: Meal) = act {
+        repo.edit(entry, amount, unit, meal)
+        back()
+    }
+
+    fun delete(entry: Entry) = act {
+        repo.remove(entry)
+        back()
+        notify(Notice("Removed ${entry.info.name}", "Undo") { act { repo.restore(entry) } })
+    }
+
+    fun copyFromYesterday(meal: Meal) = act {
+        val n = repo.copyMeal(day.value.minusDays(1), day.value, meal)
+        notify(Notice(if (n == 0) "Nothing logged for ${meal.label.lowercase()} the day before" else "Copied $n ${if (n == 1) "item" else "items"}"))
+    }
+
+    // --- finding foods ---
+    var query by mutableStateOf("")
+        private set
+    var mine by mutableStateOf<List<Food>>(emptyList())
+        private set
+    var generic by mutableStateOf<List<FoodInfo>>(emptyList())
+        private set
+    var online by mutableStateOf<Online>(Online.Idle)
+        private set
+    var lookingUp by mutableStateOf(false)
+        private set
+    private var localJob: Job? = null
+    private var onlineJob: Job? = null
+
+    fun startSearch(meal: Meal) {
+        type("")
+        open(Screen.Search(meal))
+        viewModelScope.launch { repo.prepareSearch() }
+    }
+
+    fun type(q: String) {
+        query = q
+        onlineJob?.cancel()
+        online = Online.Idle
+        localJob?.cancel()
+        localJob = viewModelScope.launch {
+            delay(120)
+            val (m, g) = repo.searchLocal(q)
+            mine = m
+            generic = g
+        }
+    }
+
+    /** Runs only on request: Open Food Facts allows about ten searches a minute. */
+    fun searchOnline() {
+        val q = query.trim()
+        if (q.length < 2) return
+        if (q.length in 8..14 && q.all(Char::isDigit)) {
+            (screen as? Screen.Search)?.let { return scanned(q, it.meal) }
+        }
+        onlineJob?.cancel()
+        online = Online.Loading
+        onlineJob = viewModelScope.launch {
+            online = try {
+                Online.Done(repo.searchOnline(q))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: FoodLookupException) {
+                Online.Failed(e.message!!)
+            } catch (e: Exception) {
+                Online.Failed("Open Food Facts sent something unexpected. Try again shortly.")
+            }
+        }
+    }
+
+    fun pick(info: FoodInfo, meal: Meal) = act { open(Screen.Amount(repo.asFood(info), meal)) }
+    fun pick(food: Food, meal: Meal) = open(Screen.Amount(food, meal))
+
+    fun scanned(code: String, meal: Meal) {
+        if (lookingUp) return
+        lookingUp = true
+        viewModelScope.launch {
+            try {
+                val food = repo.lookupBarcode(code)
+                if (food != null) open(Screen.Amount(food, meal))
+                else {
+                    open(Screen.EditFood(null, meal, code))
+                    notify(Notice("No nutrition facts for that barcode yet. Add them from the label."))
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: FoodLookupException) {
+                notify(Notice(e.message!!, "Retry") { scanned(code, meal) })
+            } catch (e: Exception) {
+                notify(Notice("Couldn't look up that barcode. Try again."))
+            } finally {
+                lookingUp = false
+            }
+        }
+    }
+
+    // --- the user's own foods ---
+
+    /** Saves the food, then goes on to choosing the amount. */
+    fun saveFood(food: Food, meal: Meal) = act {
+        val saved = repo.saveFood(food.copy(info = food.info.copy(source = Source.CUSTOM), lastUsed = System.currentTimeMillis()))
+        while (screen is Screen.EditFood || screen is Screen.Amount) stack.removeAt(stack.lastIndex)
+        open(Screen.Amount(saved, meal))
+    }
+
+    fun toggleStar(food: Food, onSaved: (Food) -> Unit) = act { onSaved(repo.saveFood(food.copy(favorite = !food.favorite))) }
+
+    fun forget(food: Food) = act {
+        repo.dao.deleteFood(food.id)
+        type(query)
+        back()
+        notify(Notice("Removed from your foods. Your diary is unchanged."))
+    }
+
+    // --- training ---
+    /** Null while loading. */
+    val workouts: StateFlow<List<Workout>?> = repo.training.workouts().state(null)
+    var rest by mutableStateOf<Rest?>(null)
+        private set
+    var exerciseQuery by mutableStateOf("")
+        private set
+    var exerciseGroup by mutableStateOf<MuscleGroup?>(null)
+        private set
+    var exercises by mutableStateOf<List<Exercise>?>(null)
+        private set
+    private var exerciseJob: Job? = null
+    /** Fair, so typed numbers are stored in the order they were typed, and before Finish reads them. */
+    private val setLock = Mutex()
+
+    fun startWorkout(copyOf: Workout? = null) = act {
+        val running = repo.training.active()
+        if (running != null && copyOf != null) notify(Notice("Finish or discard the workout in progress first."))
+        else open(Screen.Session(repo.startWorkout(copyOf)))
+    }
+
+    // --- workouts made in advance ---
+    val routines: StateFlow<List<MyWorkout>?> = repo.training.routines().state(null)
+
+    fun startRoutine(r: MyWorkout) = act {
+        if (repo.training.active() != null) notify(Notice("Finish or discard the workout in progress first."))
+        // Typing a name saves in the background, so take the latest version.
+        else setLock.withLock { repo.training.routine(r.routine.id) }?.let { open(Screen.Session(repo.startWorkout(it))) }
+    }
+    fun newRoutine() = train { open(Screen.EditRoutine(repo.training.insert(Routine()))) }
+    fun nameRoutine(id: Long, name: String) { viewModelScope.launch { setLock.withLock { repo.training.nameRoutine(id, name) } } }
+    fun changeSets(e: RoutineExercise, by: Int) = train { repo.training.changeSets(e.id, by) }
+    fun moveInRoutine(e: RoutineExercise, by: Int) = train { repo.moveInRoutine(e, by) }
+    fun removeFromRoutine(e: RoutineExercise) = train {
+        val now = repo.training.routine(e.routineId)?.rawExercises?.find { it.id == e.id } ?: return@train
+        repo.training.deleteRoutineExercise(e.id)
+        notify(Notice("Removed ${e.name}", "Undo") { train { if (repo.training.routine(e.routineId) != null) repo.training.insert(now) } })
+    }
+    fun removeRoutine(id: Long) = train {
+        val now = repo.training.routine(id) ?: return@train
+        repo.training.deleteRoutine(id)
+        back()
+        notify(Notice("Removed ${now.routine.title}. Finished workouts are kept.", "Undo") { train { repo.training.restoreRoutine(now) } })
+    }
+
+    fun openWorkoutTab() {
+        openTab(Screen.Workout)
+        viewModelScope.launch { repo.training.active()?.let { if (screen == Screen.Workout) open(Screen.Session(it.id)) } }
+    }
+
+    private fun train(block: suspend () -> Unit) = act { setLock.withLock { block() } }
+
+    fun saveSet(s: WorkSet, ticked: Boolean) {
+        viewModelScope.launch { setLock.withLock { repo.saveSet(s) } }
+        val seconds = prefs.value.restSeconds
+        if (ticked && seconds > 0) startRest(Rest(System.currentTimeMillis() + seconds * 1000L, seconds))
+    }
+    fun addSet(e: ExerciseWithSets) = train { repo.addSet(e) }
+    fun removeSet(s: WorkSet) = train { repo.training.deleteSet(s.id) }
+    fun moveExercise(w: Workout, e: ExerciseWithSets, by: Int) = train { repo.moveExercise(w, e, by) }
+    fun removeExercise(e: ExerciseWithSets) = train {
+        // Read again under the lock, so that Undo brings back the latest numbers.
+        val now = repo.training.workout(e.exercise.sessionId)?.rawExercises?.find { it.exercise.id == e.exercise.id } ?: return@train
+        repo.training.deleteExercise(e.exercise.id)
+        notify(Notice("Removed ${e.exercise.name}", "Undo") { train { repo.training.insert(now.exercise); repo.training.insertSets(now.rawSets) } })
+    }
+    fun editSession(s: com.macrolog.app.data.Session) = train {
+        // Numbers may have changed while the form was open; only take over what the form edits.
+        repo.training.workout(s.id)?.let { repo.updateSession(it.session.copy(name = s.name, startedAt = s.startedAt, endedAt = s.endedAt)) }
+        back()
+    }
+
+    fun finishWorkout(w: Workout) = train {
+        val wasActive = w.session.endedAt == null
+        if (!repo.finishWorkout(w.session.id)) {
+            notify(Notice(if (wasActive) "Fill in the reps of at least one set first, or discard the workout." else "Fill in the reps of at least one set, or delete the workout."))
+            return@train
+        }
+        if (wasActive) {
+            startRest(null)
+            openTab(Screen.Workout)
+            open(Screen.Muscles(lastSession = true))
+        } else back()
+    }
+
+    fun deleteWorkout(w: Workout) = train {
+        val now = repo.training.workout(w.session.id) ?: return@train
+        repo.removeWorkout(now.session)
+        if (now.session.endedAt == null) startRest(null)
+        back()
+        notify(Notice(if (now.session.endedAt == null) "Workout discarded" else "Workout deleted", "Undo") {
+            train {
+                // Only one workout can be in progress.
+                if (now.session.endedAt == null && repo.training.active() != null) notify(Notice("Another workout is already in progress."))
+                else repo.restoreWorkout(now)
+            }
+        })
+    }
+
+    fun changeRest(by: Int?) {
+        val r = rest ?: return
+        startRest(if (by == null) null else r.copy(endsAt = maxOf(r.endsAt + by * 1000L, System.currentTimeMillis()), total = maxOf(r.total + by, 1)))
+    }
+    private fun startRest(r: Rest?) {
+        rest = r
+        notifier.scheduleRest(r?.endsAt)
+    }
+
+    fun openPicker(id: Long, routine: Boolean = false) {
+        exercises = null
+        findExercises("", null)
+        open(Screen.PickExercise(id, routine))
+    }
+
+    fun findExercises(q: String = exerciseQuery, g: MuscleGroup? = exerciseGroup) {
+        exerciseQuery = q
+        exerciseGroup = g
+        exerciseJob?.cancel()
+        exerciseJob = viewModelScope.launch {
+            exercises = library.search(q, repo.training.customExercises().first().map { it.toExercise() }, g)
+        }
+    }
+
+    fun addExercise(to: Long, routine: Boolean, x: Exercise) = train {
+        if (routine) repo.addToRoutine(to, x, 3)
+        else {
+            val w = repo.training.workout(to) ?: return@train
+            repo.addExercise(to, x, workouts.value.orEmpty().previousSets(x.key, w.session).size.takeIf { it > 0 } ?: 3)
+        }
+        while (screen is Screen.PickExercise || screen is Screen.NewExercise) stack.removeAt(stack.lastIndex)
+    }
+
+    fun createExercise(to: Long, routine: Boolean, x: CustomExercise) = act {
+        val id = repo.training.insert(x)
+        addExercise(to, routine, x.copy(id = id).toExercise())
+    }
+
+    fun forgetExercise(x: Exercise) = act {
+        val c = repo.training.customExercises().first().find { it.toExercise().key == x.key } ?: return@act
+        repo.training.delete(c)
+        findExercises()
+        notify(Notice("Removed ${x.name}. Past workouts keep it.", "Undo") { act { repo.training.insert(c); findExercises() } })
+    }
+
+    // --- dashboard and reminders ---
+    /** Null when steps aren't shared with the app. */
+    var steps by mutableStateOf<Map<LocalDate, Long>?>(null)
+        private set
+    var notificationsAllowed by mutableStateOf(true)
+        private set
+
+    fun checkNotifications() { notificationsAllowed = notifier.allowed }
+    fun setModules(m: List<Module>) = repo.settings.update { it.copy(modules = m) }
+    /** Goes straight on to the new card's options. */
+    fun addModule(w: Widget) {
+        val all = prefs.value.modules
+        val m = Module((all.maxOfOrNull { it.id } ?: 0) + 1, w)
+        setModules(all + m)
+        back()
+        open(Screen.EditCard(m.id))
+    }
+    fun removeModule(m: Module) {
+        val before = prefs.value.modules
+        back()
+        setModules(before.filter { it.id != m.id })
+        notify(Notice("Removed ${m.title.ifBlank { m.widget.label }}", "Undo") { setModules(before) })
+    }
+    fun resetModules() {
+        val before = prefs.value.modules
+        setModules(DEFAULT_MODULES)
+        notify(Notice("Back to the original dashboard", "Undo") { setModules(before) })
+    }
+    fun setReminder(r: Reminder, p: ReminderPref) {
+        repo.settings.update { it.copy(reminders = it.reminders + (r to p)) }
+        notifier.schedule(r, prefs.value)
+    }
+    fun setTrainingDays(d: Set<DayOfWeek>) {
+        repo.settings.update { it.copy(trainingDays = d) }
+        notifier.schedule(Reminder.WORKOUT, prefs.value)
+    }
+    fun setMeasures(m: Measures) = repo.settings.update { it.copy(measures = m) }
+    fun setLook(l: Look) = repo.settings.update { it.copy(look = l) }
+    fun addFont(uri: android.net.Uri) {
+        viewModelScope.launch {
+            try {
+                val f = withContext(Dispatchers.IO) { Fonts.add(getApplication(), uri) }
+                repo.settings.update { it.copy(look = it.look.copy(font = f.file, ownFonts = it.look.ownFonts + f)) }
+                notify(Notice("Now using ${f.name}"))
+            } catch (e: FontException) {
+                notify(Notice(e.message!!))
+            }
+        }
+    }
+    fun noFilePicker() = notify(Notice("This phone has no app for picking files."))
+    fun removeFont(f: OwnFont) {
+        // Stop using it before the file goes.
+        repo.settings.update { p -> p.copy(look = p.look.let { l -> l.copy(font = if (l.font == f.file) Look().font else l.font, ownFonts = l.ownFonts - f) }) }
+        Fonts.file(getApplication(), f.file).delete()
+        notify(Notice("Removed ${f.name}"))
+    }
+    fun setProfile(p: Profile) = repo.settings.update { it.copy(profile = p) }
+    fun finishSetup() {
+        val first = !prefs.value.setupDone
+        repo.settings.update { it.copy(setupDone = true) }
+        if (first) openTab(Screen.Dashboard) else back()
+    }
+    fun setRestSeconds(s: Int) = repo.settings.update { it.copy(restSeconds = s) }
+
+    /** Where a tapped notification leads. */
+    fun openFrom(target: String) {
+        when {
+            target == "workout" -> openWorkoutTab()
+            else -> {
+                setDate(LocalDate.now())
+                openTab(Screen.Diary)
+                Meal.entries.find { target == "meal:${it.name}" }?.let(::startSearch)
+            }
+        }
+    }
+
+    // --- settings and Health Connect ---
+    var healthStatus by mutableStateOf(HealthStatus.UNAVAILABLE)
+        private set
+    var granted by mutableStateOf<Set<String>>(emptySet())
+        private set
+    var activity by mutableStateOf<Activity?>(null)
+        private set
+    /** Active calories burned today, whatever day the diary shows. */
+    var burnedToday by mutableStateOf(0.0)
+        private set
+    var syncProblem by mutableStateOf(false)
+        private set
+
+    fun setGoals(g: Goals) = repo.settings.update { it.copy(goals = g) }
+    fun setAddBurned(on: Boolean) = repo.settings.update { it.copy(addBurned = on) }
+    fun setHealthSync(on: Boolean) { repo.settings.update { it.copy(healthSync = on) }; refreshHealth() }
+
+    fun permissionsAnswered(result: Set<String>) {
+        if (Health.WRITE in result) setHealthSync(true)
+        else {
+            notify(Notice("Health Connect didn't grant access. You can allow it in Health Connect's settings."))
+            refreshHealth()
+        }
+    }
+
+    /** Writes everything again, for when data was cleared on the Health Connect side. */
+    fun resendAll() = act {
+        repo.dao.markAllDirty()
+        repo.training.markAllDirty()
+        repo.sync()
+        notify(Notice("Everything sent to Health Connect"))
+    }
+
+    private var healthJob: Job? = null
+    fun refreshHealth() {
+        healthJob?.cancel()
+        healthJob = viewModelScope.launch {
+            try {
+                healthStatus = health.status
+                granted = health.granted()
+                repo.sync()
+                syncProblem = false
+                val d = day.value
+                val a = health.activity(d, granted)
+                if (d == day.value) activity = a
+                val today = LocalDate.now()
+                burnedToday = (if (d == today) a else health.activity(today, granted))?.activeKcal ?: 0.0
+                steps = if (Health.READ_STEPS in granted) health.stepsByDay(today.minusDays(6), today, granted) else null
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Entries stay marked as unsent, so the next refresh retries them.
+                syncProblem = true
+            }
+        }
+    }
+
+    /** Runs a user action, then pushes the result to Health Connect. */
+    private fun act(block: suspend () -> Unit) {
+        viewModelScope.launch {
+            try {
+                block()
+                refreshHealth()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                notify(Notice("That didn't work. Please try again."))
+            }
+        }
+    }
+
+    private fun <T> Flow<T>.state(initial: T) = stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), initial)
+}

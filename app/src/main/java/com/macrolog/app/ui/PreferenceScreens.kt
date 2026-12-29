@@ -1,0 +1,306 @@
+package com.macrolog.app.ui
+
+import android.os.Build
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role as SemanticRole
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.macrolog.app.data.AppFont
+import com.macrolog.app.data.Background
+import com.macrolog.app.data.BodyUnit
+import com.macrolog.app.data.Corners
+import com.macrolog.app.data.Look
+import com.macrolog.app.data.Measures
+import com.macrolog.app.data.Nutrients
+import com.macrolog.app.data.OwnFont
+import com.macrolog.app.data.PhoneFont
+import com.macrolog.app.data.PhoneFonts
+import com.macrolog.app.data.Role
+import com.macrolog.app.data.Swatch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/** A tappable line leading to another page. */
+@Composable
+fun NavLine(title: String, detail: String, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
+    }
+}
+
+@Composable
+fun Toggle(title: String, detail: String, on: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().toggleable(on, role = SemanticRole.Switch, onValueChange = onChange),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        SlideSwitch(on, null)
+    }
+}
+
+// --- units ---
+
+/** Every kind of measurement has its own switch; the two buttons on top set them all at once. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun UnitChoices(m: Measures, onChange: (Measures) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Energy isn't part of either system: kcal and kJ are both used with grams.
+            Pill("All metric", m.copy(kilojoules = false) == Measures.METRIC) { onChange(Measures.METRIC.copy(kilojoules = m.kilojoules)) }
+            Pill("All imperial", m.copy(kilojoules = false) == Measures.IMPERIAL) { onChange(Measures.IMPERIAL.copy(kilojoules = m.kilojoules)) }
+        }
+        Panel {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                @Composable
+                fun <T> line(title: String, options: List<T>, now: T, label: (T) -> String, set: (T) -> Unit) {
+                    Text(title, Modifier.padding(top = 4.dp))
+                    Segments(options, now, label, set, Modifier.fillMaxWidth())
+                }
+                val both = listOf(false, true)
+                line("Energy", both, m.kilojoules, { if (it) "Kilojoules" else "Calories" }) { onChange(m.copy(kilojoules = it)) }
+                line("Food", both, m.foodOunces, { if (it) "Ounces" else "Grams" }) { onChange(m.copy(foodOunces = it)) }
+                line("Drinks", both, m.drinkOunces, { if (it) "Fluid ounces" else "Millilitres" }) { onChange(m.copy(drinkOunces = it)) }
+                line("Gym weights", both, m.pounds, { if (it) "Pounds" else "Kilograms" }) { onChange(m.copy(pounds = it)) }
+                line("Body weight", BodyUnit.entries, m.body, { when (it) { BodyUnit.KG -> "Kilograms"; BodyUnit.LB -> "Pounds"; BodyUnit.STONE -> "Stone" } }) { onChange(m.copy(body = it)) }
+                line("Height", both, m.feet, { if (it) "Feet, inches" else "Centimetres" }) { onChange(m.copy(feet = it)) }
+            }
+        }
+        Text(
+            "You can still pick any unit for a single food. Protein, carbs and fat stay in grams, as on labels.",
+            Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+fun UnitsScreen(m: Measures, onChange: (Measures) -> Unit, onBack: () -> Unit) {
+    Column(Modifier.fillMaxSize()) {
+        BackBar("Units", onBack)
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp)) { UnitChoices(m, onChange) }
+    }
+}
+
+// --- appearance ---
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Swatches(options: List<Swatch?>, selected: Swatch?, none: Boolean, onPick: (Swatch?) -> Unit) {
+    val dark = MaterialTheme.colorScheme.background.luminance() < .5f
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        options.forEach { s ->
+            val c = if (s == null) MaterialTheme.colorScheme.onSurface else Color(if (dark) s.dark else s.light)
+            val on = !none && s == selected
+            Box(
+                Modifier.size(48.dp).clip(CircleShape).selectable(on, role = SemanticRole.RadioButton) { onPick(s) }
+                    .semantics { contentDescription = s?.label ?: "Plain" },
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(Modifier.size(38.dp).background(c, CircleShape), contentAlignment = Alignment.Center) {
+                    if (on) Icon(Icons.Filled.Check, null, tint = if (c.luminance() > .35f) Color.Black else Color.White)
+                }
+            }
+        }
+    }
+}
+
+/** Background, accent and color sets: what the first-start setup asks. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun LookBasics(look: Look, onChange: (Look) -> Unit) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("Background", style = MaterialTheme.typography.titleMedium)
+        WrapPills(Background.entries, look.background, { it.label }, { onChange(look.copy(background = it)) })
+        Panel {
+            Box(Modifier.padding(16.dp)) {
+                Toggle("Outlines", "Draws a line around switches and choices, so they're easier to see.", look.outlines) { onChange(look.copy(outlines = it)) }
+            }
+        }
+        Text("Buttons and selections", Modifier.padding(top = 10.dp), style = MaterialTheme.typography.titleMedium)
+        Panel {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Swatches(listOf(null) + Swatch.entries.filter { it != Swatch.GREY }, look.accent, look.wallpaper) { onChange(look.copy(accent = it, wallpaper = false)) }
+                if (Build.VERSION.SDK_INT >= 31) Toggle("Match my wallpaper", "Uses the color Android picks from it.", look.wallpaper) { onChange(look.copy(wallpaper = it)) }
+            }
+        }
+        Text("Graph colors", Modifier.padding(top = 10.dp), style = MaterialTheme.typography.titleMedium)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Pill("Classic", look.colors == Look.CLASSIC) { onChange(look.copy(colors = Look.CLASSIC)) }
+            Pill("Color-blind friendly", look.colors == Look.CLEAR) { onChange(look.copy(colors = Look.CLEAR)) }
+        }
+        LookPreview()
+        if (look.colors != Look.CLASSIC && look.colors != Look.CLEAR) Text("Using your own colors.", style = MaterialTheme.typography.bodySmall, color = muted)
+    }
+}
+
+@Composable
+private fun LookPreview() = Panel {
+    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        NutrientMeter(LocalMeasures.current.energyName, 1240.0, 2000.0, "energy", Hue.calories)
+        NutrientMeter("Protein", 84.0, 125.0, "g", Hue.protein)
+        NutrientMeter("Fat", 41.0, 67.0, "g", Hue.fat)
+        NutrientMeter("Carbs", 133.0, 225.0, "g", Hue.carbs)
+        MacroSplitBar(Nutrients(1240.0, 84.0, 133.0, 41.0))
+        Text("Example numbers", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+fun AppearanceScreen(look: Look, onChange: (Look) -> Unit, onAddFont: () -> Unit, onRemoveFont: (OwnFont) -> Unit, onBack: () -> Unit) {
+    var open by rememberSaveable { mutableStateOf<Role?>(null) }
+    val dark = MaterialTheme.colorScheme.background.luminance() < .5f
+    Column(Modifier.fillMaxSize()) {
+        BackBar("Appearance", onBack)
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            LookBasics(look, onChange)
+            Panel {
+                Role.entries.forEach { r ->
+                    val now = look.colors.getValue(r)
+                    Row(
+                        Modifier.fillMaxWidth().clickable { open = if (open == r) null else r }.padding(horizontal = 18.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Box(Modifier.size(20.dp).background(Color(if (dark) now.dark else now.light), CircleShape))
+                        Text(r.label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                        Text(now.label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Icon(if (open == r) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, null)
+                    }
+                    if (open == r) Box(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 12.dp)) {
+                        Swatches(Swatch.entries, now, false) { s ->
+                            // Taking another item's color swaps the two, so no two ever look the same.
+                            val owner = look.colors.entries.find { it.value == s }?.key
+                            onChange(look.copy(colors = look.colors + (r to s!!) + (if (owner != null && owner != r) mapOf(owner to now) else emptyMap())))
+                        }
+                    }
+                    if (r != Role.entries.last()) HorizontalDivider(Modifier.padding(horizontal = 18.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                }
+            }
+            Text("Font", Modifier.padding(top = 10.dp), style = MaterialTheme.typography.titleMedium)
+            FontChoices(look, onChange, onAddFont, onRemoveFont)
+            Text("Corners", Modifier.padding(top = 10.dp), style = MaterialTheme.typography.titleMedium)
+            Segments(Corners.entries, look.corners, { it.label }, { onChange(look.copy(corners = it)) }, Modifier.fillMaxWidth())
+        }
+    }
+}
+
+/** Every font written in itself. */
+@Composable
+private fun FontChoices(look: Look, onChange: (Look) -> Unit, onAdd: () -> Unit, onRemove: (OwnFont) -> Unit) = Panel {
+    val context = LocalContext.current
+    @Composable
+    fun line(id: String, name: String, detail: String, own: OwnFont? = null) {
+        val on = look.font == id
+        val family = remember(id) { familyFor(context, id) }
+        Row(
+            Modifier.fillMaxWidth().selectable(on, role = SemanticRole.RadioButton) { onChange(look.copy(font = id)) }.padding(start = 18.dp, end = 8.dp).heightIn(min = 60.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
+                Text(name, style = MaterialTheme.typography.titleMedium.copy(fontFamily = family), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(detail, style = MaterialTheme.typography.bodySmall.copy(fontFamily = family), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (on) Icon(Icons.Filled.Check, null, Modifier.padding(horizontal = 12.dp))
+            if (own != null) IconButton({ onRemove(own) }) { Icon(Icons.Filled.Close, "Remove $name") }
+        }
+        HorizontalDivider(Modifier.padding(horizontal = 18.dp), color = MaterialTheme.colorScheme.outlineVariant)
+    }
+    AppFont.entries.forEach { line(it.name, it.label, it.detail) }
+    // The fonts that came with the phone, found when asked for. The one in use always shows.
+    var more by rememberSaveable { mutableStateOf(false) }
+    val installed by produceState<List<PhoneFont>?>(null, more) { if (more) value = withContext(Dispatchers.IO) { PhoneFonts.all() } }
+    val used = PhoneFont.parse(look.font)
+    if (more) (installed.orEmpty() + listOfNotNull(used)).distinctBy { it.id }.forEach { line(it.id, it.name, "On this phone, 1,234 kcal") }
+    else if (used != null) line(used.id, used.name, "On this phone, 1,234 kcal")
+    Row(Modifier.fillMaxWidth().clickable { more = !more }.padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(if (more) "Hide this phone's fonts" else "More fonts on this phone", style = MaterialTheme.typography.bodyLarge)
+            val n = installed?.size
+            if (more) Text(
+                if (n == null) "Looking for fonts" else if (n == 0) "No other fonts found" else "Found $n", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Icon(if (more) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, null)
+    }
+    HorizontalDivider(Modifier.padding(horizontal = 18.dp), color = MaterialTheme.colorScheme.outlineVariant)
+    look.ownFonts.forEach { line(it.file, it.name, "Your font, 1,234 kcal", it) }
+    Row(Modifier.fillMaxWidth().clickable(onClick = onAdd).padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text("Add your own font", style = MaterialTheme.typography.bodyLarge)
+            Text("Pick a .ttf or .otf file from your phone.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Icon(Icons.Filled.Add, null)
+    }
+}
+
+/** One of a few answers, with room for an explanation. */
+@Composable
+fun Choice(title: String, detail: String?, selected: Boolean, onClick: () -> Unit) {
+    val shape = MaterialTheme.shapes.medium
+    Row(
+        Modifier.fillMaxWidth().clip(shape).background(MaterialTheme.colorScheme.surfaceContainerLowest)
+            .border(if (selected && Hue.outline != null) 4.dp else 2.dp, if (selected) MaterialTheme.colorScheme.primary else Hue.outline ?: Color.Transparent, shape)
+            .selectable(selected, role = SemanticRole.RadioButton, onClick = onClick).padding(horizontal = 18.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            if (detail != null) Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (selected) Icon(Icons.Filled.Check, null) else Box(Modifier.height(24.dp))
+    }
+}

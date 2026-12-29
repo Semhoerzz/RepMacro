@@ -1,0 +1,141 @@
+package com.macrolog.app.data
+
+import android.content.Context
+import androidx.core.content.edit
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import org.json.JSONArray
+import org.json.JSONObject
+import java.time.DayOfWeek
+import java.util.Locale
+
+data class Goals(
+    val kcal: Double = 2000.0,
+    val protein: Double = 125.0,
+    val carbs: Double = 225.0,
+    val fat: Double = 67.0,
+)
+
+enum class Reminder(val label: String, val detail: String, val defaultMinute: Int, val meal: Meal? = null) {
+    BREAKFAST("Breakfast", "Only if breakfast isn't logged yet", 9 * 60, Meal.BREAKFAST),
+    LUNCH("Lunch", "Only if lunch isn't logged yet", 13 * 60 + 30, Meal.LUNCH),
+    DINNER("Dinner", "Only if dinner isn't logged yet", 20 * 60, Meal.DINNER),
+    SUMMARY("Evening summary", "How the day compares with your goals", 21 * 60),
+    WORKOUT("Workout", "On your training days, if you haven't trained", 17 * 60 + 30),
+}
+
+data class ReminderPref(val on: Boolean = false, val minute: Int)
+
+data class Prefs(
+    val goals: Goals = Goals(),
+    /** Write diary entries and workouts to Health Connect. */
+    val healthSync: Boolean = false,
+    /** Raise the calorie budget by the active calories Health Connect reports. */
+    val addBurned: Boolean = false,
+    val measures: Measures = Measures(),
+    /** Rest between sets in seconds; 0 turns the timer off. */
+    val restSeconds: Int = 90,
+    val modules: List<Module> = DEFAULT_MODULES,
+    val look: Look = Look(),
+    val profile: Profile = Profile(),
+    /** False until the first-start questions were answered or skipped. */
+    val setupDone: Boolean = false,
+    val reminders: Map<Reminder, ReminderPref> = Reminder.entries.associateWith { ReminderPref(false, it.defaultMinute) },
+    val trainingDays: Set<DayOfWeek> = setOf(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY),
+) {
+    val pounds get() = measures.pounds
+}
+
+class SettingsStore(private val context: Context, private val fresh: Boolean = false) {
+    private val sp = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
+    private val state = MutableStateFlow(read())
+    val prefs: StateFlow<Prefs> = state
+
+    fun update(change: (Prefs) -> Prefs) {
+        val p = change(state.value)
+        sp.edit {
+            putFloat("kcal", p.goals.kcal.toFloat())
+            putFloat("protein", p.goals.protein.toFloat())
+            putFloat("carbs", p.goals.carbs.toFloat())
+            putFloat("fat", p.goals.fat.toFloat())
+            putBoolean("healthSync", p.healthSync)
+            putBoolean("addBurned", p.addBurned)
+            p.measures.let {
+                putBoolean("pounds", it.pounds)
+                putBoolean("kilojoules", it.kilojoules)
+                putBoolean("foodOunces", it.foodOunces)
+                putBoolean("drinkOunces", it.drinkOunces)
+                putString("bodyUnit", it.body.name)
+                putBoolean("feet", it.feet)
+            }
+            putInt("rest", p.restSeconds)
+            putString("modules", writeModules(p.modules))
+            p.look.let {
+                putString("background", it.background.name)
+                putString("accent", it.accent?.name)
+                putBoolean("wallpaper", it.wallpaper)
+                putString("corners", it.corners.name)
+                putBoolean("outlines", it.outlines)
+                putString("font", it.font)
+                putString("ownFonts", JSONArray(it.ownFonts.map { f -> JSONObject().put("file", f.file).put("name", f.name) }).toString())
+                it.colors.forEach { (role, c) -> putString("color_${role.name}", c.name) }
+            }
+            p.profile.let {
+                putString("sex", it.sex?.name)
+                putInt("birthYear", it.birthYear ?: 0)
+                putFloat("heightCm", it.heightCm?.toFloat() ?: 0f)
+                putFloat("weightKg", it.weightKg?.toFloat() ?: 0f)
+                putString("activity", it.activity?.name)
+                putString("aim", it.aim?.name)
+                putInt("pace", it.pace)
+            }
+            putBoolean("setupDone", p.setupDone)
+            p.reminders.forEach { (r, v) ->
+                putBoolean("remind_${r.name}", v.on)
+                putInt("remind_${r.name}_at", v.minute)
+            }
+            putString("trainingDays", p.trainingDays.joinToString(",") { it.name })
+        }
+        state.value = p
+    }
+
+    private fun read(): Prefs {
+        // A new user in the US starts on imperial units; the setup asks first thing.
+        if (fresh && sp.all.isEmpty() && Locale.getDefault().country == "US") return Prefs(measures = Measures.IMPERIAL)
+        val d = Prefs()
+        fun <T : Enum<T>> pick(k: String, all: List<T>): T? = sp.getString(k, null)?.let { n -> all.find { it.name == n } }
+        fun size(k: String) = sp.getFloat(k, 0f).toDouble().takeIf { it > 0 }
+        // Fonts stay behind when a backup is restored on another phone.
+        val own = runCatching { JSONArray(sp.getString("ownFonts", "[]")) }.getOrDefault(JSONArray()).let { a ->
+            (0 until a.length()).map { a.getJSONObject(it) }.map { OwnFont(it.getString("file"), it.getString("name")) }
+        }.filter { Fonts.usable(Fonts.file(context, it.file)) }
+        val font = sp.getString("font", null)?.takeIf { f -> AppFont.entries.any { it.name == f } || own.any { it.file == f } || PhoneFont.parse(f)?.present == true } ?: d.look.font
+        fun f(k: String, def: Double) = sp.getFloat(k, def.toFloat()).toDouble()
+        return Prefs(
+            Goals(f("kcal", d.goals.kcal), f("protein", d.goals.protein), f("carbs", d.goals.carbs), f("fat", d.goals.fat)),
+            sp.getBoolean("healthSync", false),
+            sp.getBoolean("addBurned", false),
+            Measures(
+                sp.getBoolean("kilojoules", false), sp.getBoolean("foodOunces", false), sp.getBoolean("drinkOunces", false),
+                sp.getBoolean("pounds", false), pick("bodyUnit", BodyUnit.entries) ?: BodyUnit.KG, sp.getBoolean("feet", false),
+            ),
+            sp.getInt("rest", d.restSeconds),
+            readModules(sp.getString("modules", null)) ?: sp.getString("cards", null)?.let(::modulesFrom2) ?: d.modules,
+            Look(
+                pick("background", Background.entries) ?: d.look.background, pick("accent", Swatch.entries), sp.getBoolean("wallpaper", false),
+                pick("corners", Corners.entries) ?: d.look.corners,
+                Role.entries.associateWith { pick("color_${it.name}", Swatch.entries) ?: d.look.colors.getValue(it) },
+                sp.getBoolean("outlines", false), font, own,
+            ),
+            Profile(
+                pick("sex", Sex.entries), sp.getInt("birthYear", 0).takeIf { it > 0 }, size("heightCm"), size("weightKg"),
+                pick("activity", ActivityLevel.entries), pick("aim", Aim.entries), sp.getInt("pace", 1),
+            ),
+            sp.getBoolean("setupDone", false),
+            Reminder.entries.associateWith {
+                ReminderPref(sp.getBoolean("remind_${it.name}", false), sp.getInt("remind_${it.name}_at", it.defaultMinute))
+            },
+            sp.getString("trainingDays", null)?.split(',')?.mapNotNull { n -> DayOfWeek.entries.find { it.name == n } }?.toSet() ?: d.trainingDays,
+        )
+    }
+}

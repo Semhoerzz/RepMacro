@@ -1,0 +1,346 @@
+package com.macrolog.app
+
+import android.Manifest
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.content.res.Configuration
+import android.graphics.drawable.ColorDrawable
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.PermissionController
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.journeyapps.barcodescanner.ScanContract
+import com.journeyapps.barcodescanner.ScanOptions
+import com.macrolog.app.data.Food
+import com.macrolog.app.data.Look
+import com.macrolog.app.data.Widget
+import com.macrolog.app.health.Health
+import com.macrolog.app.health.HealthStatus
+import com.macrolog.app.ui.AddCardScreen
+import com.macrolog.app.ui.AmountScreen
+import com.macrolog.app.ui.AppearanceScreen
+import com.macrolog.app.ui.CaloriesScreen
+import com.macrolog.app.ui.CreditsScreen
+import com.macrolog.app.ui.CustomizeScreen
+import com.macrolog.app.ui.DashActions
+import com.macrolog.app.ui.DashData
+import com.macrolog.app.ui.DashboardScreen
+import com.macrolog.app.ui.DiaryScreen
+import com.macrolog.app.ui.EditCardScreen
+import com.macrolog.app.ui.EditFoodScreen
+import com.macrolog.app.ui.EditSessionScreen
+import com.macrolog.app.ui.ExercisePicker
+import com.macrolog.app.ui.LocalMeasures
+import com.macrolog.app.ui.MacroTheme
+import com.macrolog.app.ui.MusclesScreen
+import com.macrolog.app.ui.NewExerciseScreen
+import com.macrolog.app.ui.Nutrient
+import com.macrolog.app.ui.QuickAddScreen
+import com.macrolog.app.ui.Range
+import com.macrolog.app.ui.RemindersScreen
+import com.macrolog.app.ui.RoutineScreen
+import com.macrolog.app.ui.SearchScreen
+import com.macrolog.app.ui.SessionScreen
+import com.macrolog.app.ui.SettingsScreen
+import com.macrolog.app.ui.SetupScreen
+import com.macrolog.app.ui.SetupStep
+import com.macrolog.app.ui.UnitsScreen
+import com.macrolog.app.ui.WorkoutScreen
+import com.macrolog.app.ui.isDark
+import java.time.LocalDate
+import kotlinx.coroutines.flow.collectLatest
+
+class MainActivity : ComponentActivity() {
+    private val vm: AppViewModel by viewModels { viewModelFactory { initializer { AppViewModel(application) } } }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) follow(intent)
+        setThemedContent({ vm.prefs.collectAsStateWithLifecycle().value.look }, vm.prefs.value.look) {
+            val prefs by vm.prefs.collectAsStateWithLifecycle()
+            CompositionLocalProvider(LocalMeasures provides prefs.measures) { MacroApp(vm) }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        follow(intent)
+    }
+
+    /** A tapped notification says where to go. Reopening from the recent apps list replays the old intent, so skip those. */
+    private fun follow(i: Intent) {
+        if (i.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) i.getStringExtra(OPEN)?.let(vm::openFrom)
+    }
+
+    override fun onStart() { super.onStart(); visible = true }
+    override fun onStop() { visible = false; super.onStop() }
+
+    override fun onResume() {
+        super.onResume()
+        vm.newDay()
+        vm.refreshHealth()
+        vm.checkNotifications()
+    }
+
+    companion object {
+        const val OPEN = "open"
+        @Volatile var visible = false
+            private set
+    }
+}
+
+/** Keeps the clock and navigation buttons readable on the chosen background, and the window behind the app the same color. */
+private fun ComponentActivity.paintWindow(dark: Boolean) {
+    SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT) { dark }.let { enableEdgeToEdge(it, it) }
+    window.setBackgroundDrawable(ColorDrawable(if (dark) 0xFF0E0E0E.toInt() else 0xFFF3F3F6.toInt()))
+}
+
+/** Paints the window before the first frame, then again only when the look changes. */
+fun ComponentActivity.setThemedContent(look: @Composable () -> Look, now: Look, content: @Composable () -> Unit) {
+    var painted = isDark(now, resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES)
+    paintWindow(painted)
+    setContent {
+        val l = look()
+        val dark = isDark(l, isSystemInDarkTheme())
+        LaunchedEffect(dark) { if (dark != painted) { painted = dark; paintWindow(dark) } }
+        MacroTheme(l, content)
+    }
+}
+
+@Composable
+fun MacroApp(vm: AppViewModel) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val snackbar = remember { SnackbarHostState() }
+    LaunchedEffect(vm) {
+        // The newest message replaces the one showing, so an Undo always belongs to the last action.
+        vm.notices.collectLatest { n ->
+            val r = snackbar.showSnackbar(n.text, n.action, duration = if (n.action != null) SnackbarDuration.Long else SnackbarDuration.Short)
+            if (r == SnackbarResult.ActionPerformed) n.onAction()
+        }
+    }
+    fun launch(vararg intents: Intent) {
+        for (i in intents) try { context.startActivity(i); return } catch (_: ActivityNotFoundException) {}
+    }
+    val screen = vm.screen
+    val permissions = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { vm.permissionsAnswered(it) }
+    val scanner = rememberLauncherForActivityResult(ScanContract()) { r ->
+        val s = vm.screen
+        if (r.contents != null && s is Screen.Search) vm.scanned(r.contents, s.meal)
+    }
+    val fontPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { it?.let(vm::addFont) }
+    val askNotify = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { vm.checkNotifications() }
+    fun allowNotifications() { if (Build.VERSION.SDK_INT >= 33 && !vm.notificationsAllowed) askNotify.launch(Manifest.permission.POST_NOTIFICATIONS) }
+    // On the very first page, back leaves the app; the setup is still there next time.
+    BackHandler(enabled = screen != Screen.Dashboard && !(screen is Screen.Setup && vm.stack.size == 1)) { vm.back() }
+
+    // These screens keep their main button at the bottom; messages must not cover it.
+    val bottomButton = screen is Screen.Amount || screen is Screen.EditFood || screen is Screen.QuickAdd || screen is Screen.NewExercise || screen is Screen.EditSession || screen is Screen.EditCard || screen == Screen.Customize || screen is Screen.Setup || (screen is Screen.Session && vm.rest != null)
+
+    // Four labels only fit side by side if they don't grow without limit.
+    val tabDensity = LocalDensity.current.let { Density(it.density, it.fontScale.coerceAtMost(1.15f)) }
+
+    Scaffold(
+        snackbarHost = { SnackbarHost(snackbar, Modifier.padding(bottom = if (bottomButton) 80.dp else 0.dp)) },
+        bottomBar = {
+            if (screen == Screen.Dashboard || screen == Screen.Diary || screen == Screen.Workout || screen == Screen.Settings) CompositionLocalProvider(LocalDensity provides tabDensity) { NavigationBar {
+                NavigationBarItem(screen == Screen.Dashboard, { vm.openTab(Screen.Dashboard) }, { Icon(painterResource(R.drawable.ic_dashboard), null) }, label = { Text("Dashboard") })
+                NavigationBarItem(screen == Screen.Diary, { vm.openTab(Screen.Diary) }, { Icon(painterResource(R.drawable.ic_food), null) }, label = { Text("Food") })
+                NavigationBarItem(screen == Screen.Workout, { vm.openTab(Screen.Workout) }, { Icon(painterResource(R.drawable.ic_dumbbell), null) }, label = { Text("Workout") })
+                NavigationBarItem(screen == Screen.Settings, { vm.openTab(Screen.Settings) }, { Icon(Icons.Filled.Settings, null) }, label = { Text("Settings") })
+            }
+            }
+        },
+    ) { pad ->
+        val prefs by vm.prefs.collectAsStateWithLifecycle()
+        val date by vm.date.collectAsStateWithLifecycle()
+        val entries by vm.entries.collectAsStateWithLifecycle()
+        val year by vm.year.collectAsStateWithLifecycle()
+        val workouts by vm.workouts.collectAsStateWithLifecycle()
+        val routines by vm.routines.collectAsStateWithLifecycle()
+        Box(Modifier.fillMaxSize().padding(pad).consumeWindowInsets(pad)) {
+            // Fresh form state for every screen that gets opened.
+            key(vm.stack.size, screen) {
+                when (screen) {
+                    Screen.Diary -> DiaryScreen(
+                        date, entries, prefs, vm.activity, vm::setDate, vm::startSearch,
+                        { vm.open(Screen.Amount(Food(info = it.info), it.meal, it)) }, vm::copyFromYesterday,
+                    )
+                    Screen.Dashboard -> {
+                        // Wait for both, so the cards don't flash empty first.
+                        if (year != null && workouts != null) DashboardScreen(
+                            year!!, workouts!!, prefs, vm.steps, vm.burnedToday,
+                            DashActions(
+                                onOpen = { m ->
+                                    when (m.widget) {
+                                        Widget.MUSCLES -> vm.open(Screen.Muscles())
+                                        Widget.CALORIES, Widget.MACROS -> vm.open(Screen.Calories())
+                                        Widget.PROTEIN -> vm.open(Screen.Calories(Nutrient.PROTEIN))
+                                        Widget.FAT -> vm.open(Screen.Calories(Nutrient.FAT))
+                                        Widget.CARBS -> vm.open(Screen.Calories(Nutrient.CARBS))
+                                        Widget.TODAY, Widget.WEEK -> { vm.setDate(LocalDate.now()); vm.openTab(Screen.Diary) }
+                                        Widget.FOOD_HABIT -> vm.openTab(Screen.Diary)
+                                        Widget.VOLUME, Widget.WORKOUT_HABIT -> vm.openTab(Screen.Workout)
+                                        Widget.LAST_WORKOUT -> workouts?.firstOrNull { it.session.endedAt != null }?.let { vm.open(Screen.Session(it.session.id)) } ?: vm.openTab(Screen.Workout)
+                                        Widget.STEPS -> vm.openTab(Screen.Settings)
+                                        Widget.ACTIONS, Widget.HEADING -> {}
+                                    }
+                                },
+                                onLogFood = { vm.setDate(LocalDate.now()); vm.startSearch(it) },
+                                onWorkout = {
+                                    // With own workouts to choose from, the choice comes first.
+                                    if (!routines.isNullOrEmpty() && workouts!!.none { it.session.endedAt == null }) vm.openTab(Screen.Workout)
+                                    else { if (prefs.restSeconds > 0) allowNotifications(); vm.startWorkout() }
+                                },
+                            ),
+                            onReminders = { vm.open(Screen.Reminders) }, onCustomize = { vm.open(Screen.Customize) },
+                        )
+                    }
+                    is Screen.Calories -> {
+                        var nutrient by rememberSaveable { mutableStateOf(screen.nutrient) }
+                        var range by rememberSaveable { mutableStateOf(Range.WEEK) }
+                        CaloriesScreen(nutrient, { nutrient = it }, range, { range = it }, year, prefs.goals, { vm.setDate(it); vm.openTab(Screen.Diary) }, vm::back)
+                    }
+                    Screen.Customize -> CustomizeScreen(prefs.modules, vm::setModules, { vm.open(Screen.EditCard(it.id)) }, { vm.open(Screen.AddCard) }, vm::resetModules, vm::back)
+                    Screen.AddCard -> AddCardScreen(vm::addModule, vm::back)
+                    is Screen.EditCard -> prefs.modules.find { it.id == screen.id }?.let { m ->
+                        val data = remember(year, workouts, prefs, vm.steps, vm.burnedToday) {
+                            DashData(year.orEmpty(), workouts.orEmpty(), prefs, vm.steps, vm.burnedToday, LocalDate.now())
+                        }
+                        EditCardScreen(m, data, { new -> vm.setModules(prefs.modules.map { if (it.id == new.id) new else it }) }, { vm.removeModule(m) }, vm::back)
+                    }
+                    Screen.Units -> UnitsScreen(prefs.measures, vm::setMeasures, vm::back)
+                    Screen.Appearance -> AppearanceScreen(
+                        prefs.look, vm::setLook,
+                        // Many file managers don't know what a font is, so every file can be picked and is checked afterwards.
+                        onAddFont = { try { fontPicker.launch(arrayOf("*/*")) } catch (_: ActivityNotFoundException) { vm.noFilePicker() } }, vm::removeFont, vm::back,
+                    )
+                    is Screen.Setup -> SetupScreen(
+                        prefs, screen.steps, canSkip = !prefs.setupDone, healthAvailable = vm.healthStatus == HealthStatus.READY, healthOn = Health.WRITE in vm.granted,
+                        vm::setMeasures, vm::setProfile, vm::setGoals, vm::setLook,
+                        onReminder = { r, on -> vm.setReminder(r, prefs.reminders.getValue(r).copy(on = on)); if (on) allowNotifications() },
+                        onConnect = { permissions.launch(Health.PERMISSIONS) }, onDone = vm::finishSetup, onBack = vm::back,
+                    )
+                    Screen.Reminders -> RemindersScreen(
+                        prefs, vm.notificationsAllowed, { r, p -> vm.setReminder(r, p); if (p.on) allowNotifications() }, vm::setTrainingDays,
+                        // Settings work even after Android stops showing the permission question.
+                        onAllow = { launch(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)) },
+                        onBack = vm::back,
+                    )
+                    Screen.Workout -> WorkoutScreen(
+                        workouts, prefs.pounds,
+                        routines, onStartRoutine = { if (prefs.restSeconds > 0) allowNotifications(); vm.startRoutine(it) },
+                        onEditRoutine = { vm.open(Screen.EditRoutine(it.routine.id)) }, onNewRoutine = { vm.newRoutine() },
+                        onStart = { if (prefs.restSeconds > 0) allowNotifications(); vm.startWorkout() },
+                        onOpen = { vm.open(Screen.Session(it.session.id)) }, onRepeat = vm::startWorkout, onMuscles = { vm.open(Screen.Muscles()) },
+                    )
+                    is Screen.Muscles -> MusclesScreen(workouts, screen.lastSession, vm::back)
+                    is Screen.Session -> workouts?.find { it.session.id == screen.id }?.let { w ->
+                        SessionScreen(
+                            w, workouts!!, prefs.pounds, vm.rest, vm::saveSet, vm::addSet, vm::removeSet,
+                            onAddExercise = { vm.openPicker(screen.id) }, onMove = { e, by -> vm.moveExercise(w, e, by) }, onRemoveExercise = vm::removeExercise,
+                            onEdit = { vm.open(Screen.EditSession(w.session)) }, onFinish = { vm.finishWorkout(w) }, onDelete = { vm.deleteWorkout(w) }, onRest = vm::changeRest, onBack = vm::back,
+                        )
+                    }
+                    is Screen.EditRoutine -> routines?.find { it.routine.id == screen.id }?.let { r ->
+                        RoutineScreen(
+                            r, { vm.nameRoutine(screen.id, it) }, onAdd = { vm.openPicker(screen.id, routine = true) }, vm::changeSets, vm::moveInRoutine, vm::removeFromRoutine,
+                            onDelete = { vm.removeRoutine(screen.id) }, onBack = vm::back,
+                        )
+                    }
+                    Screen.Credits -> CreditsScreen(vm::back)
+                    is Screen.EditSession -> EditSessionScreen(screen.session, vm::back, vm::editSession)
+                    is Screen.PickExercise -> ExercisePicker(
+                        vm.exerciseQuery, vm.exerciseGroup, vm.exercises, { vm.findExercises(q = it) }, { vm.findExercises(g = it) },
+                        onPick = { vm.addExercise(screen.id, screen.routine, it) }, onCreate = { vm.open(Screen.NewExercise(screen.id, screen.routine, vm.exerciseQuery)) },
+                        onForget = vm::forgetExercise, onBack = vm::back,
+                    )
+                    is Screen.NewExercise -> NewExerciseScreen(screen.name, { vm.createExercise(screen.id, screen.routine, it) }, vm::back)
+                    Screen.Settings -> SettingsScreen(
+                        prefs, vm.healthStatus, vm.granted, vm.syncProblem, vm::setGoals,
+                        onConnect = { permissions.launch(Health.PERMISSIONS) },
+                        onInstall = {
+                            val pkg = "com.google.android.apps.healthdata"
+                            launch(
+                                Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$pkg")),
+                                Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$pkg")),
+                            )
+                        },
+                        onManage = { launch(HealthConnectClient.getHealthConnectManageDataIntent(context)) },
+                        vm::setHealthSync, vm::setAddBurned, vm::resendAll, vm::setRestSeconds, { vm.open(Screen.Reminders) },
+                        onPlan = { vm.open(Screen.Setup(listOf(SetupStep.ABOUT, SetupStep.AIM, SetupStep.GOALS))) },
+                        onUnits = { vm.open(Screen.Units) }, onAppearance = { vm.open(Screen.Appearance) }, onDashboard = { vm.open(Screen.Customize) },
+                        onSetup = { vm.open(Screen.Setup()) }, onCredits = { vm.open(Screen.Credits) },
+                    )
+                    is Screen.Search -> {
+                        val recent by vm.recent.collectAsStateWithLifecycle()
+                        SearchScreen(
+                            screen.meal, vm.query, recent, vm.mine, vm.generic, vm.online, vm.lookingUp, vm::type, vm::searchOnline,
+                            onScan = {
+                                scanner.launch(
+                                    ScanOptions().setDesiredBarcodeFormats(ScanOptions.PRODUCT_CODE_TYPES)
+                                        .setPrompt("Point the camera at the barcode").setBeepEnabled(false).setOrientationLocked(false)
+                                )
+                            },
+                            onFood = { vm.pick(it, screen.meal) }, onInfo = { vm.pick(it, screen.meal) },
+                            onCreate = { vm.open(Screen.EditFood(null, screen.meal)) }, onQuickAdd = { vm.open(Screen.QuickAdd(screen.meal)) },
+                            onBack = vm::back,
+                        )
+                    }
+                    is Screen.Amount -> AmountScreen(
+                        screen.food, screen.meal, screen.entry,
+                        onSave = { food, amount, unit, meal ->
+                            if (screen.entry != null) vm.saveEntry(screen.entry, amount, unit, meal) else vm.log(food, amount, unit, meal)
+                        },
+                        onDelete = { screen.entry?.let(vm::delete) },
+                        onStar = vm::toggleStar, onCorrect = { vm.open(Screen.EditFood(it, screen.meal)) }, onForget = vm::forget, onBack = vm::back,
+                    )
+                    is Screen.EditFood -> EditFoodScreen(screen.food, screen.barcode, { vm.saveFood(it, screen.meal) }, vm::back)
+                    is Screen.QuickAdd -> QuickAddScreen(screen.meal, { food, unit, meal -> vm.log(food, 1.0, unit, meal) }, vm::back)
+                }
+            }
+        }
+    }
+}
