@@ -1,12 +1,11 @@
 {
-  "versionCode": 9,
-  "version": "3.6",
-  "apk": "RepMacro-3.6.apk",
-  "size": 3433867,
-  "sha256": "06732ce0d0debaf3430dc9be278061230643be3cff2964c78ddff986bbfc29fc",
+  "versionCode": 10,
+  "version": "1.0",
+  "apk": "RepMacro-1.0.apk",
+  "size": 3450295,
+  "sha256": "be4f0b16b2523326f0650dd70873cc473ee0ac2249a440256c188a3e0fbd1d43",
   "notes": [
-    "New name: MacroLog is now RepMacro",
-    "New icon",
-    "The app can update itself"
+    "Warm-up sets: they show as W and don't count toward your sets, weight or muscle map",
+    "Plan warm-up sets in your own workouts"
   ]
 }
