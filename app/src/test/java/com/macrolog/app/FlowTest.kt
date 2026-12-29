@@ -25,7 +25,7 @@ import java.time.LocalDate
 abstract class Driver {
     /** Runs before the app opens. Most tests start where someone who has finished the setup would. */
     protected open fun prepare() = app.repo.settings.update { it.copy(setupDone = true, measures = Measures()) }
-    @get:Rule(order = 0) val before = object : org.junit.rules.ExternalResource() { override fun before() = prepare() }
+    @get:Rule(order = 0) val before = object : org.junit.rules.ExternalResource() { override fun before() { app.updater.fetch = { throw java.io.IOException() }; prepare() } }
     @get:Rule(order = 1) val rule = createAndroidComposeRule<MainActivity>()
 
     protected fun shot(name: String) {

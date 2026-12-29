@@ -14,6 +14,7 @@ Android app (8.0 and newer) for tracking calories, macros and strength training.
 - **Look:** three themes (Standard, One UI, OLED Black); light, dark, black or like the phone; accent color or wallpaper colors; graph colors, including a color-blind friendly set; corners; optional outlines around switches and choices; nine built-in fonts, any font installed on the phone, or your own .ttf/.otf file (`data/Look.kt`, `data/Fonts.kt`, `data/PhoneFonts.kt`, `ui/Theme.kt`, `ui/SlideSwitch.kt`).
 - **Modular dashboard:** 15 kinds of cards in any order, most with several styles, a period and two widths (`data/Dashboard.kt`). To add one: a line in `Widget` and a branch in `ModuleCard`.
 - **Reminders:** meals not logged yet, an evening summary and training days. All off until switched on.
+- **App updates:** looks for a new version once a day (can be switched off), downloads it and opens Android's installer (`data/Updater.kt`).
 - **Samsung Health and Google Health:** meals and workouts are written to Health Connect, which both can read. Steps and active calories are read back.
 
 ## Build
@@ -29,6 +30,15 @@ Needs JDK 17+, Gradle 8.14 and the Android SDK (platform 36). Point `local.prope
 if both were signed with the same key, so keep these two files, and keep them private. They are not in this repository:
 put them in its top folder to build a signed release. Without them the release build is unsigned.
 
+## Releasing a version
+
+The app looks for updates in the public repository `Semhoerzz/macrolog-releases`, which holds only downloads, never code or keys.
+Raise `versionCode` and `versionName`, build a signed release, then, with a checkout of that repository next to this one:
+
+    tools/release.py app/build/outputs/apk/release/app-release.apk ../macrolog-releases "What's new" "Something else new"
+
+This copies the APK there and writes `latest.json`. Commit and push both, and phones find it within a day.
+
 ## Database changes
 
 Room exports each schema to `app/schemas`. Raise the version in `data/Db.kt` and add a migration whenever a table changes;
@@ -37,7 +47,7 @@ version that is already on phones was changed. Its message says what to do.
 
 ## If you publish it on Google Play
 
-Reminders use exact alarms (`USE_EXACT_ALARM`), which Play only allows for alarm and calendar style apps. Remove that permission first;
+Play updates apps itself and doesn't allow them to do it on their own: remove the updater and `REQUEST_INSTALL_PACKAGES`. Reminders use exact alarms (`USE_EXACT_ALARM`), which Play only allows for alarm and calendar style apps. Remove that permission first;
 reminders then still arrive, just less punctually. Health Connect access also needs Google's approval.
 
 ## Layout

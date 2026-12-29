@@ -97,8 +97,11 @@ import com.macrolog.app.ui.SettingsScreen
 import com.macrolog.app.ui.SetupScreen
 import com.macrolog.app.ui.SetupStep
 import com.macrolog.app.ui.UnitsScreen
+import com.macrolog.app.ui.UpdatePanel
+import com.macrolog.app.ui.UpdatesScreen
 import com.macrolog.app.ui.WorkoutScreen
 import com.macrolog.app.ui.isDark
+import com.macrolog.app.ui.updateLine
 import com.macrolog.app.ui.pageColor
 import com.macrolog.app.ui.LocalTheme
 import com.macrolog.app.data.Theme
@@ -135,6 +138,7 @@ class MainActivity : ComponentActivity() {
         vm.newDay()
         vm.refreshHealth()
         vm.checkNotifications()
+        vm.checkForUpdate(asked = false)
     }
 
     companion object {
@@ -188,6 +192,8 @@ fun MacroApp(vm: AppViewModel) {
     fun launch(vararg intents: Intent) {
         for (i in intents) try { context.startActivity(i); return } catch (_: ActivityNotFoundException) {}
     }
+    // Android doesn't let an app open anything from the background; the button then says Install.
+    LaunchedEffect(vm) { vm.installers.collect { if (MainActivity.visible) launch(it) } }
     val screen = vm.screen
     val permissions = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { vm.permissionsAnswered(it) }
     val scanner = rememberLauncherForActivityResult(ScanContract()) { r ->
@@ -224,6 +230,7 @@ fun MacroApp(vm: AppViewModel) {
         val year by vm.year.collectAsStateWithLifecycle()
         val workouts by vm.workouts.collectAsStateWithLifecycle()
         val routines by vm.routines.collectAsStateWithLifecycle()
+        val update by vm.update.collectAsStateWithLifecycle()
         Box(Modifier.fillMaxSize().padding(pad).consumeWindowInsets(pad)) {
             // Fresh form state for every screen that gets opened.
             key(vm.stack.size, screen) {
@@ -260,6 +267,7 @@ fun MacroApp(vm: AppViewModel) {
                                 },
                             ),
                             onReminders = { vm.open(Screen.Reminders) }, onCustomize = { vm.open(Screen.Customize) },
+                            news = { update.found?.takeIf { !update.later }?.let { UpdatePanel(it, update, vm::getUpdate, vm::updateLater, Modifier.padding(bottom = 12.dp)) } },
                         )
                     }
                     is Screen.Calories -> {
@@ -320,6 +328,7 @@ fun MacroApp(vm: AppViewModel) {
                             onDelete = { vm.removeRoutine(screen.id) }, onBack = vm::back,
                         )
                     }
+                    Screen.Updates -> UpdatesScreen(vm.appVersion, update, prefs.autoUpdate, vm::setAutoUpdate, { vm.checkForUpdate(asked = true) }, vm::getUpdate, vm::back)
                     Screen.Credits -> CreditsScreen(vm::back)
                     is Screen.EditSession -> EditSessionScreen(screen.session, vm::back, vm::editSession)
                     is Screen.PickExercise -> ExercisePicker(
@@ -342,7 +351,7 @@ fun MacroApp(vm: AppViewModel) {
                         vm::setHealthSync, vm::setAddBurned, vm::resendAll, vm::setRestSeconds, { vm.open(Screen.Reminders) },
                         onPlan = { vm.open(Screen.Setup(listOf(SetupStep.ABOUT, SetupStep.AIM, SetupStep.GOALS))) },
                         onUnits = { vm.open(Screen.Units) }, onAppearance = { vm.open(Screen.Appearance) }, onDashboard = { vm.open(Screen.Customize) },
-                        onSetup = { vm.open(Screen.Setup()) }, onCredits = { vm.open(Screen.Credits) },
+                        onSetup = { vm.open(Screen.Setup()) }, onCredits = { vm.open(Screen.Credits) }, updates = updateLine(vm.appVersion, update), onUpdates = { vm.open(Screen.Updates) },
                     )
                     is Screen.Search -> {
                         val recent by vm.recent.collectAsStateWithLifecycle()

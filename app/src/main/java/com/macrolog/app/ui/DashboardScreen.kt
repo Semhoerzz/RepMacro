@@ -86,7 +86,7 @@ class DashActions(
 @Composable
 fun DashboardScreen(
     entries: List<Entry>, workouts: List<Workout>, prefs: Prefs, steps: Map<LocalDate, Long>?, burned: Double,
-    actions: DashActions, onReminders: () -> Unit, onCustomize: () -> Unit,
+    actions: DashActions, onReminders: () -> Unit, onCustomize: () -> Unit, news: @Composable () -> Unit = {},
     modifier: Modifier = Modifier, today: LocalDate = LocalDate.now(),
 ) {
     val data = remember(entries, workouts, prefs, steps, burned, today) { DashData(entries, workouts, prefs, steps, burned, today) }
@@ -99,6 +99,7 @@ fun DashboardScreen(
             IconButton(onReminders) { Icon(painterResource(R.drawable.ic_bell), "Reminders") }
         }
         Spacer(Modifier.height(8.dp))
+        news()
         if (rows.isEmpty()) Panel {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("Your dashboard is empty. Add the graphs and shortcuts you want to see here.")

@@ -5,6 +5,8 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.combine
 import android.app.Application
+import android.content.Intent
+import com.macrolog.app.data.UpdateState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -88,6 +90,7 @@ sealed interface Screen {
     /** The first-start questions, or just some of them when opened from Settings. */
     data class Setup(val steps: List<SetupStep> = SetupStep.entries) : Screen
     data object Reminders : Screen
+    data object Updates : Screen
     data class Muscles(val lastSession: Boolean = false) : Screen
     data class Session(val id: Long) : Screen
     data class EditSession(val session: com.macrolog.app.data.Session) : Screen
@@ -115,6 +118,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val library = (app as App).library
     private val notifier = (app as App).notifier
     private val live = (app as App).live
+    private val updater = (app as App).updater
 
     // --- navigation: the last item is what is on screen ---
     val stack = mutableStateListOf(if (repo.settings.prefs.value.setupDone) Screen.Dashboard else Screen.Setup())
@@ -131,6 +135,20 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val noticeChannel = Channel<Notice>(Channel.BUFFERED)
     val notices: Flow<Notice> = noticeChannel.receiveAsFlow()
     private fun notify(n: Notice) { noticeChannel.trySend(n) }
+
+    // --- new versions of the app ---
+    val appVersion get() = updater.version
+    val update: StateFlow<UpdateState> = updater.state
+    private val installerChannel = Channel<Intent>(Channel.CONFLATED)
+    /** Android's installer, to be opened as soon as a download is done. */
+    val installers: Flow<Intent> = installerChannel.receiveAsFlow()
+
+    fun checkForUpdate(asked: Boolean) {
+        if (asked || (prefs.value.autoUpdate && prefs.value.setupDone)) viewModelScope.launch { updater.check(asked) }
+    }
+    fun getUpdate() { viewModelScope.launch { updater.get()?.let { installerChannel.trySend(it) } } }
+    fun updateLater() = updater.later()
+    fun setAutoUpdate(on: Boolean) = repo.settings.update { it.copy(autoUpdate = on) }
 
     // --- diary ---
     private val day = MutableStateFlow(LocalDate.now())

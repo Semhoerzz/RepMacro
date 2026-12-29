@@ -207,7 +207,7 @@ class TrainingTest {
                 Goals(1850.0, 140.0, 180.0, 60.0), true, true, Measures(true, true, true, true, BodyUnit.STONE, true), 0,
                 listOf(Module(1, Widget.HEADING, title = "Mine, \"quoted\""), Module(2, Widget.PROTEIN, Style.LINE, true, 30), Module(3, Widget.TODAY)),
                 Look(Background.LIGHT, Swatch.TEAL, true, Corners.SQUARE, Look.CLEAR, theme = Theme.OLED), Profile(Sex.FEMALE, 1990, 165.5, 62.5, ActivityLevel.ACTIVE, Aim.GAIN, 2), true,
-                it.reminders + (Reminder.DINNER to ReminderPref(true, 1100)), liveWorkout = false, trainingDays = emptySet(),
+                it.reminders + (Reminder.DINNER to ReminderPref(true, 1100)), liveWorkout = false, autoUpdate = false, trainingDays = emptySet(),
             )
         }
         assertEquals(a.prefs.value, SettingsStore(ctx).prefs.value)

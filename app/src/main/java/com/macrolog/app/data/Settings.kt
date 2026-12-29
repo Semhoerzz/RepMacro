@@ -43,6 +43,8 @@ data class Prefs(
     val reminders: Map<Reminder, ReminderPref> = Reminder.entries.associateWith { ReminderPref(false, it.defaultMinute) },
     /** Show the workout in progress as a notification. */
     val liveWorkout: Boolean = true,
+    /** Look for a new version of the app once a day. */
+    val autoUpdate: Boolean = true,
     val trainingDays: Set<DayOfWeek> = setOf(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY),
 ) {
     val pounds get() = measures.pounds
@@ -98,6 +100,7 @@ class SettingsStore(private val context: Context, private val fresh: Boolean = f
                 putInt("remind_${r.name}_at", v.minute)
             }
             putBoolean("liveWorkout", p.liveWorkout)
+            putBoolean("autoUpdate", p.autoUpdate)
             putString("trainingDays", p.trainingDays.joinToString(",") { it.name })
         }
         state.value = p
@@ -140,6 +143,7 @@ class SettingsStore(private val context: Context, private val fresh: Boolean = f
                 ReminderPref(sp.getBoolean("remind_${it.name}", false), sp.getInt("remind_${it.name}_at", it.defaultMinute))
             },
             sp.getBoolean("liveWorkout", true),
+            sp.getBoolean("autoUpdate", true),
             sp.getString("trainingDays", null)?.split(',')?.mapNotNull { n -> DayOfWeek.entries.find { it.name == n } }?.toSet() ?: d.trainingDays,
         )
     }
