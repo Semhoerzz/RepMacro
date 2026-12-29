@@ -1,5 +1,6 @@
 package com.macrolog.app.ui
 
+import com.macrolog.app.data.Theme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -56,12 +57,12 @@ fun SettingsScreen(
             val look = prefs.look
             NavLine("Units", listOf(m.energyUnit, if (m.foodOunces) "oz" else "g", if (m.drinkOunces) "fl oz" else "ml", if (m.pounds) "lb in the gym" else "kg in the gym").joinToString(), onUnits)
             HorizontalDivider(Modifier.padding(horizontal = 20.dp), color = MaterialTheme.colorScheme.outlineVariant)
-            NavLine("Appearance", "${look.background.label}, " + if (look.wallpaper) "wallpaper color" else (look.accent?.label ?: "plain").lowercase() + " buttons", onAppearance)
+            NavLine("Appearance", (if (look.theme == Theme.STANDARD) look.background.label else look.theme.label) + ", " + if (look.wallpaper) "wallpaper color" else (look.accent?.label ?: if (look.theme == Theme.ONE_UI) "blue" else "plain").lowercase() + " buttons", onAppearance)
             HorizontalDivider(Modifier.padding(horizontal = 20.dp), color = MaterialTheme.colorScheme.outlineVariant)
             NavLine("Dashboard", count(prefs.modules.size, "card"), onDashboard)
             HorizontalDivider(Modifier.padding(horizontal = 20.dp), color = MaterialTheme.colorScheme.outlineVariant)
             val on = prefs.reminders.filterValues { it.on }.keys
-            NavLine("Reminders", if (on.isEmpty()) "All off" else on.joinToString { it.label }, onReminders)
+            NavLine("Notifications", if (on.isEmpty()) "Workout, reminders" else on.joinToString { it.label }, onReminders)
         }
         SectionTitle("Training")
         Panel {

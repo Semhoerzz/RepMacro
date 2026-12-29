@@ -10,7 +10,8 @@ Android app (8.0 and newer) for tracking calories, macros and strength training.
 - **Muscle map:** weekly sets per muscle on a front and back body. A set counts 1 for the main muscles and 0.5 for helpers; the zones start at 6 and 13 sets (`Volume` in `data/Training.kt`).
 - **First-start setup:** units, body data, activity and goal, then suggested daily goals (Mifflin-St Jeor, `data/Plan.kt`), look, reminders. Can be skipped and repeated.
 - **Units:** energy, food, drinks, gym weights, body weight and height each switch on their own (`data/Measures.kt`). Storage is always kcal, g, ml, kg and cm.
-- **Look:** light, dark, black or like the phone; accent color or wallpaper colors; graph colors, including a color-blind friendly set; corners; optional outlines around switches and choices; nine built-in fonts, any font installed on the phone, or your own .ttf/.otf file (`data/Look.kt`, `data/Fonts.kt`, `data/PhoneFonts.kt`, `ui/Theme.kt`, `ui/SlideSwitch.kt`).
+- **Workout notification:** time, next set and rest countdown, with buttons for the rest; a Live Update on Android 16 (`notify/LiveWorkout.kt`). Samsung only shows it in the Now Bar for apps on its own list, or with Developer options > Live notifications for all apps.
+- **Look:** three themes (Standard, One UI, OLED Black); light, dark, black or like the phone; accent color or wallpaper colors; graph colors, including a color-blind friendly set; corners; optional outlines around switches and choices; nine built-in fonts, any font installed on the phone, or your own .ttf/.otf file (`data/Look.kt`, `data/Fonts.kt`, `data/PhoneFonts.kt`, `ui/Theme.kt`, `ui/SlideSwitch.kt`).
 - **Modular dashboard:** 15 kinds of cards in any order, most with several styles, a period and two widths (`data/Dashboard.kt`). To add one: a line in `Widget` and a branch in `ModuleCard`.
 - **Reminders:** meals not logged yet, an evening summary and training days. All off until switched on.
 - **Samsung Health and Google Health:** meals and workouts are written to Health Connect, which both can read. Steps and active calories are read back.
@@ -31,7 +32,8 @@ put them in its top folder to build a signed release. Without them the release b
 ## Database changes
 
 Room exports each schema to `app/schemas`. Raise the version in `data/Db.kt` and add a migration whenever a table changes;
-`TrainingTest.diarySurvivesTheUpdate` checks that a 1.0 diary opens in this version.
+`TrainingTest.diarySurvivesTheUpdateFrom…` checks that older diaries open in this version, and `everyReleasedDatabaseCanBeUpdated` fails if a
+version that is already on phones was changed. Its message says what to do.
 
 ## If you publish it on Google Play
 

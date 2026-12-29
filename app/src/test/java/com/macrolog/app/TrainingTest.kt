@@ -102,6 +102,15 @@ class TrainingTest {
     /** Builds the database exactly as an older version left it, then opens it with this version. */
     @Test fun diarySurvivesTheUpdateFrom1() = diarySurvives(1)
     @Test fun diarySurvivesTheUpdateFrom3() = diarySurvives(2)
+    /** Phones out there hold these versions. Changing one, or leaving out the way up from it, would lose people's data. */
+    @Test fun everyReleasedDatabaseCanBeUpdated() {
+        val released = mapOf(3 to "46986af3c13c6b4f076e8010de874ba8")
+        fun schema(v: Int) = JSONObject(File("schemas/com.macrolog.app.data.MacroDb/$v.json").readText()).getJSONObject("database")
+        released.forEach { (v, hash) -> assertEquals("version $v is on phones: add a new version instead of changing it", hash, schema(v).getString("identityHash")) }
+        val now = db.openHelper.readableDatabase.version
+        assertEquals("each older version needs a diarySurvivesTheUpdate test, then goes here", 3, now)
+        assertEquals((1..now).toList(), File("schemas/com.macrolog.app.data.MacroDb").list()!!.map { it.removeSuffix(".json").toInt() }.sorted())
+    }
     private fun diarySurvives(version: Int) {
         val schema = JSONObject(File("schemas/com.macrolog.app.data.MacroDb/$version.json").readText()).getJSONObject("database")
         val probe = MacroDb.open(ctx)
@@ -197,8 +206,8 @@ class TrainingTest {
             Prefs(
                 Goals(1850.0, 140.0, 180.0, 60.0), true, true, Measures(true, true, true, true, BodyUnit.STONE, true), 0,
                 listOf(Module(1, Widget.HEADING, title = "Mine, \"quoted\""), Module(2, Widget.PROTEIN, Style.LINE, true, 30), Module(3, Widget.TODAY)),
-                Look(Background.LIGHT, Swatch.TEAL, true, Corners.SQUARE, Look.CLEAR), Profile(Sex.FEMALE, 1990, 165.5, 62.5, ActivityLevel.ACTIVE, Aim.GAIN, 2), true,
-                it.reminders + (Reminder.DINNER to ReminderPref(true, 1100)), emptySet(),
+                Look(Background.LIGHT, Swatch.TEAL, true, Corners.SQUARE, Look.CLEAR, theme = Theme.OLED), Profile(Sex.FEMALE, 1990, 165.5, 62.5, ActivityLevel.ACTIVE, Aim.GAIN, 2), true,
+                it.reminders + (Reminder.DINNER to ReminderPref(true, 1100)), liveWorkout = false, trainingDays = emptySet(),
             )
         }
         assertEquals(a.prefs.value, SettingsStore(ctx).prefs.value)
@@ -280,5 +289,66 @@ class ReminderReceiverTest {
         until("notification") { shown.size == 1 }
         app.notifier.scheduleRest(null)
         assertTrue(alarms.isEmpty() && shown.isEmpty())
+    }
+
+    private fun press(n: android.app.Notification, title: String) =
+        send(shadowOf(n.actions.single { it.title == title }.actionIntent).savedIntent)
+    private fun live() = shown.find { it.channelId == "workout" }
+
+    private fun runningWorkout(): Long = kotlinx.coroutines.runBlocking {
+        val id = app.repo.startWorkout()
+        app.repo.addExercise(id, Exercise("x", "Bench press", "", listOf(Muscle.CHEST), emptyList()), 3)
+        app.live.refresh(); id
+    }
+
+    @Test fun workoutNotification() {
+        shadowOf(app).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
+        val id = runningWorkout()
+        val n = live()!!
+        assertEquals("Bench press, set 1 of 3", shadowOf(n).contentText); assertEquals("0 of 3 sets", n.extras.getString("android.subText"))
+        assertTrue(n.flags and android.app.Notification.FLAG_ONGOING_EVENT != 0); assertNull(n.actions)
+        val start = n.`when`
+
+        // Resting counts down and can be changed from the notification.
+        val ends = System.currentTimeMillis() + 90_000
+        kotlinx.coroutines.runBlocking {
+            app.repo.saveSet(app.repo.training.workout(id)!!.exercises[0].sets[0].copy(reps = 8, done = true))
+            app.live.startRest(com.macrolog.app.notify.Rest(ends, 90)); app.live.refresh()
+        }
+        assertEquals("Rest, then Bench press, set 2 of 3", shadowOf(live()!!).contentText); assertEquals(ends, live()!!.`when`)
+        assertTrue(live()!!.extras.getBoolean("android.chronometerCountDown")); assertEquals(1, live()!!.extras.getInt("android.progress"))
+        press(live()!!, "+15 s"); until("longer rest") { live()?.`when` == ends + 15_000 }
+        assertEquals("the timer moved too", ends + 15_000, alarms.single().triggerAtTime)
+        assertEquals("kept when Android closes the app", ends + 15_000, com.macrolog.app.notify.LiveWorkout(app, app.repo, app.notifier).rest.value!!.endsAt)
+        press(live()!!, "Skip rest"); until("rest skipped") { live()?.`when` == start }
+        assertTrue(alarms.isEmpty())
+
+        // Finished: gone.
+        kotlinx.coroutines.runBlocking { app.repo.finishWorkout(id); app.live.refresh() }
+        assertNull(live())
+    }
+
+    @Test fun workoutNotificationStaysAway() {
+        runningWorkout(); assertNull("not allowed", live())
+        shadowOf(app).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
+        kotlinx.coroutines.runBlocking { app.live.refresh() }; assertNotNull("allowed later", live())
+        app.repo.settings.update { it.copy(liveWorkout = false) }
+        kotlinx.coroutines.runBlocking { app.live.refresh() }; assertNull("switched off", live())
+        app.repo.settings.update { it.copy(liveWorkout = true) }
+        send(Intent(Intent.ACTION_BOOT_COMPLETED)); until("back after a restart") { live() != null }
+        val swipe = shadowOf(live()!!.deleteIntent).savedIntent
+        (app.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancelAll()
+        send(swipe); until("remembered") { app.getSharedPreferences("live", 0).contains("dismissed") }
+        kotlinx.coroutines.runBlocking { app.live.refresh(again = true) }; assertNull("swiped away", live())
+    }
+
+    /** Android 16's own check for what may go in the status bar and Samsung's Now Bar. */
+    @Test @Config(sdk = [36]) fun workoutIsALiveUpdate() {
+        shadowOf(app).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
+        val id = runningWorkout()
+        assertTrue(live()!!.hasPromotableCharacteristics())
+        app.live.startRest(com.macrolog.app.notify.Rest(System.currentTimeMillis() + 90_000, 90)); kotlinx.coroutines.runBlocking { app.live.refresh() }
+        assertTrue(live()!!.hasPromotableCharacteristics()); assertTrue(live()!!.extras.getBoolean("android.requestPromotedOngoing"))
+        assertTrue(id > 0)
     }
 }

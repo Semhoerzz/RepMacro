@@ -80,6 +80,7 @@ import com.macrolog.app.data.kgTo
 import com.macrolog.app.data.parseNutrient
 import com.macrolog.app.data.previousSets
 import com.macrolog.app.data.toKg
+import com.macrolog.app.notify.Rest
 import kotlinx.coroutines.delay
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -96,8 +97,6 @@ fun weightText(kg: Double, pounds: Boolean): String =
 fun setText(s: WorkSet, pounds: Boolean) = if (s.weightKg == null) "${s.reps} reps" else "${weightText(s.weightKg, pounds)} × ${s.reps}"
 
 fun clock(seconds: Long) = if (seconds >= 3600) "%d:%02d:%02d".format(seconds / 3600, seconds / 60 % 60, seconds % 60) else "%d:%02d".format(seconds / 60, seconds % 60)
-
-data class Rest(val endsAt: Long, val total: Int)
 
 @Composable
 fun SessionScreen(

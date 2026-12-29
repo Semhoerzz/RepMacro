@@ -20,6 +20,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -49,8 +52,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role as SemanticRole
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.macrolog.app.data.AppFont
 import com.macrolog.app.data.Background
 import com.macrolog.app.data.BodyUnit
@@ -62,6 +67,7 @@ import com.macrolog.app.data.OwnFont
 import com.macrolog.app.data.PhoneFont
 import com.macrolog.app.data.PhoneFonts
 import com.macrolog.app.data.Role
+import com.macrolog.app.data.Theme
 import com.macrolog.app.data.Swatch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -141,13 +147,14 @@ fun UnitsScreen(m: Measures, onChange: (Measures) -> Unit, onBack: () -> Unit) {
 @Composable
 private fun Swatches(options: List<Swatch?>, selected: Swatch?, none: Boolean, onPick: (Swatch?) -> Unit) {
     val dark = MaterialTheme.colorScheme.background.luminance() < .5f
+    val plain = if (LocalTheme.current == Theme.ONE_UI) "One UI blue" else "Plain"
     FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         options.forEach { s ->
-            val c = if (s == null) MaterialTheme.colorScheme.onSurface else Color(if (dark) s.dark else s.light)
+            val c = if (s == null) plainAccent(LocalTheme.current, dark) else Color(if (dark) s.dark else s.light)
             val on = !none && s == selected
             Box(
                 Modifier.size(48.dp).clip(CircleShape).selectable(on, role = SemanticRole.RadioButton) { onPick(s) }
-                    .semantics { contentDescription = s?.label ?: "Plain" },
+                    .semantics { contentDescription = s?.label ?: plain },
                 contentAlignment = Alignment.Center,
             ) {
                 Box(Modifier.size(38.dp).background(c, CircleShape), contentAlignment = Alignment.Center) {
@@ -164,8 +171,17 @@ private fun Swatches(options: List<Swatch?>, selected: Swatch?, none: Boolean, o
 fun LookBasics(look: Look, onChange: (Look) -> Unit) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Background", style = MaterialTheme.typography.titleMedium)
-        WrapPills(Background.entries, look.background, { it.label }, { onChange(look.copy(background = it)) })
+        Text("Theme", style = MaterialTheme.typography.titleMedium)
+        StyleChoices(look, onChange)
+        // OLED Black is always black, and One UI's dark is black already.
+        if (look.theme != Theme.OLED) {
+            Text("Background", Modifier.padding(top = 10.dp), style = MaterialTheme.typography.titleMedium)
+            val one = look.theme == Theme.ONE_UI
+            WrapPills(
+                if (one) Background.entries - Background.BLACK else Background.entries, if (one && look.background == Background.BLACK) Background.DARK else look.background,
+                { it.label }, { onChange(look.copy(background = it)) },
+            )
+        }
         Panel {
             Box(Modifier.padding(16.dp)) {
                 Toggle("Outlines", "Draws a line around switches and choices, so they're easier to see.", look.outlines) { onChange(look.copy(outlines = it)) }
@@ -185,6 +201,39 @@ fun LookBasics(look: Look, onChange: (Look) -> Unit) {
         }
         LookPreview()
         if (look.colors != Look.CLASSIC && look.colors != Look.CLEAR) Text("Using your own colors.", style = MaterialTheme.typography.bodySmall, color = muted)
+    }
+}
+
+/** Each theme as a tiny page in its own colors. */
+@Composable
+private fun StyleChoices(look: Look, onChange: (Look) -> Unit) = Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    val context = LocalContext.current
+    val phoneDark = isSystemInDarkTheme()
+    Theme.entries.forEach { s ->
+        val on = look.theme == s
+        val of = look.with(s)
+        val c = remember(of, phoneDark) { isDark(of, phoneDark).let { d -> schemeFor(of, d, accentFor(of, d, context)) } }
+        val shape = MaterialTheme.shapes.medium
+        val line = when { on -> MaterialTheme.colorScheme.primary; Hue.outline != null -> Hue.outline!!; else -> MaterialTheme.colorScheme.outlineVariant }
+        Column(
+            Modifier.weight(1f).clip(shape).selectable(on, role = SemanticRole.RadioButton) { onChange(of) }.padding(2.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Column(Modifier.fillMaxWidth().clip(shape).background(c.background).border(if (on) 3.dp else 1.dp, line, shape).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                val bar = RoundedCornerShape(50)
+                Box(Modifier.align(if (s == Theme.ONE_UI) Alignment.CenterHorizontally else Alignment.Start).size(34.dp, 6.dp).background(c.onBackground, bar))
+                repeat(2) {
+                    val card = RoundedCornerShape(if (s == Theme.ONE_UI) 10.dp else 7.dp)
+                    Box(Modifier.fillMaxWidth().height(22.dp).background(c.surfaceContainerLowest, card).border(1.dp, if (s == Theme.OLED) c.outlineVariant else Color.Transparent, card).padding(horizontal = 8.dp), Alignment.CenterStart) {
+                        Box(Modifier.size(if (it == 0) 26.dp else 18.dp, 5.dp).background(if (it == 0) c.primary else c.onSurfaceVariant, bar))
+                    }
+                }
+            }
+            Text(
+                s.label, Modifier.padding(bottom = 6.dp), textAlign = TextAlign.Center, style = MaterialTheme.typography.labelLarge, maxLines = 1,
+                autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = MaterialTheme.typography.labelLarge.fontSize),
+            )
+        }
     }
 }
 

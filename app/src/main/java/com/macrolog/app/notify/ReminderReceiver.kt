@@ -20,7 +20,15 @@ class ReminderReceiver : BroadcastReceiver() {
             try {
                 val prefs = app.repo.settings.prefs.value
                 when (intent.action) {
-                    REST -> if (!MainActivity.visible) app.notifier.showRestOver()
+                    REST -> {
+                        if (!MainActivity.visible) app.notifier.showRestOver()
+                        app.live.refresh(again = true)
+                    }
+                    REST_MORE, REST_SKIP -> {
+                        app.live.changeRest(if (intent.action == REST_MORE) 15 else null)
+                        app.live.refresh()
+                    }
+                    DISMISSED -> app.live.dismissed()
                     REMIND -> {
                         val r = Reminder.entries.find { it.name == intent.getStringExtra("reminder") } ?: return@launch
                         app.notifier.schedule(r, prefs)
@@ -30,7 +38,10 @@ class ReminderReceiver : BroadcastReceiver() {
                         messageFor(r, today, app.repo.dao.allOn(today), app.repo.training.recent() + listOfNotNull(active), prefs.goals, prefs.measures)
                             ?.let { app.notifier.show(r, it) }
                     }
-                    else -> app.notifier.scheduleAll(prefs)
+                    else -> {
+                        app.notifier.scheduleAll(prefs)
+                        app.live.refresh(again = true)
+                    }
                 }
             } finally {
                 pending?.finish()
@@ -41,5 +52,8 @@ class ReminderReceiver : BroadcastReceiver() {
     companion object {
         const val REMIND = "com.macrolog.app.REMIND"
         const val REST = "com.macrolog.app.REST"
+        const val REST_MORE = "com.macrolog.app.REST_MORE"
+        const val REST_SKIP = "com.macrolog.app.REST_SKIP"
+        const val DISMISSED = "com.macrolog.app.WORKOUT_DISMISSED"
     }
 }

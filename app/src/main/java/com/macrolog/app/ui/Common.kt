@@ -1,5 +1,8 @@
 package com.macrolog.app.ui
 
+import com.macrolog.app.data.Theme
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -72,8 +75,9 @@ fun fieldColors() = TextFieldDefaults.colors(
 fun Panel(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable () -> Unit) {
     val shape = MaterialTheme.shapes.large
     val color = MaterialTheme.colorScheme.surfaceContainerLowest
-    if (onClick == null) Surface(modifier.fillMaxWidth(), shape = shape, color = color) { Column { content() } }
-    else Surface(onClick, modifier.fillMaxWidth(), shape = shape, color = color) { Column { content() } }
+    val edge = Hue.edge?.let { BorderStroke(1.dp, it) }
+    if (onClick == null) Surface(modifier.fillMaxWidth(), shape = shape, color = color, border = edge) { Column { content() } }
+    else Surface(onClick, modifier.fillMaxWidth(), shape = shape, color = color, border = edge) { Column { content() } }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -88,6 +92,12 @@ fun BackBar(title: String, onBack: () -> Unit, actions: @Composable () -> Unit =
 
 @Composable
 fun ScreenTitle(title: String, sub: String? = null, actions: @Composable () -> Unit = {}) {
+    // One UI keeps the top of a page for looking and the rest for touching.
+    if (LocalTheme.current == Theme.ONE_UI) return Column(Modifier.fillMaxWidth().padding(top = 44.dp, bottom = 4.dp)) {
+        Text(title, Modifier.fillMaxWidth(), textAlign = TextAlign.Center, style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Normal))
+        if (sub != null) Text(sub, Modifier.fillMaxWidth(), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) { actions() }
+    }
     Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 12.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             if (sub != null) Text(sub, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

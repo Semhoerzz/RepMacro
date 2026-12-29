@@ -104,4 +104,33 @@ class LooksTest : Driver() {
         tab("Settings"); rule.onNode(hasSetTextAction() and hasText("Protein")).performScrollTo().performTextReplacement("130")
         assertEquals("editing protein leaves energy alone", 2000.0, app.repo.settings.prefs.value.goals.kcal, 0.0)
     }
+
+    private fun themeScreens(n: String) {
+        see("Weekly nutrition"); shot("$n-dash"); tab("Food"); see("kcal left"); shot("$n-food"); tab("Workout"); see("Building up"); shot("$n-workout")
+        rule.onAllNodes(hasScrollToNodeAction())[0].performScrollToNode(hasText("Repeat")); rule.onAllNodesWithText("Repeat")[0].performClick(); see("0 sets done"); shot("$n-session")
+        rule.onNodeWithContentDescription("Back").performClick(); tab("Settings"); see("Personalize"); shot("$n-settings")
+        rule.onNode(hasText("Appearance") and hasClickAction()).performScrollTo().performClick(); see("Theme"); shot("$n-look")
+    }
+
+    @Test fun themes() {
+        seed(); see("Weekly nutrition"); tab("Settings"); see("Personalize"); rule.onNode(hasText("Appearance") and hasClickAction()).performScrollTo().performClick(); see("Theme")
+        fun look() = app.repo.settings.prefs.value.look
+        shot("theme-standard"); rule.onNodeWithText("Black").assertExists()
+        rule.onNodeWithText("One UI").performClick(); rule.waitForIdle()
+        assertEquals(Theme.ONE_UI, look().theme); assertEquals("Samsung's own font", AppFont.PHONE.name, look().font); rule.onNodeWithText("Black").assertDoesNotExist()
+        rule.onNodeWithText("OLED Black").performClick(); rule.waitForIdle()
+        assertEquals(Theme.OLED, look().theme); assertEquals(AppFont.DM_SANS.name, look().font); rule.onNodeWithText("Same as phone").assertDoesNotExist()
+        rule.onNodeWithText("Standard").performClick(); rule.waitForIdle(); assertEquals("back to where it was", Look(), look())
+        assertEquals("a chosen font stays", "LORA", Look(font = "LORA").with(Theme.ONE_UI).with(Theme.OLED).font)
+    }
+    @Test fun oneUiDark() { app.repo.settings.update { it.copy(look = Look().with(Theme.ONE_UI)) }; seed(); themeScreens("one") }
+    @Test fun oneUiLight() { app.repo.settings.update { it.copy(look = Look(Background.LIGHT).with(Theme.ONE_UI)) }; seed(); themeScreens("onel") }
+    @Test fun oled() { app.repo.settings.update { it.copy(look = Look(Background.LIGHT).with(Theme.OLED)) }; seed(); themeScreens("oled") }
+    @Test @Config(qualifiers = "w320dp-h640dp", fontScale = 1.5f) fun oneUiSmall() { app.repo.settings.update { it.copy(look = Look().with(Theme.ONE_UI)) }; seed(); see("Weekly nutrition"); shot("ones-dash"); tab("Settings"); see("Personalize"); shot("ones-settings"); rule.onNode(hasText("Appearance") and hasClickAction()).performScrollTo().performClick(); see("Theme"); shot("ones-look") }
+
+    @Test fun notificationsPage() {
+        see("Dashboard"); rule.onNodeWithContentDescription("Reminders").performClick(); see("Workout in progress"); shot("notifications")
+        rule.onNode(hasText("Workout in progress", substring = true) and isToggleable()).performClick(); rule.waitForIdle()
+        assertEquals(false, app.repo.settings.prefs.value.liveWorkout)
+    }
 }

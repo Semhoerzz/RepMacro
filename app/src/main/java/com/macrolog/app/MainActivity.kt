@@ -1,5 +1,14 @@
 package com.macrolog.app
 
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.Surface
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.RowScope
 import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -90,6 +99,9 @@ import com.macrolog.app.ui.SetupStep
 import com.macrolog.app.ui.UnitsScreen
 import com.macrolog.app.ui.WorkoutScreen
 import com.macrolog.app.ui.isDark
+import com.macrolog.app.ui.pageColor
+import com.macrolog.app.ui.LocalTheme
+import com.macrolog.app.data.Theme
 import java.time.LocalDate
 import kotlinx.coroutines.flow.collectLatest
 
@@ -133,21 +145,33 @@ class MainActivity : ComponentActivity() {
 }
 
 /** Keeps the clock and navigation buttons readable on the chosen background, and the window behind the app the same color. */
-private fun ComponentActivity.paintWindow(dark: Boolean) {
+private fun ComponentActivity.paintWindow(look: Look, dark: Boolean) {
     SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT) { dark }.let { enableEdgeToEdge(it, it) }
-    window.setBackgroundDrawable(ColorDrawable(if (dark) 0xFF0E0E0E.toInt() else 0xFFF3F3F6.toInt()))
+    window.setBackgroundDrawable(ColorDrawable(pageColor(look, dark).toArgb()))
 }
 
 /** Paints the window before the first frame, then again only when the look changes. */
 fun ComponentActivity.setThemedContent(look: @Composable () -> Look, now: Look, content: @Composable () -> Unit) {
-    var painted = isDark(now, resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES)
-    paintWindow(painted)
+    val first = isDark(now, resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES)
+    var painted = pageColor(now, first) to first
+    paintWindow(now, first)
     setContent {
         val l = look()
         val dark = isDark(l, isSystemInDarkTheme())
-        LaunchedEffect(dark) { if (dark != painted) { painted = dark; paintWindow(dark) } }
+        val page = pageColor(l, dark) to dark
+        LaunchedEffect(page) { if (page != painted) { painted = page; paintWindow(l, dark) } }
         MacroTheme(l, content)
     }
+}
+
+/** A bar along the edge, or One UI's floating one. */
+@Composable
+private fun TabBar(tabs: @Composable RowScope.() -> Unit) {
+    if (LocalTheme.current != Theme.ONE_UI) return NavigationBar(content = tabs)
+    Surface(
+        Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 10.dp),
+        shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainer, shadowElevation = 3.dp,
+    ) { NavigationBar(Modifier.padding(horizontal = 2.dp), containerColor = Color.Transparent, windowInsets = WindowInsets(0), content = tabs) }
 }
 
 @Composable
@@ -185,7 +209,7 @@ fun MacroApp(vm: AppViewModel) {
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar, Modifier.padding(bottom = if (bottomButton) 80.dp else 0.dp)) },
         bottomBar = {
-            if (screen == Screen.Dashboard || screen == Screen.Diary || screen == Screen.Workout || screen == Screen.Settings) CompositionLocalProvider(LocalDensity provides tabDensity) { NavigationBar {
+            if (screen == Screen.Dashboard || screen == Screen.Diary || screen == Screen.Workout || screen == Screen.Settings) CompositionLocalProvider(LocalDensity provides tabDensity) { TabBar {
                 NavigationBarItem(screen == Screen.Dashboard, { vm.openTab(Screen.Dashboard) }, { Icon(painterResource(R.drawable.ic_dashboard), null) }, label = { Text("Dashboard") })
                 NavigationBarItem(screen == Screen.Diary, { vm.openTab(Screen.Diary) }, { Icon(painterResource(R.drawable.ic_food), null) }, label = { Text("Food") })
                 NavigationBarItem(screen == Screen.Workout, { vm.openTab(Screen.Workout) }, { Icon(painterResource(R.drawable.ic_dumbbell), null) }, label = { Text("Workout") })
@@ -232,7 +256,7 @@ fun MacroApp(vm: AppViewModel) {
                                 onWorkout = {
                                     // With own workouts to choose from, the choice comes first.
                                     if (!routines.isNullOrEmpty() && workouts!!.none { it.session.endedAt == null }) vm.openTab(Screen.Workout)
-                                    else { if (prefs.restSeconds > 0) allowNotifications(); vm.startWorkout() }
+                                    else { if (prefs.restSeconds > 0 || prefs.liveWorkout) allowNotifications(); vm.startWorkout() }
                                 },
                             ),
                             onReminders = { vm.open(Screen.Reminders) }, onCustomize = { vm.open(Screen.Customize) },
@@ -264,16 +288,22 @@ fun MacroApp(vm: AppViewModel) {
                         onConnect = { permissions.launch(Health.PERMISSIONS) }, onDone = vm::finishSetup, onBack = vm::back,
                     )
                     Screen.Reminders -> RemindersScreen(
-                        prefs, vm.notificationsAllowed, { r, p -> vm.setReminder(r, p); if (p.on) allowNotifications() }, vm::setTrainingDays,
+                        prefs, vm.notificationsAllowed, { vm.setLiveWorkout(it); if (it) allowNotifications() }, { r, p -> vm.setReminder(r, p); if (p.on) allowNotifications() }, vm::setTrainingDays,
                         // Settings work even after Android stops showing the permission question.
                         onAllow = { launch(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)) },
+                        onLive = {
+                            launch(
+                                Intent("android.settings.APP_NOTIFICATION_PROMOTION_SETTINGS").putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
+                                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
+                            )
+                        },
                         onBack = vm::back,
                     )
                     Screen.Workout -> WorkoutScreen(
                         workouts, prefs.pounds,
-                        routines, onStartRoutine = { if (prefs.restSeconds > 0) allowNotifications(); vm.startRoutine(it) },
+                        routines, onStartRoutine = { if (prefs.restSeconds > 0 || prefs.liveWorkout) allowNotifications(); vm.startRoutine(it) },
                         onEditRoutine = { vm.open(Screen.EditRoutine(it.routine.id)) }, onNewRoutine = { vm.newRoutine() },
-                        onStart = { if (prefs.restSeconds > 0) allowNotifications(); vm.startWorkout() },
+                        onStart = { if (prefs.restSeconds > 0 || prefs.liveWorkout) allowNotifications(); vm.startWorkout() },
                         onOpen = { vm.open(Screen.Session(it.session.id)) }, onRepeat = vm::startWorkout, onMuscles = { vm.open(Screen.Muscles()) },
                     )
                     is Screen.Muscles -> MusclesScreen(workouts, screen.lastSession, vm::back)

@@ -102,7 +102,7 @@ class FontTest : Driver() {
         rule.onNodeWithText("Light").performClick(); shot("ol-light")
         rule.onNodeWithText("Lexend").performScrollTo().performClick(); shot("ol-fonts")
         rule.onNodeWithContentDescription("Back").performClick(); rule.onNode(hasText("Units") and hasClickAction()).performScrollTo().performClick(); see("Fluid ounces"); shot("ol-units")
-        rule.onNodeWithContentDescription("Back").performClick(); rule.onNode(hasText("Reminders") and hasClickAction()).performScrollTo().performClick(); see("Evening summary")
+        rule.onNodeWithContentDescription("Back").performClick(); rule.onNode(hasText("Notifications") and hasClickAction()).performScrollTo().performClick(); see("Evening summary")
         rule.onNodeWithContentDescription("Workout reminder").performClick(); see("Training days"); shot("ol-reminders")
     }
 }

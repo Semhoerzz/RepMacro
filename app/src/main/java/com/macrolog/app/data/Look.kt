@@ -1,5 +1,8 @@
 package com.macrolog.app.data
 
+/** The overall style. Everything else in [Look] can be changed within it. */
+enum class Theme(val label: String) { STANDARD("Standard"), ONE_UI("One UI"), OLED("OLED Black") }
+
 enum class Background(val label: String) { SYSTEM("Same as phone"), LIGHT("Light"), DARK("Dark"), BLACK("Black") }
 
 enum class Corners(val label: String, val dp: Int) { ROUND("Round", 24), SOFT("Soft", 14), SQUARE("Square", 4) }
@@ -16,8 +19,9 @@ enum class Swatch(val label: String, val dark: Long, val light: Long) {
 enum class Role(val label: String) { CALORIES("Calories"), PROTEIN("Protein"), FAT("Fat"), CARBS("Carbs"), TRAINING("Training") }
 
 data class Look(
+    /** Not used by [Theme.OLED], which is always black. */
     val background: Background = Background.DARK,
-    /** Buttons and selections. Null is plain white or black; ignored while wallpaper is on. */
+    /** Buttons and selections. Null is the style's own: white or black, or blue for One UI. Ignored while wallpaper is on. */
     val accent: Swatch? = null,
     /** Take the accent from the wallpaper (Android 12 and newer). */
     val wallpaper: Boolean = false,
@@ -28,7 +32,19 @@ data class Look(
     /** The name of an [AppFont], the file of one of [ownFonts], or the id of a [PhoneFont]. */
     val font: String = AppFont.DM_SANS.name,
     val ownFonts: List<OwnFont> = emptyList(),
+    val theme: Theme = Theme.STANDARD,
 ) {
+    /** One UI starts out in the phone's own font, the other styles in this app's. A font someone picked stays. */
+    fun with(t: Theme): Look = copy(
+        theme = t,
+        font = when {
+            t == theme -> font
+            t == Theme.ONE_UI && font == AppFont.DM_SANS.name -> AppFont.PHONE.name
+            theme == Theme.ONE_UI && font == AppFont.PHONE.name -> AppFont.DM_SANS.name
+            else -> font
+        },
+    )
+
     companion object {
         private fun set(a: Swatch, b: Swatch, c: Swatch, d: Swatch, e: Swatch) = Role.entries.zip(listOf(a, b, c, d, e)).toMap()
         val CLASSIC = set(Swatch.BLUE, Swatch.CORAL, Swatch.YELLOW, Swatch.GREEN, Swatch.PURPLE)

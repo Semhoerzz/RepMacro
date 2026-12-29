@@ -229,11 +229,11 @@ class WorkoutFlowTest : Driver() {
         com.macrolog.app.notify.ReminderReceiver().onReceive(app, android.content.Intent(com.macrolog.app.notify.ReminderReceiver.REST))
         Thread.sleep(1500)
         rule.mainClock.advanceTimeBy(15_000)
-        org.junit.Assert.assertEquals(1, shown.size())
+        org.junit.Assert.assertEquals(1, shown.allNotifications.count { it.channelId == "rest" })
         rule.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
         see("Rest's over")
         rule.mainClock.advanceTimeBy(15_000)
-        rule.waitUntil(5000) { shown.size() == 0 }
+        rule.waitUntil(5000) { shown.allNotifications.none { it.channelId == "rest" } }
     }
 
     @Test fun notificationOpensSearch() {

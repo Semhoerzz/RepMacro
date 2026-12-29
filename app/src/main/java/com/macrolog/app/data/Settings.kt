@@ -41,6 +41,8 @@ data class Prefs(
     /** False until the first-start questions were answered or skipped. */
     val setupDone: Boolean = false,
     val reminders: Map<Reminder, ReminderPref> = Reminder.entries.associateWith { ReminderPref(false, it.defaultMinute) },
+    /** Show the workout in progress as a notification. */
+    val liveWorkout: Boolean = true,
     val trainingDays: Set<DayOfWeek> = setOf(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY),
 ) {
     val pounds get() = measures.pounds
@@ -71,6 +73,7 @@ class SettingsStore(private val context: Context, private val fresh: Boolean = f
             putInt("rest", p.restSeconds)
             putString("modules", writeModules(p.modules))
             p.look.let {
+                putString("theme", it.theme.name)
                 putString("background", it.background.name)
                 putString("accent", it.accent?.name)
                 putBoolean("wallpaper", it.wallpaper)
@@ -94,6 +97,7 @@ class SettingsStore(private val context: Context, private val fresh: Boolean = f
                 putBoolean("remind_${r.name}", v.on)
                 putInt("remind_${r.name}_at", v.minute)
             }
+            putBoolean("liveWorkout", p.liveWorkout)
             putString("trainingDays", p.trainingDays.joinToString(",") { it.name })
         }
         state.value = p
@@ -125,7 +129,7 @@ class SettingsStore(private val context: Context, private val fresh: Boolean = f
                 pick("background", Background.entries) ?: d.look.background, pick("accent", Swatch.entries), sp.getBoolean("wallpaper", false),
                 pick("corners", Corners.entries) ?: d.look.corners,
                 Role.entries.associateWith { pick("color_${it.name}", Swatch.entries) ?: d.look.colors.getValue(it) },
-                sp.getBoolean("outlines", false), font, own,
+                sp.getBoolean("outlines", false), font, own, pick("theme", Theme.entries) ?: d.look.theme,
             ),
             Profile(
                 pick("sex", Sex.entries), sp.getInt("birthYear", 0).takeIf { it > 0 }, size("heightCm"), size("weightKg"),
@@ -135,6 +139,7 @@ class SettingsStore(private val context: Context, private val fresh: Boolean = f
             Reminder.entries.associateWith {
                 ReminderPref(sp.getBoolean("remind_${it.name}", false), sp.getInt("remind_${it.name}_at", it.defaultMinute))
             },
+            sp.getBoolean("liveWorkout", true),
             sp.getString("trainingDays", null)?.split(',')?.mapNotNull { n -> DayOfWeek.entries.find { it.name == n } }?.toSet() ?: d.trainingDays,
         )
     }

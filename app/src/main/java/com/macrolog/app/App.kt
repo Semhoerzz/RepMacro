@@ -8,6 +8,7 @@ import com.macrolog.app.data.Repo
 import com.macrolog.app.data.SettingsStore
 import com.macrolog.app.data.Usda
 import com.macrolog.app.health.Health
+import com.macrolog.app.notify.LiveWorkout
 import com.macrolog.app.notify.Notifier
 
 class App : Application() {
@@ -20,4 +21,5 @@ class App : Application() {
         val db = MacroDb.open(this)
         Repo(db.dao(), db.training(), Usda(this), OpenFoodFacts(), health, SettingsStore(this, fresh))
     }
+    val live by lazy { LiveWorkout(this, repo, notifier) }
 }

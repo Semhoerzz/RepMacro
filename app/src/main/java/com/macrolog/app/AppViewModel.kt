@@ -1,5 +1,9 @@
 package com.macrolog.app
 
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.combine
 import android.app.Application
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -41,7 +45,7 @@ import com.macrolog.app.health.Activity
 import com.macrolog.app.health.Health
 import com.macrolog.app.health.HealthStatus
 import com.macrolog.app.ui.Nutrient
-import com.macrolog.app.ui.Rest
+import com.macrolog.app.notify.Rest
 import com.macrolog.app.ui.SetupStep
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -110,6 +114,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val health = (app as App).health
     private val library = (app as App).library
     private val notifier = (app as App).notifier
+    private val live = (app as App).live
 
     // --- navigation: the last item is what is on screen ---
     val stack = mutableStateListOf(if (repo.settings.prefs.value.setupDone) Screen.Dashboard else Screen.Setup())
@@ -278,7 +283,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // --- training ---
     /** Null while loading. */
     val workouts: StateFlow<List<Workout>?> = repo.training.workouts().state(null)
-    var rest by mutableStateOf<Rest?>(null)
+    var rest by mutableStateOf(live.rest.value)
         private set
     var exerciseQuery by mutableStateOf("")
         private set
@@ -325,12 +330,20 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { repo.training.active()?.let { if (screen == Screen.Workout) open(Screen.Session(it.id)) } }
     }
 
+    init {
+        viewModelScope.launch {
+            combine(repo.training.workouts().map { all -> all.firstOrNull { it.session.endedAt == null } }, live.rest, repo.settings.prefs.map { it.liveWorkout }, ::Triple)
+                .distinctUntilChanged().conflate().collect { live.refresh() }
+        }
+        viewModelScope.launch { live.rest.collect { rest = it } }
+    }
+
     private fun train(block: suspend () -> Unit) = act { setLock.withLock { block() } }
 
     fun saveSet(s: WorkSet, ticked: Boolean) {
         viewModelScope.launch { setLock.withLock { repo.saveSet(s) } }
         val seconds = prefs.value.restSeconds
-        if (ticked && seconds > 0) startRest(Rest(System.currentTimeMillis() + seconds * 1000L, seconds))
+        if (ticked && seconds > 0) live.startRest(Rest(System.currentTimeMillis() + seconds * 1000L, seconds))
     }
     fun addSet(e: ExerciseWithSets) = train { repo.addSet(e) }
     fun removeSet(s: WorkSet) = train { repo.training.deleteSet(s.id) }
@@ -354,7 +367,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             return@train
         }
         if (wasActive) {
-            startRest(null)
+            live.startRest(null)
             openTab(Screen.Workout)
             open(Screen.Muscles(lastSession = true))
         } else back()
@@ -363,7 +376,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun deleteWorkout(w: Workout) = train {
         val now = repo.training.workout(w.session.id) ?: return@train
         repo.removeWorkout(now.session)
-        if (now.session.endedAt == null) startRest(null)
+        if (now.session.endedAt == null) live.startRest(null)
         back()
         notify(Notice(if (now.session.endedAt == null) "Workout discarded" else "Workout deleted", "Undo") {
             train {
@@ -374,14 +387,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         })
     }
 
-    fun changeRest(by: Int?) {
-        val r = rest ?: return
-        startRest(if (by == null) null else r.copy(endsAt = maxOf(r.endsAt + by * 1000L, System.currentTimeMillis()), total = maxOf(r.total + by, 1)))
-    }
-    private fun startRest(r: Rest?) {
-        rest = r
-        notifier.scheduleRest(r?.endsAt)
-    }
+    fun changeRest(by: Int?) = live.changeRest(by)
 
     fun openPicker(id: Long, routine: Boolean = false) {
         exercises = null
@@ -426,7 +432,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var notificationsAllowed by mutableStateOf(true)
         private set
 
-    fun checkNotifications() { notificationsAllowed = notifier.allowed }
+    fun checkNotifications() {
+        val before = notificationsAllowed
+        notificationsAllowed = notifier.allowed
+        if (notificationsAllowed && !before) viewModelScope.launch { live.refresh(again = true) }
+    }
+    fun setLiveWorkout(on: Boolean) = repo.settings.update { it.copy(liveWorkout = on) }
     fun setModules(m: List<Module>) = repo.settings.update { it.copy(modules = m) }
     /** Goes straight on to the new card's options. */
     fun addModule(w: Widget) {

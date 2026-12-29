@@ -102,26 +102,64 @@ class Notifier(private val context: Context) {
     fun show(r: Reminder, m: Message) = post(r.ordinal + 1, "reminders", m)
     fun showRestOver() = post(REST_ID, "rest", Message("Rest's over", "Time for your next set.", "workout"))
 
+    fun hideWorkout() = NotificationManagerCompat.from(context).cancel(LIVE_ID)
+
+    /** False when Android doesn't let the app show notifications. */
+    @Suppress("MissingPermission") // checked through `allowed`
+    fun showWorkout(s: WorkoutStatus, timeoutMs: Long): Boolean {
+        if (!allowed) return false
+        val nm = NotificationManagerCompat.from(context)
+        // Silent, but not in the "silent" group, which many phones keep off the lock screen.
+        nm.createNotificationChannel(
+            NotificationChannel("workout", "Workout in progress", NotificationManager.IMPORTANCE_DEFAULT).apply { setSound(null, null); enableVibration(false); setShowBadge(false) },
+        )
+        val resting = s.restEndsAt != null
+        val b = NotificationCompat.Builder(context, "workout")
+            .setSmallIcon(R.drawable.ic_notify).setColor(BLUE)
+            .setContentTitle(s.title).setContentText(s.text)
+            .setContentIntent(open(LIVE_ID, "workout")).setDeleteIntent(alarm(ReminderReceiver.DISMISSED, null, LIVE_ID))
+            .setCategory(NotificationCompat.CATEGORY_WORKOUT)
+            .setOngoing(true).setOnlyAlertOnce(true).setTimeoutAfter(timeoutMs)
+            .setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(resting).setWhen(s.restEndsAt ?: s.startedAt)
+            // Android 16: also in the status bar and at the top of the lock screen. Earlier versions ignore it.
+            .setRequestPromotedOngoing(true)
+        if (s.total > 0) b.setProgress(s.total, s.done, false).setSubText("${s.done} of ${s.total} sets")
+        if (resting) {
+            b.addAction(0, "+15 s", alarm(ReminderReceiver.REST_MORE, null, 102))
+            b.addAction(0, "Skip rest", alarm(ReminderReceiver.REST_SKIP, null, 103))
+        }
+        var n = b.build()
+        // The first Android 16 only takes colorized ones as Live Updates, later versions only the others. So ask the phone.
+        if (Build.VERSION.SDK_INT >= 36 && !n.hasPromotableCharacteristics()) n = b.setColorized(true).build()
+        nm.notify(LIVE_ID, n)
+        return true
+    }
+
+    private fun open(id: Int, where: String) = PendingIntent.getActivity(
+        context, id, Intent(context, MainActivity::class.java).putExtra(MainActivity.OPEN, where).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+
     @Suppress("MissingPermission") // checked through `allowed`
     private fun post(id: Int, channel: String, m: Message) {
         if (!allowed) return
         val nm = NotificationManagerCompat.from(context)
         nm.createNotificationChannel(NotificationChannel("reminders", "Reminders", NotificationManager.IMPORTANCE_DEFAULT))
         nm.createNotificationChannel(NotificationChannel("rest", "Rest timer", NotificationManager.IMPORTANCE_HIGH))
-        val open = PendingIntent.getActivity(
-            context, id, Intent(context, MainActivity::class.java).putExtra(MainActivity.OPEN, m.open).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
         nm.notify(
             id,
             NotificationCompat.Builder(context, channel)
-                .setSmallIcon(R.drawable.ic_notify).setColor(0xFF6C9EF8.toInt())
+                .setSmallIcon(R.drawable.ic_notify).setColor(BLUE)
                 .setContentTitle(m.title).setContentText(m.text)
-                .setContentIntent(open).setAutoCancel(true)
+                .setContentIntent(open(id, m.open)).setAutoCancel(true)
                 .setPriority(if (channel == "rest") NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_DEFAULT)
                 .build(),
         )
     }
 
-    private companion object { const val REST_ID = 100 }
+    private companion object {
+        const val REST_ID = 100
+        const val LIVE_ID = 101
+        const val BLUE = 0xFF6C9EF8.toInt()
+    }
 }

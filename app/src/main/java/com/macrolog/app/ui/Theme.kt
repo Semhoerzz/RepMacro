@@ -11,7 +11,9 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,6 +39,7 @@ import com.macrolog.app.data.Look
 import com.macrolog.app.data.Measures
 import com.macrolog.app.data.PhoneFont
 import com.macrolog.app.data.Role
+import com.macrolog.app.data.Theme
 import com.macrolog.app.data.Volume
 import java.io.File
 
@@ -49,10 +52,13 @@ data class Palette(
     val low: Color, val growth: Color, val high: Color,
     /** Around switches and choices; null for none. */
     val outline: Color? = null,
+    /** Around cards that have the same color as the page; null for none. */
+    val edge: Color? = null,
 )
 
 fun paletteFor(look: Look, dark: Boolean): Palette {
     fun c(r: Role) = look.colors.getValue(r).let { Color(if (dark) it.dark else it.light) }
+    if (look.theme == Theme.OLED) return paletteFor(look.copy(theme = Theme.STANDARD), true).copy(inset = Color(0xFF1C1C1C), segment = Color(0xFF4A4A4A), edge = Color(0xFF303030))
     return if (dark) Palette(
         c(Role.CALORIES), c(Role.PROTEIN), c(Role.FAT), c(Role.CARBS), c(Role.TRAINING),
         inset = Color(0xFF2E2E2E), tick = Color(0xFF9A9A9A), segment = Color(0xFF555555),
@@ -87,6 +93,7 @@ object Hue {
     val still get() = p.still
     val backdrop get() = p.backdrop
     val outline get() = p.outline
+    val edge get() = p.edge
 
     fun zone(z: Volume.Zone) = when (z) {
         Volume.Zone.NONE -> p.untrained
@@ -99,7 +106,9 @@ object Hue {
 /** Numbers are shown in these units everywhere. */
 val LocalMeasures = compositionLocalOf { Measures.METRIC }
 
-fun isDark(look: Look, phoneIsDark: Boolean) = when (look.background) {
+val LocalTheme = staticCompositionLocalOf { Theme.STANDARD }
+
+fun isDark(look: Look, phoneIsDark: Boolean) = if (look.theme == Theme.OLED) true else when (look.background) {
     Background.SYSTEM -> phoneIsDark
     Background.LIGHT -> false
     else -> true
@@ -107,7 +116,24 @@ fun isDark(look: Look, phoneIsDark: Boolean) = when (look.background) {
 
 private fun on(c: Color) = if (c.luminance() > 0.35f) Color.Black else Color.White
 
-private fun schemeFor(look: Look, dark: Boolean, accent: Color): ColorScheme {
+/** The page behind everything. */
+fun pageColor(look: Look, dark: Boolean) = when (look.theme) {
+    Theme.OLED -> Color.Black
+    Theme.ONE_UI -> if (dark) Color.Black else Color(0xFFF6F6F6)
+    Theme.STANDARD -> if (!dark) Color(0xFFF3F3F6) else if (look.background == Background.BLACK) Color.Black else Color(0xFF0E0E0E)
+}
+
+fun accentFor(look: Look, dark: Boolean, context: Context) = when {
+    look.wallpaper && Build.VERSION.SDK_INT >= 31 -> (if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)).primary
+    look.accent != null -> Color(if (dark) look.accent.dark else look.accent.light)
+    else -> plainAccent(look.theme, dark)
+}
+
+/** Samsung's blue is a little deeper here in light mode, so that white text on it stays readable. */
+fun plainAccent(theme: Theme, dark: Boolean) =
+    if (theme == Theme.ONE_UI) Color(if (dark) 0xFF387AFF else 0xFF0B6FE0) else if (dark) Color.White else Color(0xFF161618)
+
+fun schemeFor(look: Look, dark: Boolean, accent: Color): ColorScheme {
     val black = look.background == Background.BLACK
     val base = if (dark) darkColorScheme(
         secondary = Color(0xFFC8C8C8), onSecondary = Color.Black, secondaryContainer = Color(0xFF3A3A3A), onSecondaryContainer = Color.White,
@@ -129,7 +155,25 @@ private fun schemeFor(look: Look, dark: Boolean, accent: Color): ColorScheme {
         inverseSurface = Color(0xFF2A2A2D), inverseOnSurface = Color(0xFFF3F3F6), inversePrimary = Color(0xFF9CC0FF),
         error = Color(0xFFB3261E), onError = Color.White,
     )
-    return base.copy(primary = accent, onPrimary = on(accent), primaryContainer = accent, onPrimaryContainer = on(accent), tertiary = accent, onTertiary = on(accent), surfaceTint = accent)
+    val page = pageColor(look, dark)
+    val styled = when (look.theme) {
+        Theme.STANDARD -> base
+        // The grays of Samsung's own apps: black or light gray pages with cards that stand out just enough.
+        Theme.ONE_UI -> if (dark) base.copy(
+            background = page, surface = page, onBackground = Color(0xFFFAFAFA), onSurface = Color(0xFFFAFAFA), onSurfaceVariant = Color(0xFF999999),
+            surfaceContainerLowest = Color(0xFF171717), surfaceContainerLow = Color(0xFF171717), surfaceContainer = Color(0xFF1F1F1F), outlineVariant = Color(0xFF2D2D2D), error = Color(0xFFF76F68),
+        ) else base.copy(
+            background = page, surface = page, onBackground = Color(0xFF010101), onSurface = Color(0xFF010101), onSurfaceVariant = Color(0xFF666666),
+            surfaceContainerLowest = Color(0xFFFCFCFC), surfaceContainerLow = Color(0xFFFCFCFC), surfaceContainer = Color(0xFFFCFCFC), outlineVariant = Color(0xFFE4E4E4), error = Color(0xFFCF2A21),
+        )
+        // Nothing but black, so these pixels stay off. Thin lines take over from gray cards.
+        Theme.OLED -> base.copy(
+            background = page, surface = page, surfaceVariant = Color(0xFF1C1C1C), secondaryContainer = Color(0xFF2A2A2A),
+            surfaceContainerLowest = Color.Black, surfaceContainerLow = Color.Black, surfaceContainer = Color.Black,
+            surfaceContainerHigh = Color(0xFF141414), surfaceContainerHighest = Color(0xFF1C1C1C), outlineVariant = Color(0xFF303030),
+        )
+    }
+    return styled.copy(primary = accent, onPrimary = on(accent), primaryContainer = accent, onPrimaryContainer = on(accent), tertiary = accent, onTertiary = on(accent), surfaceTint = accent)
 }
 
 @OptIn(ExperimentalTextApi::class)
@@ -187,13 +231,9 @@ private fun shapesFor(c: Corners): Shapes {
 fun MacroTheme(look: Look = Look(), content: @Composable () -> Unit) {
     val dark = isDark(look, isSystemInDarkTheme())
     val context = LocalContext.current
-    val accent = remember(look, dark, context) {
-        when {
-            look.wallpaper && Build.VERSION.SDK_INT >= 31 -> (if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)).primary
-            look.accent != null -> Color(if (dark) look.accent.dark else look.accent.light)
-            else -> if (dark) Color.White else Color(0xFF161618)
-        }
-    }
+    val accent = remember(look, dark, context) { accentFor(look, dark, context) }
     Hue.use(remember(look, dark) { paletteFor(look, dark) })
-    MaterialTheme(remember(look, dark, accent) { schemeFor(look, dark, accent) }, typography = remember(look.font) { typeFor(familyFor(context, look.font)) }, shapes = remember(look.corners) { shapesFor(look.corners) }, content = content)
+    MaterialTheme(remember(look, dark, accent) { schemeFor(look, dark, accent) }, typography = remember(look.font) { typeFor(familyFor(context, look.font)) }, shapes = remember(look.corners) { shapesFor(look.corners) }) {
+        CompositionLocalProvider(LocalTheme provides look.theme, content = content)
+    }
 }
