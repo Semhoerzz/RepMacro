@@ -60,16 +60,20 @@ data class Exercise(
     /** Other names to find it by. */
     val alsoCalled: String = "",
 ) {
+    val own get() = key.startsWith(OWN)
     internal val words: List<String> by lazy { tokens("$name $equipment") }
     internal val allWords: List<String> by lazy { words + tokens(alsoCalled) }
 }
+
+/** Starts the key of every exercise the user made. */
+const val OWN = "custom-"
 
 @Entity(tableName = "exercises")
 data class CustomExercise(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String, val equipment: String, val primaryMuscles: List<Muscle>, val secondaryMuscles: List<Muscle>,
 ) {
-    fun toExercise() = Exercise("custom-$id", name, equipment, primaryMuscles, secondaryMuscles)
+    fun toExercise() = Exercise("$OWN$id", name, equipment, primaryMuscles, secondaryMuscles)
 }
 
 /** One workout. It is still going while endedAt is null. */
@@ -210,7 +214,7 @@ fun parseExercise(line: String): Exercise? {
 fun searchExercises(all: List<Exercise>, query: String, group: MuscleGroup?): List<Exercise> {
     val pool = if (group == null) all else all.filter { e -> e.primary.any { it.group == group } }
     val q = tokens(query)
-    fun lead(e: Exercise) = if (e.key.startsWith("custom-")) 0 else if (e.common) 1 else 2
+    fun lead(e: Exercise) = if (e.own) 0 else if (e.common) 1 else 2
     if (q.isEmpty()) return pool.sortedWith(compareBy({ lead(it) }, { it.name }))
     return pool.mapNotNull { e -> (score(e.words, q) ?: score(e.allWords, q))?.let { (if (e.common) it - 25 else it) to e } }
         .sortedWith(compareBy({ it.first }, { it.second.name.length })).map { it.second }

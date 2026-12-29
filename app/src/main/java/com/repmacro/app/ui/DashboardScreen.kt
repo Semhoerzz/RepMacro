@@ -86,7 +86,7 @@ class DashActions(
 @Composable
 fun DashboardScreen(
     entries: List<Entry>, workouts: List<Workout>, prefs: Prefs, steps: Map<LocalDate, Long>?, burned: Double,
-    actions: DashActions, onReminders: () -> Unit, onCustomize: () -> Unit, news: @Composable () -> Unit = {},
+    actions: DashActions, onAssistant: () -> Unit, onReminders: () -> Unit, onCustomize: () -> Unit, news: @Composable () -> Unit = {},
     modifier: Modifier = Modifier, today: LocalDate = LocalDate.now(),
 ) {
     val data = remember(entries, workouts, prefs, steps, burned, today) { DashData(entries, workouts, prefs, steps, burned, today) }
@@ -95,6 +95,7 @@ fun DashboardScreen(
     val rows = remember(prefs.modules, oneColumn) { rowsOf(if (oneColumn) prefs.modules.map { it.copy(wide = true) } else prefs.modules) }
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
         ScreenTitle("Dashboard", today.format(DateTimeFormatter.ofPattern("EEEE d MMMM"))) {
+            IconButton(onAssistant) { Icon(painterResource(R.drawable.ic_assistant), "Assistant") }
             IconButton(onCustomize) { Icon(painterResource(R.drawable.ic_tune), "Customize dashboard") }
             IconButton(onReminders) { Icon(painterResource(R.drawable.ic_bell), "Reminders") }
         }

@@ -114,6 +114,9 @@ class RoutineTest : Driver() {
     @Test fun credits() {
         tab("Settings"); see("Personalize"); rule.onNode(hasText("Credits") and hasClickAction()).performScrollTo().performClick(); see("Colophon Foundry"); shot("credits")
         rule.onNodeWithContentDescription("Read the license of Lora").performScrollTo().performClick(); see("Copyright 2011 The Lora Project Authors")
+        // This one is as long as a book.
+        rule.onNodeWithContentDescription("Read the license of Engine for that model").performScrollTo().performClick(); see("Parts with the same license are listed together"); shot("credits-long")
+        rule.onAllNodesWithContentDescription("Back").onLast().performClick()
         // Every license named is really in the app, and every built-in font is credited.
         (FONT_CREDITS + OTHER_CREDITS).mapNotNull { it.license }.forEach { assertTrue(it, app.assets.open("licenses/$it").use { s -> s.readBytes().size } > 200) }
         val names = FONT_CREDITS.map { it.what }

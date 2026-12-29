@@ -83,7 +83,7 @@ fun ExercisePicker(
                             style = MaterialTheme.typography.bodySmall, color = muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    if (x.key.startsWith("custom-")) IconButton({ onForget(x) }) { Icon(Icons.Filled.Delete, "Remove ${x.name} from the list") }
+                    if (x.own) IconButton({ onForget(x) }) { Icon(Icons.Filled.Delete, "Remove ${x.name} from the list") }
                 }
             }
             item {

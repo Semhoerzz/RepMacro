@@ -6,6 +6,19 @@ import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.combine
 import android.app.Application
 import android.content.Intent
+import android.net.Uri
+import androidx.core.content.FileProvider
+import com.repmacro.app.ai.AssistantChat
+import com.repmacro.app.ai.KeyVault
+import com.repmacro.app.ai.Models
+import com.repmacro.app.ai.PhoneModel
+import com.repmacro.app.data.Added
+import com.repmacro.app.data.Helper
+import com.repmacro.app.data.TrainingFile
+import com.repmacro.app.data.TransferException
+import com.repmacro.app.ui.addedText
+import com.repmacro.app.ui.exportName
+import java.io.File
 import com.repmacro.app.data.UpdateState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -97,6 +110,10 @@ sealed interface Screen {
     /** Making or changing one of the user's own workouts. */
     data class EditRoutine(val id: Long) : Screen
     data object Credits : Screen
+    /** Exercises and workouts to and from a file. */
+    data object Transfer : Screen
+    data object Assistant : Screen
+    data object AssistantSetup : Screen
     /** Adds to a session, or to one of the user's own workouts when [routine] is set. */
     data class PickExercise(val id: Long, val routine: Boolean = false) : Screen
     data class NewExercise(val id: Long, val routine: Boolean, val name: String) : Screen
@@ -128,9 +145,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun back() {
         val left = screen
         if (stack.size > 1) stack.removeAt(stack.lastIndex) else openTab(Screen.Dashboard)
+        if (left == Screen.Assistant) chat.leave()
         if (left is Screen.EditRoutine) train { repo.training.deleteBlankRoutines() }
     }
-    fun openTab(s: Screen) { stack.clear(); stack.add(s); refreshHealth() }
+    fun openTab(s: Screen) { if (Screen.Assistant in stack) chat.leave(); stack.clear(); stack.add(s); refreshHealth() }
 
     private val noticeChannel = Channel<Notice>(Channel.BUFFERED)
     val notices: Flow<Notice> = noticeChannel.receiveAsFlow()
@@ -139,6 +157,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // --- new versions of the app ---
     val appVersion get() = updater.version
     val update: StateFlow<UpdateState> = updater.state
+    private val opensChannel = Channel<Intent>(Channel.CONFLATED)
+    /** Other apps to open, such as the share sheet. */
+    val opens: Flow<Intent> = opensChannel.receiveAsFlow()
     private val installerChannel = Channel<Intent>(Channel.CONFLATED)
     /** Android's installer, to be opened as soon as a download is done. */
     val installers: Flow<Intent> = installerChannel.receiveAsFlow()
@@ -446,6 +467,79 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         notify(Notice("Removed ${x.name}. Past workouts keep it.", "Undo") { act { repo.training.insert(c); findExercises() } })
     }
 
+    // --- assistant ---
+    val chat = AssistantChat(app, viewModelScope, repo, library, KeyVault(app), Models(app))
+
+    fun openAssistant() {
+        chat.follow()
+        open(Screen.Assistant)
+    }
+    fun setHelper(h: Helper) { chat.leave(); repo.settings.update { it.copy(helper = h) } }
+    fun setShareWithGemini(on: Boolean) = repo.settings.update { it.copy(shareWithGemini = on) }
+    fun connectGemini(key: String) = chat.saveKey(key) { setHelper(Helper.GEMINI) }
+    fun getModel(m: PhoneModel, onlyWifi: Boolean) { chat.models.download(m, onlyWifi); chat.follow() }
+    fun takeProposal(turn: Int, card: Int) = act { chat.take(turn, card) }
+    override fun onCleared() { chat.leave() }
+
+    // --- exercises and workouts to and from a file ---
+    /** Everything that could go into a file. Null while loading. */
+    var mineToExport by mutableStateOf<TrainingFile?>(null)
+        private set
+    /** A file that was picked, and what of it is new here. */
+    var toImport by mutableStateOf<Pair<TrainingFile, Added>?>(null)
+        private set
+
+    fun openTransfer() {
+        toImport = null
+        open(Screen.Transfer)
+        loadExport()
+    }
+    private fun loadExport() = act { mineToExport = repo.trainingFile() }
+
+    fun exportTo(uri: Uri, file: TrainingFile) = fileWork("Couldn't save the file there. Try another place.") {
+        getApplication<Application>().contentResolver.openOutputStream(uri, "wt")!!.use { it.write(file.write().encodeToByteArray()) }
+        "Saved"
+    }
+    fun share(file: TrainingFile) = fileWork("Couldn't make the file. Try again.") {
+        val app = getApplication<Application>()
+        val f = File(app.cacheDir, "share/${exportName()}").also { it.parentFile!!.mkdirs() }
+        f.writeText(file.write())
+        val uri = FileProvider.getUriForFile(app, app.packageName + ".files", f)
+        val send = Intent(Intent.ACTION_SEND).setType("application/json").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        send.clipData = android.content.ClipData.newRawUri(null, uri)
+        opensChannel.trySend(Intent.createChooser(send, null))
+        null
+    }
+    fun openImport(uri: Uri) = fileWork("Couldn't open that file.") {
+        val file = getApplication<Application>().contentResolver.openInputStream(uri)!!.use(TrainingFile::read)
+        if (file.isEmpty) throw TransferException("There is nothing in that file.")
+        val added = repo.training.compare(file).added
+        withContext(Dispatchers.Main) { toImport = file to added }
+        null
+    }
+    fun forgetImport() { toImport = null }
+    fun import(file: TrainingFile) = train {
+        val a = repo.training.add(file, System.currentTimeMillis())
+        toImport = null
+        mineToExport = repo.trainingFile()
+        notify(Notice("Added " + addedText(a)))
+    }
+
+    private fun fileWork(problem: String, block: suspend () -> String?) {
+        viewModelScope.launch {
+            val text = try {
+                withContext(Dispatchers.IO) { block() }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: TransferException) {
+                e.message
+            } catch (e: Exception) {
+                problem
+            }
+            text?.let { notify(Notice(it)) }
+        }
+    }
+
     // --- dashboard and reminders ---
     /** Null when steps aren't shared with the app. */
     var steps by mutableStateOf<Map<LocalDate, Long>?>(null)
@@ -489,7 +583,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
     fun setMeasures(m: Measures) = repo.settings.update { it.copy(measures = m) }
     fun setLook(l: Look) = repo.settings.update { it.copy(look = l) }
-    fun addFont(uri: android.net.Uri) {
+    fun addFont(uri: Uri) {
         viewModelScope.launch {
             try {
                 val f = withContext(Dispatchers.IO) { Fonts.add(getApplication(), uri) }

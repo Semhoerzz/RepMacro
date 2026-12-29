@@ -108,6 +108,8 @@ class Repo(
 
     // --- training ---
 
+    suspend fun trainingFile() = trainingFile(training.ownExercises(), training.allRoutines(), training.finished())
+
     /** Continues the workout already in progress, if there is one. */
     suspend fun startWorkout(copyOf: Workout? = null): Long {
         return startWorkout(copyOf?.session?.name ?: defaultWorkoutName(), copyOf?.exercises.orEmpty().map { Planned(it.exercise, it.done.size, it.warmUps) })
@@ -129,6 +131,11 @@ class Repo(
         val position = (w.rawExercises.maxOfOrNull { it.position } ?: -1) + 1
         training.insert(RoutineExercise(0, id, position, x.key, x.name, x.primary, x.secondary, sets.coerceIn(1, MAX_SETS)))
     }
+
+    /** A whole own workout at once: exercises with their sets and warm-up sets. */
+    suspend fun addRoutine(name: String, exercises: List<Triple<Exercise, Int, Int>>) = training.addRoutine(
+        name, exercises.mapIndexed { i, (x, sets, warmUps) -> RoutineExercise(0, 0, i, x.key, x.name, x.primary, x.secondary, sets.coerceIn(1, MAX_SETS), warmUps.coerceIn(0, MAX_WARM_UPS)) },
+    )
 
     suspend fun moveInRoutine(e: RoutineExercise, by: Int) {
         val list = training.routine(e.routineId)?.exercises.orEmpty().toMutableList()

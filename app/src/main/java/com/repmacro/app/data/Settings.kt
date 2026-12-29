@@ -1,6 +1,7 @@
 package com.repmacro.app.data
 
 import android.content.Context
+import com.repmacro.app.ai.PhoneModel
 import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -26,6 +27,9 @@ enum class Reminder(val label: String, val detail: String, val defaultMinute: In
 
 data class ReminderPref(val on: Boolean = false, val minute: Int)
 
+/** Who answers in the assistant. */
+enum class Helper(val label: String, val model: PhoneModel?) { GEMINI("Gemini", null), GEMMA("Gemma on this phone", PhoneModel.GEMMA) }
+
 data class Prefs(
     val goals: Goals = Goals(),
     /** Write diary entries and workouts to Health Connect. */
@@ -46,6 +50,10 @@ data class Prefs(
     /** Look for a new version of the app once a day. */
     val autoUpdate: Boolean = true,
     val trainingDays: Set<DayOfWeek> = setOf(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY),
+    /** Null until one was set up. */
+    val helper: Helper? = null,
+    /** Send goals, diary and workouts along with questions to Gemini. */
+    val shareWithGemini: Boolean = false,
 ) {
     val pounds get() = measures.pounds
 }
@@ -101,6 +109,8 @@ class SettingsStore(private val context: Context, private val fresh: Boolean = f
             }
             putBoolean("liveWorkout", p.liveWorkout)
             putBoolean("autoUpdate", p.autoUpdate)
+            putString("helper", p.helper?.name)
+            putBoolean("shareWithGemini", p.shareWithGemini)
             putString("trainingDays", p.trainingDays.joinToString(",") { it.name })
         }
         state.value = p
@@ -145,6 +155,8 @@ class SettingsStore(private val context: Context, private val fresh: Boolean = f
             sp.getBoolean("liveWorkout", true),
             sp.getBoolean("autoUpdate", true),
             sp.getString("trainingDays", null)?.split(',')?.mapNotNull { n -> DayOfWeek.entries.find { it.name == n } }?.toSet() ?: d.trainingDays,
+            pick("helper", Helper.entries),
+            sp.getBoolean("shareWithGemini", false),
         )
     }
 }

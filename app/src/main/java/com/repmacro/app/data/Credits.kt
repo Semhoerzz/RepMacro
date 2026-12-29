@@ -24,5 +24,7 @@ val OTHER_CREDITS = listOf(
     Credit("Exercises", "Free Exercise DB by yuhonas, with additions for RepMacro", "Public domain", "https://github.com/yuhonas/free-exercise-db"),
     Credit("Body drawing", "react-native-body-highlighter by Hicham Elabbassi", "MIT License", "https://github.com/HichamELBSI/react-native-body-highlighter", "body-highlighter-LICENSE.txt"),
     Credit("Barcode scanner", "ZXing and ZXing Android Embedded by their authors", "Apache License 2.0", "https://github.com/journeyapps/zxing-android-embedded", "Apache-2.0.txt"),
+    Credit("Assistant on your phone", "Gemma 4 by Google DeepMind, prepared for phones by the LiteRT community on Hugging Face", "Apache License 2.0", "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm", "Apache-2.0.txt"),
+    Credit("Engine for that model", "LiteRT-LM by Google, with parts by others", "Apache License 2.0 and the licenses in this text", "https://github.com/google-ai-edge/LiteRT-LM", "litertlm-notices.txt"),
     Credit("App building blocks", "Android Jetpack by the Android Open Source Project, Kotlin by JetBrains", "Apache License 2.0", "https://github.com/androidx/androidx", "Apache-2.0.txt"),
 )

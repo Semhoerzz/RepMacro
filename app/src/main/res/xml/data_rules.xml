@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and higher. Leaves out the assistant's models, which are far too big, and the Gemini key. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="external" path="." />
+        <exclude domain="sharedpref" path="vault.xml" />
+        <exclude domain="sharedpref" path="models.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="external" path="." />
+        <exclude domain="sharedpref" path="vault.xml" />
+        <exclude domain="sharedpref" path="models.xml" />
+    </device-transfer>
+</data-extraction-rules>

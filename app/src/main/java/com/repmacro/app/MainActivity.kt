@@ -96,7 +96,13 @@ import com.repmacro.app.ui.SessionScreen
 import com.repmacro.app.ui.SettingsScreen
 import com.repmacro.app.ui.SetupScreen
 import com.repmacro.app.ui.SetupStep
+import com.repmacro.app.ai.Gemini
+import com.repmacro.app.ui.AssistantScreen
+import com.repmacro.app.ui.AssistantSetupScreen
+import com.repmacro.app.ui.TransferScreen
 import com.repmacro.app.ui.UnitsScreen
+import com.repmacro.app.ui.exportName
+import com.repmacro.app.data.TrainingFile
 import com.repmacro.app.ui.UpdatePanel
 import com.repmacro.app.ui.UpdatesScreen
 import com.repmacro.app.ui.WorkoutScreen
@@ -194,6 +200,7 @@ fun MacroApp(vm: AppViewModel) {
     }
     // Android doesn't let an app open anything from the background; the button then says Install.
     LaunchedEffect(vm) { vm.installers.collect { if (MainActivity.visible) launch(it) } }
+    LaunchedEffect(vm) { vm.opens.collect { launch(it) } }
     val screen = vm.screen
     val permissions = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { vm.permissionsAnswered(it) }
     val scanner = rememberLauncherForActivityResult(ScanContract()) { r ->
@@ -201,6 +208,9 @@ fun MacroApp(vm: AppViewModel) {
         if (r.contents != null && s is Screen.Search) vm.scanned(r.contents, s.meal)
     }
     val fontPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { it?.let(vm::addFont) }
+    var saving by remember { mutableStateOf<TrainingFile?>(null) }
+    val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri -> saving?.let { f -> uri?.let { vm.exportTo(it, f) } }; saving = null }
+    val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { it?.let(vm::openImport) }
     val askNotify = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { vm.checkNotifications() }
     fun allowNotifications() { if (Build.VERSION.SDK_INT >= 33 && !vm.notificationsAllowed) askNotify.launch(Manifest.permission.POST_NOTIFICATIONS) }
     // On the very first page, back leaves the app; the setup is still there next time.
@@ -266,7 +276,7 @@ fun MacroApp(vm: AppViewModel) {
                                     else { if (prefs.restSeconds > 0 || prefs.liveWorkout) allowNotifications(); vm.startWorkout() }
                                 },
                             ),
-                            onReminders = { vm.open(Screen.Reminders) }, onCustomize = { vm.open(Screen.Customize) },
+                            onAssistant = vm::openAssistant, onReminders = { vm.open(Screen.Reminders) }, onCustomize = { vm.open(Screen.Customize) },
                             news = { update.found?.takeIf { !update.later }?.let { UpdatePanel(it, update, vm::getUpdate, vm::updateLater, Modifier.padding(bottom = 12.dp)) } },
                         )
                     }
@@ -312,7 +322,7 @@ fun MacroApp(vm: AppViewModel) {
                         routines, onStartRoutine = { if (prefs.restSeconds > 0 || prefs.liveWorkout) allowNotifications(); vm.startRoutine(it) },
                         onEditRoutine = { vm.open(Screen.EditRoutine(it.routine.id)) }, onNewRoutine = { vm.newRoutine() },
                         onStart = { if (prefs.restSeconds > 0 || prefs.liveWorkout) allowNotifications(); vm.startWorkout() },
-                        onOpen = { vm.open(Screen.Session(it.session.id)) }, onRepeat = vm::startWorkout, onMuscles = { vm.open(Screen.Muscles()) },
+                        onOpen = { vm.open(Screen.Session(it.session.id)) }, onRepeat = vm::startWorkout, onTransfer = vm::openTransfer, onMuscles = { vm.open(Screen.Muscles()) },
                     )
                     is Screen.Muscles -> MusclesScreen(workouts, screen.lastSession, vm::back)
                     is Screen.Session -> workouts?.find { it.session.id == screen.id }?.let { w ->
@@ -329,6 +339,28 @@ fun MacroApp(vm: AppViewModel) {
                         )
                     }
                     Screen.Updates -> UpdatesScreen(vm.appVersion, update, prefs.autoUpdate, vm::setAutoUpdate, { vm.checkForUpdate(asked = true) }, vm::getUpdate, vm::back)
+                    Screen.Assistant -> {
+                        val models by vm.chat.models.state.collectAsStateWithLifecycle()
+                        val ready = remember(models.ready, vm.chat.hasKey, prefs.helper) { vm.chat.ready(prefs.helper) }
+                        AssistantScreen(
+                        vm.chat.turns, vm.chat.writing, vm.chat.problem, prefs.helper, ready, prefs.measures,
+                        vm.chat::ask, vm.chat::stop, vm.chat::again, vm::takeProposal, vm.chat::clear, onSetup = { vm.open(Screen.AssistantSetup) }, onBack = vm::back,
+                        )
+                    }
+                    Screen.AssistantSetup -> {
+                        val models by vm.chat.models.state.collectAsStateWithLifecycle()
+                        AssistantSetupScreen(
+                            prefs, vm.chat.hasKey, vm.chat.checkingKey, vm.chat.keyProblem, models, vm.chat.models.supported, vm.chat.models::fits,
+                            vm::setHelper, vm::connectGemini, vm.chat::removeKey, vm::setShareWithGemini, vm::getModel, vm.chat.models::cancel, vm.chat::removeModel,
+                            onKeyPage = { launch(Intent(Intent.ACTION_VIEW, Uri.parse(Gemini.KEY_PAGE))) }, onBack = vm::back,
+                        )
+                    }
+                    Screen.Transfer -> TransferScreen(
+                        vm.mineToExport, vm.toImport,
+                        onSave = { f -> saving = f; try { exporter.launch(exportName()) } catch (_: ActivityNotFoundException) { saving = null; vm.noFilePicker() } }, onShare = vm::share,
+                        onPick = { try { importer.launch(arrayOf("*/*")) } catch (_: ActivityNotFoundException) { vm.noFilePicker() } },
+                        onImport = vm::import, onForget = vm::forgetImport, onBack = vm::back,
+                    )
                     Screen.Credits -> CreditsScreen(vm::back)
                     is Screen.EditSession -> EditSessionScreen(screen.session, vm::back, vm::editSession)
                     is Screen.PickExercise -> ExercisePicker(
@@ -351,7 +383,7 @@ fun MacroApp(vm: AppViewModel) {
                         vm::setHealthSync, vm::setAddBurned, vm::resendAll, vm::setRestSeconds, { vm.open(Screen.Reminders) },
                         onPlan = { vm.open(Screen.Setup(listOf(SetupStep.ABOUT, SetupStep.AIM, SetupStep.GOALS))) },
                         onUnits = { vm.open(Screen.Units) }, onAppearance = { vm.open(Screen.Appearance) }, onDashboard = { vm.open(Screen.Customize) },
-                        onSetup = { vm.open(Screen.Setup()) }, onCredits = { vm.open(Screen.Credits) }, updates = updateLine(vm.appVersion, update), onUpdates = { vm.open(Screen.Updates) },
+                        onSetup = { vm.open(Screen.Setup()) }, onCredits = { vm.open(Screen.Credits) }, updates = updateLine(vm.appVersion, update), onUpdates = { vm.open(Screen.Updates) }, onTransfer = vm::openTransfer, onAssistant = vm::openAssistant,
                     )
                     is Screen.Search -> {
                         val recent by vm.recent.collectAsStateWithLifecycle()

@@ -44,7 +44,7 @@ fun SettingsScreen(
     onGoals: (Goals) -> Unit, onConnect: () -> Unit, onInstall: () -> Unit, onManage: () -> Unit,
     onSync: (Boolean) -> Unit, onAddBurned: (Boolean) -> Unit, onResend: () -> Unit,
     onRest: (Int) -> Unit, onReminders: () -> Unit, onPlan: () -> Unit, onUnits: () -> Unit, onAppearance: () -> Unit, onDashboard: () -> Unit,
-    onSetup: () -> Unit, onCredits: () -> Unit, updates: String, onUpdates: () -> Unit, modifier: Modifier = Modifier,
+    onSetup: () -> Unit, onCredits: () -> Unit, updates: String, onUpdates: () -> Unit, onTransfer: () -> Unit, onAssistant: () -> Unit, modifier: Modifier = Modifier,
 ) {
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
         ScreenTitle("Settings")
@@ -70,7 +70,11 @@ fun SettingsScreen(
                 Text("Rest timer after each set")
                 Pills(listOf(0, 60, 90, 120, 180, 240), prefs.restSeconds, { if (it == 0) "Off" else clock(it.toLong()) }, onRest)
             }
+            HorizontalDivider(Modifier.padding(horizontal = 20.dp), color = MaterialTheme.colorScheme.outlineVariant)
+            NavLine("Import or export", "Exercises, workouts and past sessions as a file", onTransfer)
         }
+        SectionTitle("Assistant")
+        Panel { NavLine("Assistant", prefs.helper?.label ?: "Ask about your food and training", onAssistant) }
         SectionTitle("Samsung Health and Google")
         Panel {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -85,7 +89,7 @@ fun SettingsScreen(
         }
         Text(
             "Packaged products come from Open Food Facts, which anyone can edit, so check anything that looks off against the label. Everyday foods come from the USDA and work offline.\n\n" +
-                "Your diary and workouts stay on this phone. Search words and barcodes go to Open Food Facts; meals and workouts go to Health Connect only if you connect it. Looking for updates only reads a page on GitHub.",
+                "Your diary and workouts stay on this phone, unless you let the assistant show them to Google's Gemini. Search words and barcodes go to Open Food Facts; meals and workouts go to Health Connect only if you connect it. Looking for updates only reads a page on GitHub.",
             Modifier.padding(start = 4.dp, end = 4.dp, top = 12.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         TextButton(onSetup, Modifier.padding(top = 12.dp)) { Text("Run the first-start setup again") }

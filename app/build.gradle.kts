@@ -34,7 +34,7 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("release")
         }
     }
@@ -43,9 +43,16 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures { compose = true }
+    packaging {
+        // The model library is big: packed, it takes half the space in the download. No phone needs the one for PCs.
+        jniLibs.useLegacyPackaging = true
+        jniLibs.excludes += "lib/x86_64/liblitertlm_jni.so"
+    }
     testOptions {
         unitTests.isIncludeAndroidResources = true
         unitTests.all { it.maxParallelForks = (Runtime.getRuntime().availableProcessors() - 1).coerceAtLeast(1) }
+        // For PhoneModelTest, which talks to a real model.
+        System.getenv("LITERTLM")?.let { folder -> unitTests.all { it.jvmArgs("-Djava.library.path=$folder"); it.maxHeapSize = "2g" } }
     }
 }
 
@@ -68,6 +75,8 @@ dependencies {
     ksp("androidx.room:room-compiler:2.8.4")
     implementation("androidx.health.connect:connect-client:1.1.0")
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
+    // Models on the phone. The newest version that is built with this Kotlin version.
+    implementation("com.google.ai.edge.litertlm:litertlm-android:0.16.1")
 
     testImplementation(composeBom)
     testImplementation("junit:junit:4.13.2")

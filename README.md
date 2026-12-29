@@ -15,6 +15,8 @@ Android app (8.0 and newer) for tracking calories, macros and strength training.
 - **Units:** energy, food, drinks, gym weights, body weight and height each switch on their own (`data/Measures.kt`). Storage is always kcal, g, ml, kg and cm.
 - **Workout notification:** time, next set and rest countdown, with buttons for the rest; a Live Update on Android 16 (`notify/LiveWorkout.kt`). Samsung only shows it in the Now Bar for apps on its own list, or with Developer options > Live notifications for all apps.
 - **Look:** three themes (Standard, One UI, OLED Black); light, dark, black or like the phone; accent color or wallpaper colors; graph colors, including a color-blind friendly set; corners; optional outlines around switches and choices; nine built-in fonts, any font installed on the phone, or your own .ttf/.otf file (`data/Look.kt`, `data/Fonts.kt`, `data/PhoneFonts.kt`, `ui/Theme.kt`, `ui/SlideSwitch.kt`).
+- **Import and export:** your own exercises, own workouts and past sessions in one JSON file. Importing only adds what isn't there yet (`data/TrainingFile.kt`).
+- **Assistant:** answers questions about your diary and training and prepares meals and workouts, which are only saved when you tap them. Runs on Google's Gemini with your own API key, or on Gemma 4 E2B, a 2.6 GB download that then works on the phone without internet (`ai/`).
 - **Modular dashboard:** 15 kinds of cards in any order, most with several styles, a period and two widths (`data/Dashboard.kt`). To add one: a line in `Widget` and a branch in `ModuleCard`.
 - **Reminders:** meals not logged yet, an evening summary and training days. All off until switched on.
 - **App updates:** looks for a new version once a day (can be switched off), downloads it and opens Android's installer (`data/Updater.kt`).
@@ -26,6 +28,9 @@ Needs JDK 17+, Gradle 8.14 and the Android SDK (platform 36). Point `local.prope
 
     gradle :app:assembleRelease     # app/build/outputs/apk/release/app-release.apk
     gradle :app:testDebugUnitTest   # add LIVE=1 to also test against the real Open Food Facts
+
+`PhoneModelTest` talks to the real model. It only runs when `MODEL` is the model file, `LITERTLM` a folder with `liblitertlm_jni.so` for your computer
+(from the `litertlm-jvm` package), `ASK` the questions separated by `|` and `OUT` a file for the answers.
 
 ## Signing key
 
@@ -61,6 +66,7 @@ reminders then still arrive, just less punctually. Health Connect access also ne
 
 - `data/`: food model and unit maths, Room database, Open Food Facts client, USDA search, repository
 - `health/`: Health Connect
+- `ai/`: the assistant: what it knows and can prepare (`Assistant.kt`), Gemini, the model on the phone and its download
 - `notify/`: reminders and the rest timer
 - `ui/`: Compose screens
 - `tools/build_usda.py`: regenerates `assets/usda.tsv` from the USDA SR28 text files
@@ -77,4 +83,5 @@ This covers the app's own code. The parts below were made by others and keep the
 
 Data: Open Food Facts (Open Database License, photos CC BY-SA 3.0); USDA National Nutrient Database for Standard Reference, release 28, and Food and Nutrient Database for Dietary Studies 2021-2023 (public domain). Exercises: Free Exercise DB (public domain) and RepMacro's own.
 Pictures of everyday foods: Flickr photos from Open Images (CC BY 2.0) and Wikimedia Commons, cropped and made smaller; each author and license is in `assets/licenses/food-pictures.txt`.
+Assistant on the phone: LiteRT-LM by Google (Apache License 2.0; the parts it includes are in `assets/licenses/litertlm-notices.txt`). The model isn't part of the app; people download Gemma 4 by Google DeepMind (Apache License 2.0) from Hugging Face.
 Body drawing: react-native-body-highlighter (MIT). Fonts: DM Sans, Atkinson Hyperlegible Next, Lexend, Nunito, Space Grotesk and Lora (SIL Open Font License); Alte Haas Grotesk by Yann Le Coroller (freeware, must be passed on with its text file), Walkway by Graham Meade (listed as 100% free on dafont.com, no license text) and Mayonice by Khurasan (free for personal and commercial use). The app lists all of this under Settings > Credits (`data/Credits.kt`). All licenses are in `assets/licenses`.

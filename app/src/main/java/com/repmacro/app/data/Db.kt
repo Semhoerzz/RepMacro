@@ -187,6 +187,8 @@ interface TrainingDao {
     @Query("UPDATE routine_exercises SET warmUps = MIN($MAX_WARM_UPS, MAX(0, warmUps + :by)) WHERE id = :id") suspend fun changeWarmUps(id: Long, by: Int)
     @Query("DELETE FROM routine_exercises WHERE id = :id") suspend fun deleteRoutineExercise(id: Long)
     @Transaction
+    suspend fun addRoutine(name: String, exercises: List<RoutineExercise>) { val id = insert(Routine(name = name)); insertRoutineExercises(exercises.map { it.copy(routineId = id) }) }
+    @Transaction
     suspend fun restoreRoutine(w: MyWorkout) { insert(w.routine); insertRoutineExercises(w.rawExercises) }
 
     @Transaction @Query("SELECT * FROM sessions ORDER BY startedAt DESC, id DESC")
@@ -228,6 +230,35 @@ interface TrainingDao {
     @Query("SELECT * FROM exercises ORDER BY name") fun customExercises(): Flow<List<CustomExercise>>
     @Insert suspend fun insert(e: CustomExercise): Long
     @Delete suspend fun delete(e: CustomExercise)
+    @Query("SELECT * FROM exercises ORDER BY id") suspend fun ownExercises(): List<CustomExercise>
+    @Transaction @Query("SELECT * FROM routines ORDER BY id") suspend fun allRoutines(): List<MyWorkout>
+    @Transaction @Query("SELECT * FROM sessions WHERE endedAt IS NOT NULL ORDER BY startedAt") suspend fun finished(): List<Workout>
+    @Query("SELECT uuid FROM sessions") suspend fun sessionUuids(): List<String>
+    /** Would make Health Connect forget a session that has just come back. */
+    @Query("DELETE FROM deleted WHERE uuid = :uuid") suspend fun keepInHealth(uuid: String)
+
+    suspend fun compare(f: TrainingFile) = ImportPlan(f, ownExercises(), allRoutines(), sessionUuids().toSet())
+
+    /** Adds what isn't here yet, all or nothing. */
+    @Transaction
+    suspend fun add(f: TrainingFile, now: Long): Added {
+        val plan = compare(f)
+        val new = plan.exercises.associate { it.key to "$OWN${insert(CustomExercise(0, it.name, it.equipment, it.primary, it.secondary))}" }
+        plan.workouts.forEach { w ->
+            val id = insert(Routine(name = w.name))
+            insertRoutineExercises(w.exercises.mapIndexed { i, e -> e.exercise.let { RoutineExercise(0, id, i, plan.key(it, new), it.name, it.primary, it.secondary, e.sets, e.warmUps) } })
+        }
+        plan.sessions.forEach { s ->
+            keepInHealth(s.uuid)
+            val id = insert(Session(uuid = s.uuid, name = s.name, startedAt = s.startedAt, endedAt = s.endedAt, updatedAt = now))
+            s.exercises.forEachIndexed { i, e ->
+                val row = insert(e.exercise.let { SessionExercise(0, id, i, plan.key(it, new), it.name, it.primary, it.secondary) })
+                insertSets(e.sets.mapIndexed { n, x -> WorkSet(exerciseId = row, position = n, weightKg = x.kg, reps = x.reps, done = true, warmUp = x.warmUp) })
+            }
+        }
+        return plan.added
+    }
+
     @Query("SELECT s.* FROM sessions s JOIN session_exercises e ON e.sessionId = s.id WHERE e.id = :exerciseId") suspend fun sessionOf(exerciseId: Long): Session?
 }
 

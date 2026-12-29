@@ -53,7 +53,7 @@ fun workoutLine(w: Workout, pounds: Boolean) = listOfNotNull(
 @Composable
 fun WorkoutScreen(
     workouts: List<Workout>?, pounds: Boolean, routines: List<MyWorkout>?, onStartRoutine: (MyWorkout) -> Unit, onEditRoutine: (MyWorkout) -> Unit, onNewRoutine: () -> Unit,
-    onStart: () -> Unit, onOpen: (Workout) -> Unit, onRepeat: (Workout) -> Unit, onMuscles: () -> Unit,
+    onStart: () -> Unit, onOpen: (Workout) -> Unit, onRepeat: (Workout) -> Unit, onMuscles: () -> Unit, onTransfer: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
@@ -72,7 +72,7 @@ fun WorkoutScreen(
                 }
             }
         }
-        item { SectionTitle("My workouts") }
+        item { SectionTitle("My workouts", action = "Import or export", onAction = onTransfer) }
         items(routines, key = { "mine-${it.routine.id}" }) { r ->
             Panel(onClick = { onEditRoutine(r) }) {
                 Row(Modifier.padding(start = 18.dp, end = 14.dp, top = 14.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

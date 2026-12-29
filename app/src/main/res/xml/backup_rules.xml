@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and lower. Leaves out the assistant's models, which are far too big, and the Gemini key. -->
+<full-backup-content>
+    <exclude domain="external" path="." />
+    <exclude domain="sharedpref" path="vault.xml" />
+    <exclude domain="sharedpref" path="models.xml" />
+</full-backup-content>

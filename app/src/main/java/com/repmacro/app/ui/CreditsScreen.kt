@@ -22,9 +22,19 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.repmacro.app.data.Credit
 import com.repmacro.app.data.FONT_CREDITS
 import com.repmacro.app.data.OTHER_CREDITS
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Composable
 fun CreditsScreen(onBack: () -> Unit) = Column(Modifier.fillMaxSize()) {
@@ -55,13 +65,27 @@ private fun CreditLine(c: Credit) {
         Text("By ${c.who}", style = MaterialTheme.typography.bodyMedium)
         Text(c.terms, style = MaterialTheme.typography.bodySmall, color = muted)
         if (open && c.license != null) {
-            val text = remember { context.assets.open("licenses/${c.license}").bufferedReader().use { it.readText().trim() } }
-            Text(text, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall, color = muted)
+            val text by produceState<String?>(null) { value = withContext(Dispatchers.IO) { context.assets.open("licenses/${c.license}").bufferedReader().use { it.readText().trim() } } }
+            text?.let { if (it.length < 100_000) Text(it, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall, color = muted) else LongText(c.what, it) { open = false } }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (c.license != null) TextButton({ open = !open }, Modifier.semantics { contentDescription = "${if (open) "Hide" else "Read"} the license of ${c.what}" }) { Text(if (open) "Hide license" else "License") }
             // Phones without a browser throw here.
             if (c.url != null) TextButton({ runCatching { links.openUri(c.url) } }, Modifier.semantics { contentDescription = "Website of ${c.what}" }) { Text("Website") }
+        }
+    }
+}
+
+/** A text as long as a book, of which only the visible part is laid out. */
+@Composable
+private fun LongText(title: String, text: String, onClose: () -> Unit) = Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false)) {
+    val parts = remember(text) { text.split(Regex("\n{2,}")) }
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Column(Modifier.safeDrawingPadding()) {
+            BackBar(title, onClose)
+            LazyColumn(contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                items(parts) { Text(it, style = MaterialTheme.typography.bodySmall) }
+            }
         }
     }
 }
