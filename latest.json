@@ -1,11 +1,10 @@
 {
-  "versionCode": 10,
-  "version": "1.0",
-  "apk": "RepMacro-1.0.apk",
-  "size": 3450295,
-  "sha256": "be4f0b16b2523326f0650dd70873cc473ee0ac2249a440256c188a3e0fbd1d43",
+  "versionCode": 11,
+  "version": "1.0.1",
+  "apk": "RepMacro-1.0.1.apk",
+  "size": 3450291,
+  "sha256": "3b20dd643a7f65998aa0c63d65c016b3ad15744174f47e8a34022ba48c88c055",
   "notes": [
-    "Warm-up sets: they show as W and don't count toward your sets, weight or muscle map",
-    "Plan warm-up sets in your own workouts"
+    "Fixed Protein and other words losing their last letters"
   ]
 }
