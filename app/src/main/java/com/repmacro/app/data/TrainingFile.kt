@@ -43,7 +43,8 @@ data class TrainingFile(
 
     companion object {
         const val APP = "RepMacro"
-        const val FORMAT = 1
+        /** 2 since the triceps, forearms and calves have parts. */
+        const val FORMAT = 2
         private const val MAX_BYTES = 30_000_000
         private const val NOT_OURS = "That isn't an exercise file from RepMacro."
 
@@ -87,7 +88,7 @@ data class TrainingFile(
         private val ID = Regex(WORKOUT_PREFIX + "[0-9a-fA-F-]{36}")
         private fun JSONObject.each(k: String): List<JSONObject> = optJSONArray(k).let { a -> (0 until (a?.length() ?: 0)).mapNotNull { a!!.optJSONObject(it) } }
         private fun JSONObject.name() = optString("name").replace(Regex("\\s+"), " ").trim().take(100)
-        private fun JSONObject.muscles(k: String) = optJSONArray(k).let { a -> (0 until (a?.length() ?: 0)).mapNotNull { i -> Muscle.entries.find { it.name == a!!.optString(i) } } }.distinct()
+        private fun JSONObject.muscles(k: String) = optJSONArray(k).let { a -> (0 until (a?.length() ?: 0)).map { i -> a!!.optString(i) } }.let(Muscle::read)
         private fun exercise(o: JSONObject): Exercise? {
             val name = o.name().ifEmpty { return null }
             val primary = o.muscles("primary").ifEmpty { return null }

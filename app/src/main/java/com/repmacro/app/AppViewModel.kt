@@ -376,6 +376,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 .distinctUntilChanged().conflate().collect { live.refresh() }
         }
         viewModelScope.launch { live.rest.collect { rest = it } }
+        viewModelScope.launch { repo.correctMuscles(library) }
         viewModelScope.launch { repo.addMissingPictures() }
     }
 
@@ -520,6 +521,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun forgetImport() { toImport = null }
     fun import(file: TrainingFile) = train {
         val a = repo.training.add(file, System.currentTimeMillis())
+        repo.correctMuscles(library)
         toImport = null
         mineToExport = repo.trainingFile()
         notify(Notice("Added " + addedText(a)))

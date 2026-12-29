@@ -25,10 +25,21 @@ enum class Muscle(val label: String, val group: MuscleGroup) {
     TRAPS("Traps", MuscleGroup.BACK), LOWER_BACK("Lower back", MuscleGroup.BACK),
     FRONT_DELTS("Front delts", MuscleGroup.SHOULDERS), SIDE_DELTS("Side delts", MuscleGroup.SHOULDERS),
     REAR_DELTS("Rear delts", MuscleGroup.SHOULDERS),
-    BICEPS("Biceps", MuscleGroup.ARMS), TRICEPS("Triceps", MuscleGroup.ARMS), FOREARMS("Forearms", MuscleGroup.ARMS),
+    BICEPS("Biceps", MuscleGroup.ARMS),
+    TRICEPS_LONG("Triceps, long head", MuscleGroup.ARMS), TRICEPS_LATERAL("Triceps, lateral head", MuscleGroup.ARMS),
+    FOREARMS_INNER("Inner forearms", MuscleGroup.ARMS), FOREARMS_OUTER("Outer forearms", MuscleGroup.ARMS),
     QUADS("Quads", MuscleGroup.LEGS), HAMSTRINGS("Hamstrings", MuscleGroup.LEGS), GLUTES("Glutes", MuscleGroup.LEGS),
-    CALVES("Calves", MuscleGroup.LEGS), ADDUCTORS("Adductors", MuscleGroup.LEGS),
-    ABS("Abs", MuscleGroup.CORE), OBLIQUES("Obliques", MuscleGroup.CORE),
+    CALVES_UPPER("Upper calves", MuscleGroup.LEGS), CALVES_LOWER("Lower calves", MuscleGroup.LEGS), ADDUCTORS("Adductors", MuscleGroup.LEGS),
+    ABS("Abs", MuscleGroup.CORE), OBLIQUES("Obliques", MuscleGroup.CORE);
+
+    companion object {
+        /** Until 1.03 these were one muscle each. People's own exercises and saved files can still have the old names. */
+        private val whole = mapOf(
+            "TRICEPS" to listOf(TRICEPS_LONG, TRICEPS_LATERAL), "FOREARMS" to listOf(FOREARMS_INNER, FOREARMS_OUTER),
+            "CALVES" to listOf(CALVES_UPPER, CALVES_LOWER),
+        )
+        fun read(names: List<String>): List<Muscle> = names.flatMap { n -> whole[n] ?: entries.filter { it.name == n } }.distinct()
+    }
 }
 
 /** Weekly set targets: a common rule of thumb, not a prescription. */
@@ -193,11 +204,18 @@ fun List<Workout>.previousSets(exerciseKey: String, before: Session): List<WorkS
         .firstNotNullOfOrNull { w -> w.exercises.firstOrNull { it.exercise.exerciseKey == exerciseKey && it.done.isNotEmpty() }?.sets?.filter { it.done } }
         .orEmpty()
 
+/** Muscles that did the work themselves rather than only helping. */
+fun mainMuscles(workouts: List<Workout>): Set<Muscle> =
+    workouts.flatMap { it.rawExercises }.filter { it.done.isNotEmpty() }.flatMap { it.exercise.primaryMuscles }.toSet()
+
 /** Bundled list of exercises: free-exercise-db (public domain) and RepMacro's own additions. */
 class ExerciseLibrary(private val context: Context) {
     private val builtIn: List<Exercise> by lazy {
         context.assets.open("exercises.tsv").bufferedReader().useLines { it.mapNotNull(::parseExercise).toList() }
     }
+
+    /** The bundled exercises with these keys. */
+    suspend fun withKeys(keys: Set<String>): List<Exercise> = withContext(Dispatchers.IO) { builtIn.filter { it.key in keys } }
 
     suspend fun search(query: String, custom: List<Exercise>, group: MuscleGroup?): List<Exercise> = withContext(Dispatchers.IO) {
         searchExercises(custom + builtIn, query, group)

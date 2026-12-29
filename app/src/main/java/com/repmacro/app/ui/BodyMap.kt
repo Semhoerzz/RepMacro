@@ -40,8 +40,12 @@ class BodyArt private constructor(lines: Sequence<String>) {
             val list = out.getValue(if (s == "F") Side.FRONT else Side.BACK)
             val path = PathParser().parsePathString(d).toPath()
             val muscle = Muscle.entries.find { it.name == m }
-            // The drawing has one front shoulder shape; its outer part is the side head.
-            if (muscle == Muscle.FRONT_DELTS) list += splitShoulder(path) else list += Region(muscle, path)
+            when {
+                // The drawing has one front shoulder shape; its outer part is the side head.
+                muscle == Muscle.FRONT_DELTS -> list += split(path, Muscle.SIDE_DELTS, 0.40f, 0.45f, Muscle.FRONT_DELTS, 0.10f)
+                m == "TRICEPS" -> list += split(path, Muscle.TRICEPS_LATERAL, 0.46f, 0.56f, Muscle.TRICEPS_LONG, 0.30f)
+                else -> list += Region(muscle, path)
+            }
         }
         sides = out
         val all = out.values.flatten().map { it.bounds }
@@ -50,17 +54,18 @@ class BodyArt private constructor(lines: Sequence<String>) {
 
     fun regions(side: Side) = sides.getValue(side)
 
-    private fun splitShoulder(p: Path): List<Region> {
+    /** Cuts a shape of the arm lengthwise. The outer part ends at [end] of the width and the inner one starts at [start]. */
+    private fun split(p: Path, outer: Muscle, end: Float, start: Float, inner: Muscle, slant: Float): List<Region> {
         val b = p.getBounds()
         val left = b.center.x < 362
         fun band(from: Float, to: Float) = Path().apply {
-            // Slanted, following the shoulder: lower down, the cut sits further out.
+            // Slanted, following the arm: lower down, the cut sits further out.
             fun x(f: Float) = if (left) b.left + f * b.width else b.right - f * b.width
-            moveTo(x(from + 0.10f), b.top - 5); lineTo(x(to + 0.10f), b.top - 5)
-            lineTo(x(to - 0.10f), b.bottom + 5); lineTo(x(from - 0.10f), b.bottom + 5); close()
+            moveTo(x(from + slant), b.top - 5); lineTo(x(to + slant), b.top - 5)
+            lineTo(x(to - slant), b.bottom + 5); lineTo(x(from - slant), b.bottom + 5); close()
         }
         fun cut(from: Float, to: Float) = Path.combine(PathOperation.Intersect, p, band(from, to))
-        return listOf(Region(Muscle.SIDE_DELTS, cut(-1f, 0.40f)), Region(Muscle.FRONT_DELTS, cut(0.45f, 2f)))
+        return listOf(Region(outer, cut(-1f, end)), Region(inner, cut(start, 2f)))
     }
 
     companion object {

@@ -91,7 +91,7 @@ class TransferTest : Driver() {
 
     @Test fun strangeFiles() {
         fun bad(text: String, says: String) = assertTrue(assertThrows(TransferException::class.java) { TrainingFile.parse(text) }.message!!.contains(says))
-        bad("", "isn't"); bad("hello", "isn't"); bad("[1]", "isn't"); bad("{\"app\":\"Other\"}", "isn't"); bad("{\"app\":\"RepMacro\",\"format\":2}", "newer version")
+        bad("", "isn't"); bad("hello", "isn't"); bad("[1]", "isn't"); bad("{\"app\":\"Other\"}", "isn't"); bad("{\"app\":\"RepMacro\",\"format\":3}", "newer version")
         assertThrows(TransferException::class.java) { TrainingFile.read(object : java.io.InputStream() { override fun read() = 32; override fun read(b: ByteArray) = b.size }) }
         val m = Muscle.entries[0].name
         val f = TrainingFile.read(ByteArrayInputStream(("\uFEFF" + """{"app":"RepMacro","format":1,"exercises":[{"key":"custom-1","name":"  Two\n words ","primary":["$m","$m","NOPE"],"secondary":["$m"]},{"name":"No muscle"},{"primary":["$m"]},7],

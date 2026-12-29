@@ -36,7 +36,7 @@ class TrainingTest {
     private val db = Room.inMemoryDatabaseBuilder(ctx, MacroDb::class.java).build()
     private val repo = Repo(db.dao(), db.training(), Usda(ctx), OpenFoodFacts(), Health(ctx), SettingsStore(ctx))
     private val today = LocalDate.now()
-    private val bench = Exercise("bench", "Bench press", "Barbell", listOf(Muscle.CHEST), listOf(Muscle.TRICEPS, Muscle.FRONT_DELTS))
+    private val bench = Exercise("bench", "Bench press", "Barbell", listOf(Muscle.CHEST), listOf(Muscle.TRICEPS_LATERAL, Muscle.FRONT_DELTS))
     private suspend fun get(id: Long) = repo.training.workout(id)!!
 
     @Test fun sessionFromStartToFinish() = runTest {
@@ -58,7 +58,7 @@ class TrainingTest {
         assertEquals(60.0 * 8 + 62.5 * 6, w.volumeKg, 1e-9)
         val m = muscleSets(listOf(w))
         assertEquals(2.0, m[Muscle.CHEST]!!, 0.0)
-        assertEquals(1.0, m[Muscle.TRICEPS]!!, 0.0)
+        assertEquals(1.0, m[Muscle.TRICEPS_LATERAL]!!, 0.0)
         assertNull(m[Muscle.QUADS])
         assertEquals(1, repo.training.dirtySessions().size)
 

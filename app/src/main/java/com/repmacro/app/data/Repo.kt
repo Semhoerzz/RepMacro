@@ -33,6 +33,9 @@ class Repo(
         return mine to usda.search(query).filter { it.code !in seen }
     }
 
+    /** Workouts remember the muscles of their exercises. This brings them in line when the bundled list has been corrected. */
+    suspend fun correctMuscles(library: ExerciseLibrary) = training.setMuscles(library.withKeys(training.usedExercises().toSet()))
+
     /** Finds pictures for what was logged before the app had them. Without a connection the rest waits for the next start. */
     suspend fun addMissingPictures() {
         val (packaged, basic) = dao.withoutPicture().partition { it.source == Source.OFF }

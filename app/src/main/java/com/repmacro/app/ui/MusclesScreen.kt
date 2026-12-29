@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -44,6 +45,7 @@ import com.repmacro.app.data.Volume
 import com.repmacro.app.data.Workout
 import com.repmacro.app.data.fmt
 import com.repmacro.app.data.lastDays
+import com.repmacro.app.data.mainMuscles
 import com.repmacro.app.data.muscleSets
 import java.time.LocalDate
 
@@ -68,10 +70,11 @@ fun MusclesScreen(workouts: List<Workout>?, startWithLast: Boolean, onBack: () -
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val last = workouts.orEmpty().firstOrNull { it.session.endedAt != null }
     val sets = remember(workouts, lastOnly) { muscleSets(if (lastOnly) listOfNotNull(last) else workouts.orEmpty().lastDays(7, today)) }
+    val main = remember(last) { mainMuscles(listOfNotNull(last)) }
     fun color(m: Muscle): Color {
         val n = sets[m] ?: 0.0
         // Weekly zones say nothing about a single session, so that view only shows what was hit.
-        return if (!lastOnly) Hue.zone(Volume.zone(n)) else if (n <= 0) Hue.zone(Volume.Zone.NONE) else Hue.training
+        return if (!lastOnly) Hue.zone(Volume.zone(n)) else if (n <= 0) Hue.zone(Volume.Zone.NONE) else if (m in main) Hue.training else lerp(Hue.zone(Volume.Zone.NONE), Hue.training, .4f)
     }
     // What isn't picked fades back.
     fun mapColor(m: Muscle) = if ((picked == null || picked == m) && (group == null || m.group == group)) color(m) else color(m).copy(alpha = .3f)
@@ -103,7 +106,7 @@ fun MusclesScreen(workouts: List<Workout>?, startWithLast: Boolean, onBack: () -
             item {
                 Text(
                     "A set counts as one for the muscles an exercise mainly works and as half for the ones that help. " +
-                        if (lastOnly) "" else "The zones are a common rule of thumb: growth starts around ${Volume.GROWTH} sets a week. What suits you may differ.",
+                        if (lastOnly) "Muscles that only helped are fainter in the picture." else "The zones are a common rule of thumb: growth starts around ${Volume.GROWTH} sets a week. What suits you may differ.",
                     Modifier.padding(horizontal = 20.dp, vertical = 16.dp), style = MaterialTheme.typography.bodySmall, color = muted,
                 )
             }

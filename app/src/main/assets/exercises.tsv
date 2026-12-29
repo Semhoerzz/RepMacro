@@ -3,70 +3,70 @@ Ab_Crunch_Machine	Ab Crunch Machine	Machine	ABS			seated
 Ab_Roller	Ab Roller		ABS	FRONT_DELTS	1	ab wheel rollout
 Advanced_Kettlebell_Windmill	Advanced Kettlebell Windmill	Kettlebell	OBLIQUES	GLUTES,HAMSTRINGS,FRONT_DELTS		
 Air_Bike	Air Bike	Bodyweight	ABS		1	bicycle crunch
-Alternate_Hammer_Curl	Alternate Hammer Curl	Dumbbell	BICEPS	FOREARMS		
+Alternate_Hammer_Curl	Alternate Hammer Curl	Dumbbell	BICEPS	FOREARMS_OUTER		
 Alternate_Heel_Touchers	Alternate Heel Touchers	Bodyweight	ABS			
-Alternate_Incline_Dumbbell_Curl	Alternate Incline Dumbbell Curl	Dumbbell	BICEPS	FOREARMS		
-Alternate_Leg_Diagonal_Bound	Alternate Leg Diagonal Bound	Bodyweight	QUADS	GLUTES,ADDUCTORS,CALVES,HAMSTRINGS		
-Alternating_Cable_Shoulder_Press	Alternating Cable Shoulder Press	Cable	FRONT_DELTS	TRICEPS		
+Alternate_Incline_Dumbbell_Curl	Alternate Incline Dumbbell Curl	Dumbbell	BICEPS	FOREARMS_INNER		
+Alternate_Leg_Diagonal_Bound	Alternate Leg Diagonal Bound	Bodyweight	QUADS	GLUTES,ADDUCTORS,CALVES_UPPER,CALVES_LOWER,HAMSTRINGS		
+Alternating_Cable_Shoulder_Press	Alternating Cable Shoulder Press	Cable	FRONT_DELTS	TRICEPS_LATERAL		
 Alternating_Deltoid_Raise	Alternating Deltoid Raise	Dumbbell	SIDE_DELTS			
-Alternating_Floor_Press	Alternating Floor Press	Kettlebell	CHEST	ABS,FRONT_DELTS,TRICEPS		
-Alternating_Hang_Clean	Alternating Hang Clean	Kettlebell	HAMSTRINGS	BICEPS,CALVES,FOREARMS,GLUTES,LOWER_BACK,TRAPS		
-Alternating_Kettlebell_Press	Alternating Kettlebell Press	Kettlebell	FRONT_DELTS	TRICEPS		
+Alternating_Floor_Press	Alternating Floor Press	Kettlebell	CHEST	ABS,FRONT_DELTS,TRICEPS_LATERAL		
+Alternating_Hang_Clean	Alternating Hang Clean	Kettlebell	HAMSTRINGS	BICEPS,CALVES_UPPER,CALVES_LOWER,FOREARMS_INNER,GLUTES,LOWER_BACK,TRAPS		
+Alternating_Kettlebell_Press	Alternating Kettlebell Press	Kettlebell	FRONT_DELTS	TRICEPS_LATERAL		
 Alternating_Kettlebell_Row	Alternating Kettlebell Row	Kettlebell	UPPER_BACK	BICEPS,LATS		
-Alternating_Renegade_Row	Alternating Renegade Row	Kettlebell	UPPER_BACK	ABS,BICEPS,CHEST,LATS,TRICEPS		
-Anti-Gravity_Press	Anti-Gravity Press	Barbell	FRONT_DELTS	UPPER_BACK,TRAPS,TRICEPS		
-Arnold_Dumbbell_Press	Arnold Dumbbell Press	Dumbbell	FRONT_DELTS	TRICEPS	1	
+Alternating_Renegade_Row	Alternating Renegade Row	Kettlebell	UPPER_BACK	ABS,BICEPS,CHEST,LATS,TRICEPS_LATERAL		
+Anti-Gravity_Press	Anti-Gravity Press	Barbell	FRONT_DELTS	UPPER_BACK,TRAPS,TRICEPS_LATERAL		
+Arnold_Dumbbell_Press	Arnold Dumbbell Press	Dumbbell	FRONT_DELTS	TRICEPS_LATERAL	1	
 Around_The_Worlds	Around The Worlds	Dumbbell	CHEST	FRONT_DELTS		
-Atlas_Stone_Trainer	Atlas Stone Trainer		LOWER_BACK	BICEPS,FOREARMS,GLUTES,HAMSTRINGS,QUADS		
-Atlas_Stones	Atlas Stones		LOWER_BACK	ABS,ADDUCTORS,BICEPS,CALVES,FOREARMS,GLUTES,HAMSTRINGS,UPPER_BACK,QUADS,TRAPS		
-Axle_Deadlift	Axle Deadlift		LOWER_BACK	FOREARMS,GLUTES,HAMSTRINGS,UPPER_BACK,QUADS,TRAPS		
-Back_Flyes_-_With_Bands	Back Flyes - With Bands	Band	REAR_DELTS	UPPER_BACK,TRICEPS		
-Backward_Drag	Backward Drag		QUADS	CALVES,FOREARMS,GLUTES,HAMSTRINGS,LOWER_BACK		sled
+Atlas_Stone_Trainer	Atlas Stone Trainer		LOWER_BACK	BICEPS,FOREARMS_INNER,GLUTES,HAMSTRINGS,QUADS		
+Atlas_Stones	Atlas Stones		LOWER_BACK	ABS,ADDUCTORS,BICEPS,CALVES_UPPER,CALVES_LOWER,FOREARMS_INNER,GLUTES,HAMSTRINGS,UPPER_BACK,QUADS,TRAPS		
+Axle_Deadlift	Axle Deadlift		LOWER_BACK	FOREARMS_INNER,GLUTES,HAMSTRINGS,UPPER_BACK,QUADS,TRAPS		
+Back_Flyes_-_With_Bands	Back Flyes - With Bands	Band	REAR_DELTS	UPPER_BACK,TRICEPS_LONG		
+Backward_Drag	Backward Drag		QUADS	CALVES_UPPER,CALVES_LOWER,FOREARMS_INNER,GLUTES,HAMSTRINGS,LOWER_BACK		sled
 Backward_Medicine_Ball_Throw	Backward Medicine Ball Throw	Medicine ball	FRONT_DELTS			
-Balance_Board	Balance Board		CALVES	HAMSTRINGS,QUADS		
-Ball_Leg_Curl	Ball Leg Curl	Exercise ball	HAMSTRINGS	CALVES,GLUTES		
-Band_Assisted_Pull-Up	Band Assisted Pull-Up		LATS	ABS,FOREARMS,UPPER_BACK		
+Balance_Board	Balance Board		CALVES_UPPER	CALVES_LOWER,HAMSTRINGS,QUADS		
+Ball_Leg_Curl	Ball Leg Curl	Exercise ball	HAMSTRINGS	CALVES_UPPER,GLUTES		
+Band_Assisted_Pull-Up	Band Assisted Pull-Up		LATS	ABS,FOREARMS_INNER,UPPER_BACK		
 Band_Good_Morning	Band Good Morning	Band	HAMSTRINGS	GLUTES,LOWER_BACK		
 Band_Good_Morning_Pull_Through	Band Good Morning (Pull Through)	Band	HAMSTRINGS	GLUTES,LOWER_BACK		
 Band_Hip_Adductions	Band Hip Adductions	Band	ADDUCTORS			
 Band_Pull_Apart	Band Pull Apart	Band	REAR_DELTS	UPPER_BACK,TRAPS		
-Band_Skull_Crusher	Band Skull Crusher	Band	TRICEPS			
+Band_Skull_Crusher	Band Skull Crusher	Band	TRICEPS_LONG	TRICEPS_LATERAL		
 Barbell_Ab_Rollout	Barbell Ab Rollout	Barbell	ABS	LOWER_BACK,FRONT_DELTS		
 Barbell_Ab_Rollout_-_On_Knees	Barbell Ab Rollout - On Knees	Barbell	ABS	LOWER_BACK,FRONT_DELTS		
-Barbell_Bench_Press_-_Medium_Grip	Barbell Bench Press - Medium Grip	Barbell	CHEST	FRONT_DELTS,TRICEPS	1	flat bench press
-Barbell_Curl	Barbell Curl	Barbell	BICEPS	FOREARMS	1	
+Barbell_Bench_Press_-_Medium_Grip	Barbell Bench Press - Medium Grip	Barbell	CHEST	FRONT_DELTS,TRICEPS_LATERAL	1	flat bench press
+Barbell_Curl	Barbell Curl	Barbell	BICEPS	FOREARMS_INNER	1	
 Barbell_Curls_Lying_Against_An_Incline	Barbell Curls Lying Against An Incline	Barbell	BICEPS			
-Barbell_Deadlift	Barbell Deadlift	Barbell	GLUTES,HAMSTRINGS,QUADS	CALVES,FOREARMS,LATS,LOWER_BACK,UPPER_BACK,TRAPS	1	conventional deadlift
-Barbell_Full_Squat	Barbell Full Squat	Barbell	QUADS	CALVES,GLUTES,HAMSTRINGS,LOWER_BACK	1	back squat ATG
-Barbell_Glute_Bridge	Barbell Glute Bridge	Barbell	GLUTES	CALVES,HAMSTRINGS	1	
-Barbell_Guillotine_Bench_Press	Barbell Guillotine Bench Press	Barbell	CHEST	FRONT_DELTS,TRICEPS		
-Barbell_Hack_Squat	Barbell Hack Squat	Barbell	QUADS	CALVES,FOREARMS,HAMSTRINGS		
-Barbell_Hip_Thrust	Barbell Hip Thrust	Barbell	GLUTES	CALVES,HAMSTRINGS	1	
-Barbell_Incline_Bench_Press_-_Medium_Grip	Barbell Incline Bench Press - Medium Grip	Barbell	CHEST	FRONT_DELTS,TRICEPS	1	incline barbell press
+Barbell_Deadlift	Barbell Deadlift	Barbell	GLUTES,HAMSTRINGS,QUADS	CALVES_UPPER,FOREARMS_INNER,LATS,LOWER_BACK,UPPER_BACK,TRAPS	1	conventional deadlift
+Barbell_Full_Squat	Barbell Full Squat	Barbell	QUADS	CALVES_LOWER,GLUTES,HAMSTRINGS,LOWER_BACK	1	back squat ATG
+Barbell_Glute_Bridge	Barbell Glute Bridge	Barbell	GLUTES	CALVES_LOWER,HAMSTRINGS	1	
+Barbell_Guillotine_Bench_Press	Barbell Guillotine Bench Press	Barbell	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
+Barbell_Hack_Squat	Barbell Hack Squat	Barbell	QUADS	CALVES_LOWER,FOREARMS_INNER,HAMSTRINGS		
+Barbell_Hip_Thrust	Barbell Hip Thrust	Barbell	GLUTES	CALVES_LOWER,HAMSTRINGS	1	
+Barbell_Incline_Bench_Press_-_Medium_Grip	Barbell Incline Bench Press - Medium Grip	Barbell	CHEST	FRONT_DELTS,TRICEPS_LATERAL	1	incline barbell press
 Barbell_Incline_Shoulder_Raise	Barbell Incline Shoulder Raise	Barbell	SIDE_DELTS	CHEST		
-Barbell_Lunge	Barbell Lunge	Barbell	QUADS	CALVES,GLUTES,HAMSTRINGS	1	
+Barbell_Lunge	Barbell Lunge	Barbell	QUADS	CALVES_LOWER,GLUTES,HAMSTRINGS	1	
 Barbell_Rear_Delt_Row	Barbell Rear Delt Row	Barbell	REAR_DELTS	BICEPS,LATS,UPPER_BACK		
 Barbell_Rollout_from_Bench	Barbell Rollout from Bench	Barbell	ABS	GLUTES,HAMSTRINGS,LATS,FRONT_DELTS		
-Barbell_Seated_Calf_Raise	Barbell Seated Calf Raise	Barbell	CALVES			
-Barbell_Shoulder_Press	Barbell Shoulder Press	Barbell	FRONT_DELTS	CHEST,TRICEPS		overhead press OHP
+Barbell_Seated_Calf_Raise	Barbell Seated Calf Raise	Barbell	CALVES_LOWER			
+Barbell_Shoulder_Press	Barbell Shoulder Press	Barbell	FRONT_DELTS	CHEST,TRICEPS_LATERAL		overhead press OHP
 Barbell_Shrug	Barbell Shrug	Barbell	TRAPS		1	
-Barbell_Shrug_Behind_The_Back	Barbell Shrug Behind The Back	Barbell	TRAPS	FOREARMS,UPPER_BACK		
+Barbell_Shrug_Behind_The_Back	Barbell Shrug Behind The Back	Barbell	TRAPS	FOREARMS_INNER,UPPER_BACK		
 Barbell_Side_Bend	Barbell Side Bend	Barbell	OBLIQUES	LOWER_BACK		
-Barbell_Side_Split_Squat	Barbell Side Split Squat	Barbell	QUADS	CALVES,HAMSTRINGS,LOWER_BACK		
-Barbell_Squat	Barbell Squat	Barbell	QUADS	CALVES,GLUTES,HAMSTRINGS,LOWER_BACK	1	back squat
-Barbell_Squat_To_A_Bench	Barbell Squat To A Bench	Barbell	QUADS	CALVES,GLUTES,HAMSTRINGS,LOWER_BACK		
-Barbell_Step_Ups	Barbell Step Ups	Barbell	QUADS	CALVES,GLUTES,HAMSTRINGS		
-Barbell_Walking_Lunge	Barbell Walking Lunge	Barbell	QUADS	CALVES,GLUTES,HAMSTRINGS		
-Battling_Ropes	Battling Ropes		FRONT_DELTS	CHEST,FOREARMS		
-Bear_Crawl_Sled_Drags	Bear Crawl Sled Drags		QUADS	CALVES,GLUTES,HAMSTRINGS		
-Bench_Dips	Bench Dips	Bodyweight	TRICEPS	CHEST,FRONT_DELTS		
-Bench_Jump	Bench Jump	Bodyweight	QUADS	CALVES,GLUTES,HAMSTRINGS		
-Bench_Press_-_Powerlifting	Bench Press - Powerlifting	Barbell	TRICEPS	CHEST,FOREARMS,LATS,FRONT_DELTS		
-Bench_Press_-_With_Bands	Bench Press - With Bands	Band	CHEST	FRONT_DELTS,TRICEPS		
-Bench_Press_with_Chains	Bench Press with Chains	Barbell	TRICEPS	CHEST,LATS,FRONT_DELTS		
-Bench_Sprint	Bench Sprint		QUADS	CALVES,GLUTES,HAMSTRINGS		
-Bent-Arm_Barbell_Pullover	Bent-Arm Barbell Pullover	Barbell	LATS	CHEST,REAR_DELTS,TRICEPS		
-Bent-Arm_Dumbbell_Pullover	Bent-Arm Dumbbell Pullover	Dumbbell	CHEST	LATS,FRONT_DELTS,TRICEPS		
+Barbell_Side_Split_Squat	Barbell Side Split Squat	Barbell	QUADS	CALVES_LOWER,HAMSTRINGS,LOWER_BACK		
+Barbell_Squat	Barbell Squat	Barbell	QUADS	CALVES_LOWER,GLUTES,HAMSTRINGS,LOWER_BACK	1	back squat
+Barbell_Squat_To_A_Bench	Barbell Squat To A Bench	Barbell	QUADS	CALVES_LOWER,GLUTES,HAMSTRINGS,LOWER_BACK		
+Barbell_Step_Ups	Barbell Step Ups	Barbell	QUADS	CALVES_LOWER,GLUTES,HAMSTRINGS		
+Barbell_Walking_Lunge	Barbell Walking Lunge	Barbell	QUADS	CALVES_LOWER,GLUTES,HAMSTRINGS		
+Battling_Ropes	Battling Ropes		FRONT_DELTS	CHEST,FOREARMS_INNER		
+Bear_Crawl_Sled_Drags	Bear Crawl Sled Drags		QUADS	CALVES_UPPER,CALVES_LOWER,GLUTES,HAMSTRINGS		
+Bench_Dips	Bench Dips	Bodyweight	TRICEPS_LATERAL	CHEST,FRONT_DELTS		
+Bench_Jump	Bench Jump	Bodyweight	QUADS	CALVES_UPPER,CALVES_LOWER,GLUTES,HAMSTRINGS		
+Bench_Press_-_Powerlifting	Bench Press - Powerlifting	Barbell	TRICEPS_LATERAL	CHEST,FOREARMS_INNER,LATS,FRONT_DELTS		
+Bench_Press_-_With_Bands	Bench Press - With Bands	Band	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
+Bench_Press_with_Chains	Bench Press with Chains	Barbell	TRICEPS_LATERAL	CHEST,LATS,FRONT_DELTS		
+Bench_Sprint	Bench Sprint		QUADS	CALVES_UPPER,CALVES_LOWER,GLUTES,HAMSTRINGS		
+Bent-Arm_Barbell_Pullover	Bent-Arm Barbell Pullover	Barbell	LATS	CHEST,REAR_DELTS,TRICEPS_LONG		
+Bent-Arm_Dumbbell_Pullover	Bent-Arm Dumbbell Pullover	Dumbbell	CHEST	LATS,FRONT_DELTS,TRICEPS_LONG		
 Bent-Knee_Hip_Raise	Bent-Knee Hip Raise	Bodyweight	ABS			
 Bent_Over_Barbell_Row	Bent Over Barbell Row	Barbell	UPPER_BACK	BICEPS,LATS,REAR_DELTS	1	bb row
 Bent_Over_Dumbbell_Rear_Delt_Raise_With_Head_On_Bench	Bent Over Dumbbell Rear Delt Raise With Head On Bench	Dumbbell	REAR_DELTS			
@@ -75,632 +75,632 @@ Bent_Over_One-Arm_Long_Bar_Row	Bent Over One-Arm Long Bar Row	Barbell	UPPER_BACK
 Bent_Over_Two-Arm_Long_Bar_Row	Bent Over Two-Arm Long Bar Row	Barbell	UPPER_BACK	BICEPS,LATS		
 Bent_Over_Two-Dumbbell_Row	Bent Over Two-Dumbbell Row	Dumbbell	UPPER_BACK	BICEPS,LATS,REAR_DELTS		
 Bent_Over_Two-Dumbbell_Row_With_Palms_In	Bent Over Two-Dumbbell Row With Palms In	Dumbbell	UPPER_BACK	BICEPS,LATS		
-Bent_Press	Bent Press	Kettlebell	ABS	GLUTES,HAMSTRINGS,LOWER_BACK,QUADS,FRONT_DELTS,TRICEPS		
-Board_Press	Board Press	Barbell	TRICEPS	CHEST,FOREARMS,LATS,FRONT_DELTS		
-Body-Up	Body-Up	Bodyweight	TRICEPS	ABS,FOREARMS		
-Body_Tricep_Press	Body Tricep Press	Bodyweight	TRICEPS			
-Bodyweight_Flyes	Bodyweight Flyes	EZ bar	CHEST	ABS,FRONT_DELTS,TRICEPS		
+Bent_Press	Bent Press	Kettlebell	ABS	GLUTES,HAMSTRINGS,LOWER_BACK,QUADS,FRONT_DELTS,TRICEPS_LATERAL		
+Board_Press	Board Press	Barbell	TRICEPS_LATERAL	CHEST,FOREARMS_INNER,LATS,FRONT_DELTS		
+Body-Up	Body-Up	Bodyweight	TRICEPS_LATERAL	ABS,FOREARMS_INNER		
+Body_Tricep_Press	Body Tricep Press	Bodyweight	TRICEPS_LONG	TRICEPS_LATERAL		
+Bodyweight_Flyes	Bodyweight Flyes	EZ bar	CHEST	ABS,FRONT_DELTS,TRICEPS_LATERAL		
 Bodyweight_Mid_Row	Bodyweight Mid Row		UPPER_BACK	BICEPS,LATS		
 Bodyweight_Squat	Bodyweight Squat	Bodyweight	QUADS	GLUTES,HAMSTRINGS		air squat
-Bodyweight_Walking_Lunge	Bodyweight Walking Lunge	Bodyweight	QUADS	CALVES,GLUTES,HAMSTRINGS		
+Bodyweight_Walking_Lunge	Bodyweight Walking Lunge	Bodyweight	QUADS	CALVES_LOWER,GLUTES,HAMSTRINGS		
 Bosu_Ball_Cable_Crunch_With_Side_Bends	Bosu Ball Cable Crunch With Side Bends	Cable	OBLIQUES			
-Bottoms-Up_Clean_From_The_Hang_Position	Bottoms-Up Clean From The Hang Position	Kettlebell	FOREARMS	BICEPS,FRONT_DELTS		
+Bottoms-Up_Clean_From_The_Hang_Position	Bottoms-Up Clean From The Hang Position	Kettlebell	FOREARMS_INNER	BICEPS,FRONT_DELTS		
 Bottoms_Up	Bottoms Up	Bodyweight	ABS			
-Box_Jump_Multiple_Response	Box Jump (Multiple Response)		HAMSTRINGS	GLUTES,ADDUCTORS,CALVES,QUADS		
-Box_Skip	Box Skip		HAMSTRINGS	GLUTES,ADDUCTORS,CALVES,QUADS		
-Box_Squat	Box Squat	Barbell	QUADS	ADDUCTORS,CALVES,GLUTES,HAMSTRINGS,LOWER_BACK		
-Box_Squat_with_Bands	Box Squat with Bands	Barbell	QUADS	GLUTES,ADDUCTORS,CALVES,HAMSTRINGS,LOWER_BACK		
-Box_Squat_with_Chains	Box Squat with Chains	Barbell	QUADS	GLUTES,ADDUCTORS,CALVES,HAMSTRINGS,LOWER_BACK		
-Bradford_Rocky_Presses	Bradford/Rocky Presses	Barbell	FRONT_DELTS	TRICEPS		
+Box_Jump_Multiple_Response	Box Jump (Multiple Response)		HAMSTRINGS	GLUTES,ADDUCTORS,CALVES_UPPER,CALVES_LOWER,QUADS		
+Box_Skip	Box Skip		HAMSTRINGS	GLUTES,ADDUCTORS,CALVES_UPPER,CALVES_LOWER,QUADS		
+Box_Squat	Box Squat	Barbell	QUADS	ADDUCTORS,CALVES_LOWER,GLUTES,HAMSTRINGS,LOWER_BACK		
+Box_Squat_with_Bands	Box Squat with Bands	Barbell	QUADS	GLUTES,ADDUCTORS,CALVES_LOWER,HAMSTRINGS,LOWER_BACK		
+Box_Squat_with_Chains	Box Squat with Chains	Barbell	QUADS	GLUTES,ADDUCTORS,CALVES_LOWER,HAMSTRINGS,LOWER_BACK		
+Bradford_Rocky_Presses	Bradford/Rocky Presses	Barbell	FRONT_DELTS	TRICEPS_LATERAL		
 Butt-Ups	Butt-Ups	Bodyweight	ABS			
 Butt_Lift_Bridge	Butt Lift (Bridge)	Bodyweight	GLUTES	HAMSTRINGS		
 Butterfly	Butterfly	Machine	CHEST		1	pec deck pec dec machine chest fly
-Cable_Chest_Press	Cable Chest Press	Cable	CHEST	FRONT_DELTS,TRICEPS		
+Cable_Chest_Press	Cable Chest Press	Cable	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
 Cable_Crossover	Cable Crossover	Cable	CHEST	FRONT_DELTS	1	cable fly
 Cable_Crunch	Cable Crunch	Cable	ABS		1	
-Cable_Deadlifts	Cable Deadlifts	Cable	QUADS	FOREARMS,GLUTES,HAMSTRINGS,LOWER_BACK		
-Cable_Hammer_Curls_-_Rope_Attachment	Cable Hammer Curls - Rope Attachment	Cable	BICEPS			
+Cable_Deadlifts	Cable Deadlifts	Cable	QUADS	FOREARMS_INNER,GLUTES,HAMSTRINGS,LOWER_BACK		
+Cable_Hammer_Curls_-_Rope_Attachment	Cable Hammer Curls - Rope Attachment	Cable	BICEPS	FOREARMS_OUTER		
 Cable_Hip_Adduction	Cable Hip Adduction	Cable	ADDUCTORS			
 Cable_Incline_Pushdown	Cable Incline Pushdown	Cable	LATS			
-Cable_Incline_Triceps_Extension	Cable Incline Triceps Extension	Cable	TRICEPS			
+Cable_Incline_Triceps_Extension	Cable Incline Triceps Extension	Cable	TRICEPS_LONG	TRICEPS_LATERAL		
 Cable_Internal_Rotation	Cable Internal Rotation	Cable	FRONT_DELTS			
 Cable_Iron_Cross	Cable Iron Cross	Cable	CHEST			
 Cable_Judo_Flip	Cable Judo Flip	Cable	ABS			
-Cable_Lying_Triceps_Extension	Cable Lying Triceps Extension	Cable	TRICEPS			
-Cable_One_Arm_Tricep_Extension	Cable One Arm Tricep Extension	Cable	TRICEPS			
-Cable_Preacher_Curl	Cable Preacher Curl	Cable	BICEPS	FOREARMS		
+Cable_Lying_Triceps_Extension	Cable Lying Triceps Extension	Cable	TRICEPS_LONG	TRICEPS_LATERAL		
+Cable_One_Arm_Tricep_Extension	Cable One Arm Tricep Extension	Cable	TRICEPS_LATERAL	TRICEPS_LONG		
+Cable_Preacher_Curl	Cable Preacher Curl	Cable	BICEPS	FOREARMS_INNER		
 Cable_Rear_Delt_Fly	Cable Rear Delt Fly	Cable	REAR_DELTS			
 Cable_Reverse_Crunch	Cable Reverse Crunch	Cable	ABS			
-Cable_Rope_Overhead_Triceps_Extension	Cable Rope Overhead Triceps Extension	Cable	TRICEPS		1	overhead extension
+Cable_Rope_Overhead_Triceps_Extension	Cable Rope Overhead Triceps Extension	Cable	TRICEPS_LONG	TRICEPS_LATERAL	1	overhead extension
 Cable_Rope_Rear-Delt_Rows	Cable Rope Rear-Delt Rows	Cable	REAR_DELTS	BICEPS,UPPER_BACK		
 Cable_Russian_Twists	Cable Russian Twists	Cable	OBLIQUES			
 Cable_Seated_Crunch	Cable Seated Crunch	Cable	ABS			
 Cable_Seated_Lateral_Raise	Cable Seated Lateral Raise	Cable	SIDE_DELTS	UPPER_BACK,TRAPS	1	
-Cable_Shoulder_Press	Cable Shoulder Press	Cable	FRONT_DELTS	TRICEPS		
+Cable_Shoulder_Press	Cable Shoulder Press	Cable	FRONT_DELTS	TRICEPS_LATERAL		
 Cable_Shrugs	Cable Shrugs	Cable	TRAPS			
-Cable_Wrist_Curl	Cable Wrist Curl	Cable	FOREARMS			
+Cable_Wrist_Curl	Cable Wrist Curl	Cable	FOREARMS_INNER			
 Calf-Machine_Shoulder_Shrug	Calf-Machine Shoulder Shrug	Machine	TRAPS			
-Calf_Press	Calf Press	Machine	CALVES			
-Calf_Press_On_The_Leg_Press_Machine	Calf Press On The Leg Press Machine	Machine	CALVES			
-Calf_Raise_On_A_Dumbbell	Calf Raise On A Dumbbell	Dumbbell	CALVES			
-Calf_Raises_-_With_Bands	Calf Raises - With Bands	Band	CALVES			
-Car_Deadlift	Car Deadlift		QUADS	FOREARMS,GLUTES,HAMSTRINGS,LOWER_BACK,TRAPS		
-Car_Drivers	Car Drivers	Barbell	FRONT_DELTS	FOREARMS		
-Carioca_Quick_Step	Carioca Quick Step	Bodyweight	ADDUCTORS	ABS,GLUTES,CALVES,HAMSTRINGS,QUADS		
+Calf_Press	Calf Press	Machine	CALVES_UPPER	CALVES_LOWER		
+Calf_Press_On_The_Leg_Press_Machine	Calf Press On The Leg Press Machine	Machine	CALVES_UPPER	CALVES_LOWER		
+Calf_Raise_On_A_Dumbbell	Calf Raise On A Dumbbell	Dumbbell	CALVES_UPPER	CALVES_LOWER		
+Calf_Raises_-_With_Bands	Calf Raises - With Bands	Band	CALVES_UPPER	CALVES_LOWER		
+Car_Deadlift	Car Deadlift		QUADS	FOREARMS_INNER,GLUTES,HAMSTRINGS,LOWER_BACK,TRAPS		
+Car_Drivers	Car Drivers	Barbell	FRONT_DELTS	FOREARMS_INNER		
+Carioca_Quick_Step	Carioca Quick Step	Bodyweight	ADDUCTORS	ABS,GLUTES,CALVES_UPPER,CALVES_LOWER,HAMSTRINGS,QUADS		
 Catch_and_Overhead_Throw	Catch and Overhead Throw	Medicine ball	LATS	ABS,CHEST,REAR_DELTS		
-Chain_Handle_Extension	Chain Handle Extension		TRICEPS			
-Chain_Press	Chain Press		CHEST	FRONT_DELTS,TRICEPS		
-Chair_Squat	Chair Squat	Machine	QUADS	CALVES,GLUTES,HAMSTRINGS		
-Chest_Push_from_3_point_stance	Chest Push from 3 point stance	Medicine ball	CHEST	ABS,FRONT_DELTS,TRICEPS		
-Chest_Push_multiple_response	Chest Push (multiple response)	Medicine ball	CHEST	ABS,FRONT_DELTS,TRICEPS		
-Chest_Push_single_response	Chest Push (single response)	Medicine ball	CHEST	ABS,FRONT_DELTS,TRICEPS		
-Chest_Push_with_Run_Release	Chest Push with Run Release	Medicine ball	CHEST	ABS,FRONT_DELTS,TRICEPS		
-Chin-Up	Chin-Up	Bodyweight	LATS	BICEPS,FOREARMS,UPPER_BACK	1	
-Circus_Bell	Circus Bell		SIDE_DELTS	FOREARMS,GLUTES,HAMSTRINGS,LOWER_BACK,TRAPS,TRICEPS		
-Clean	Clean	Barbell	HAMSTRINGS	CALVES,FOREARMS,GLUTES,LOWER_BACK,QUADS,FRONT_DELTS,TRAPS		
-Clean_Deadlift	Clean Deadlift	Barbell	HAMSTRINGS	FOREARMS,GLUTES,LOWER_BACK,UPPER_BACK,QUADS,TRAPS		
-Clean_Pull	Clean Pull	Barbell	QUADS	FOREARMS,GLUTES,HAMSTRINGS,LOWER_BACK,TRAPS		
-Clean_Shrug	Clean Shrug	Barbell	TRAPS	FOREARMS,SIDE_DELTS		
-Clean_and_Jerk	Clean and Jerk	Barbell	FRONT_DELTS	ABS,GLUTES,HAMSTRINGS,LOWER_BACK,QUADS,TRAPS,TRICEPS		
-Clean_and_Press	Clean and Press	Barbell	FRONT_DELTS	ABS,CALVES,GLUTES,HAMSTRINGS,LOWER_BACK,UPPER_BACK,QUADS,TRAPS,TRICEPS		
-Clean_from_Blocks	Clean from Blocks	Barbell	QUADS	CALVES,GLUTES,HAMSTRINGS,FRONT_DELTS,TRAPS		
-Clock_Push-Up	Clock Push-Up	Bodyweight	CHEST	FRONT_DELTS,TRICEPS		
-Close-Grip_Barbell_Bench_Press	Close-Grip Barbell Bench Press	Barbell	TRICEPS	CHEST,FRONT_DELTS	1	
-Close-Grip_Dumbbell_Press	Close-Grip Dumbbell Press	Dumbbell	TRICEPS	CHEST,FRONT_DELTS		
-Close-Grip_EZ-Bar_Curl_with_Band	Close-Grip EZ-Bar Curl with Band	EZ bar	BICEPS	FOREARMS		
-Close-Grip_EZ-Bar_Press	Close-Grip EZ-Bar Press	EZ bar	TRICEPS	CHEST,FRONT_DELTS		
-Close-Grip_EZ_Bar_Curl	Close-Grip EZ Bar Curl	Barbell	BICEPS	FOREARMS		
+Chain_Handle_Extension	Chain Handle Extension		TRICEPS_LONG	TRICEPS_LATERAL		
+Chain_Press	Chain Press		CHEST	FRONT_DELTS,TRICEPS_LATERAL		
+Chair_Squat	Chair Squat	Machine	QUADS	CALVES_LOWER,GLUTES,HAMSTRINGS		
+Chest_Push_from_3_point_stance	Chest Push from 3 point stance	Medicine ball	CHEST	ABS,FRONT_DELTS,TRICEPS_LATERAL		
+Chest_Push_multiple_response	Chest Push (multiple response)	Medicine ball	CHEST	ABS,FRONT_DELTS,TRICEPS_LATERAL		
+Chest_Push_single_response	Chest Push (single response)	Medicine ball	CHEST	ABS,FRONT_DELTS,TRICEPS_LATERAL		
+Chest_Push_with_Run_Release	Chest Push with Run Release	Medicine ball	CHEST	ABS,FRONT_DELTS,TRICEPS_LATERAL		
+Chin-Up	Chin-Up	Bodyweight	LATS	BICEPS,FOREARMS_INNER,UPPER_BACK	1	
+Circus_Bell	Circus Bell		SIDE_DELTS	FOREARMS_INNER,GLUTES,HAMSTRINGS,LOWER_BACK,TRAPS,TRICEPS_LATERAL		
+Clean	Clean	Barbell	HAMSTRINGS	CALVES_UPPER,CALVES_LOWER,FOREARMS_INNER,GLUTES,LOWER_BACK,QUADS,FRONT_DELTS,TRAPS		
+Clean_Deadlift	Clean Deadlift	Barbell	HAMSTRINGS	FOREARMS_INNER,GLUTES,LOWER_BACK,UPPER_BACK,QUADS,TRAPS		
+Clean_Pull	Clean Pull	Barbell	QUADS	FOREARMS_INNER,GLUTES,HAMSTRINGS,LOWER_BACK,TRAPS		
+Clean_Shrug	Clean Shrug	Barbell	TRAPS	FOREARMS_INNER,SIDE_DELTS		
+Clean_and_Jerk	Clean and Jerk	Barbell	FRONT_DELTS	ABS,GLUTES,HAMSTRINGS,LOWER_BACK,QUADS,TRAPS,TRICEPS_LATERAL		
+Clean_and_Press	Clean and Press	Barbell	FRONT_DELTS	ABS,CALVES_UPPER,CALVES_LOWER,GLUTES,HAMSTRINGS,LOWER_BACK,UPPER_BACK,QUADS,TRAPS,TRICEPS_LATERAL		
+Clean_from_Blocks	Clean from Blocks	Barbell	QUADS	CALVES_UPPER,CALVES_LOWER,GLUTES,HAMSTRINGS,FRONT_DELTS,TRAPS		
+Clock_Push-Up	Clock Push-Up	Bodyweight	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
+Close-Grip_Barbell_Bench_Press	Close-Grip Barbell Bench Press	Barbell	TRICEPS_LATERAL	CHEST,FRONT_DELTS	1	
+Close-Grip_Dumbbell_Press	Close-Grip Dumbbell Press	Dumbbell	TRICEPS_LATERAL	CHEST,FRONT_DELTS		
+Close-Grip_EZ-Bar_Curl_with_Band	Close-Grip EZ-Bar Curl with Band	EZ bar	BICEPS	FOREARMS_INNER		
+Close-Grip_EZ-Bar_Press	Close-Grip EZ-Bar Press	EZ bar	TRICEPS_LATERAL	CHEST,FRONT_DELTS		
+Close-Grip_EZ_Bar_Curl	Close-Grip EZ Bar Curl	Barbell	BICEPS	FOREARMS_INNER		
 Close-Grip_Front_Lat_Pulldown	Close-Grip Front Lat Pulldown	Cable	LATS	BICEPS,UPPER_BACK,REAR_DELTS	1	lat pull down
-Close-Grip_Push-Up_off_of_a_Dumbbell	Close-Grip Push-Up off of a Dumbbell	Bodyweight	TRICEPS	ABS,CHEST,FRONT_DELTS		
-Close-Grip_Standing_Barbell_Curl	Close-Grip Standing Barbell Curl	Barbell	BICEPS	FOREARMS		
+Close-Grip_Push-Up_off_of_a_Dumbbell	Close-Grip Push-Up off of a Dumbbell	Bodyweight	TRICEPS_LATERAL	ABS,CHEST,FRONT_DELTS		
+Close-Grip_Standing_Barbell_Curl	Close-Grip Standing Barbell Curl	Barbell	BICEPS	FOREARMS_INNER		
 Cocoons	Cocoons	Bodyweight	ABS			
-Conans_Wheel	Conan's Wheel		QUADS	ABS,BICEPS,CALVES,FOREARMS,LOWER_BACK,FRONT_DELTS,TRAPS		
-Concentration_Curls	Concentration Curls	Dumbbell	BICEPS	FOREARMS	1	
+Conans_Wheel	Conan's Wheel		QUADS	ABS,BICEPS,CALVES_UPPER,CALVES_LOWER,FOREARMS_INNER,LOWER_BACK,FRONT_DELTS,TRAPS		
+Concentration_Curls	Concentration Curls	Dumbbell	BICEPS	FOREARMS_INNER	1	
 Cross-Body_Crunch	Cross-Body Crunch	Bodyweight	OBLIQUES			
-Cross_Body_Hammer_Curl	Cross Body Hammer Curl	Dumbbell	BICEPS	FOREARMS		
+Cross_Body_Hammer_Curl	Cross Body Hammer Curl	Dumbbell	BICEPS	FOREARMS_OUTER		
 Cross_Over_-_With_Bands	Cross Over - With Bands	Band	CHEST	BICEPS,FRONT_DELTS		
-Crucifix	Crucifix		SIDE_DELTS	FOREARMS		
+Crucifix	Crucifix		SIDE_DELTS	FOREARMS_INNER		
 Crunch_-_Hands_Overhead	Crunch - Hands Overhead	Bodyweight	ABS			
 Crunch_-_Legs_On_Exercise_Ball	Crunch - Legs On Exercise Ball	Exercise ball	ABS			
 Crunches	Crunches	Bodyweight	ABS		1	
 Cuban_Press	Cuban Press	Dumbbell	FRONT_DELTS	TRAPS		
 Dead_Bug	Dead Bug	Bodyweight	ABS			
-Deadlift_with_Bands	Deadlift with Bands	Barbell	LOWER_BACK	FOREARMS,GLUTES,HAMSTRINGS,UPPER_BACK,QUADS,TRAPS		
-Deadlift_with_Chains	Deadlift with Chains	Barbell	LOWER_BACK	FOREARMS,GLUTES,HAMSTRINGS,UPPER_BACK,QUADS,TRAPS		
-Decline_Barbell_Bench_Press	Decline Barbell Bench Press	Barbell	CHEST	FRONT_DELTS,TRICEPS		
-Decline_Close-Grip_Bench_To_Skull_Crusher	Decline Close-Grip Bench To Skull Crusher	Barbell	TRICEPS	CHEST,FRONT_DELTS		
+Deadlift_with_Bands	Deadlift with Bands	Barbell	LOWER_BACK	FOREARMS_INNER,GLUTES,HAMSTRINGS,UPPER_BACK,QUADS,TRAPS		
+Deadlift_with_Chains	Deadlift with Chains	Barbell	LOWER_BACK	FOREARMS_INNER,GLUTES,HAMSTRINGS,UPPER_BACK,QUADS,TRAPS		
+Decline_Barbell_Bench_Press	Decline Barbell Bench Press	Barbell	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
+Decline_Close-Grip_Bench_To_Skull_Crusher	Decline Close-Grip Bench To Skull Crusher	Barbell	TRICEPS_LATERAL,TRICEPS_LONG	CHEST,FRONT_DELTS		
 Decline_Crunch	Decline Crunch	Bodyweight	ABS			
-Decline_Dumbbell_Bench_Press	Decline Dumbbell Bench Press	Dumbbell	CHEST	FRONT_DELTS,TRICEPS		
+Decline_Dumbbell_Bench_Press	Decline Dumbbell Bench Press	Dumbbell	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
 Decline_Dumbbell_Flyes	Decline Dumbbell Flyes	Dumbbell	CHEST			
-Decline_Dumbbell_Triceps_Extension	Decline Dumbbell Triceps Extension	Dumbbell	TRICEPS			
-Decline_EZ_Bar_Triceps_Extension	Decline EZ Bar Triceps Extension	Barbell	TRICEPS			
+Decline_Dumbbell_Triceps_Extension	Decline Dumbbell Triceps Extension	Dumbbell	TRICEPS_LONG	TRICEPS_LATERAL		
+Decline_EZ_Bar_Triceps_Extension	Decline EZ Bar Triceps Extension	Barbell	TRICEPS_LONG	TRICEPS_LATERAL		
 Decline_Oblique_Crunch	Decline Oblique Crunch	Bodyweight	OBLIQUES			
-Decline_Push-Up	Decline Push-Up	Bodyweight	CHEST	FRONT_DELTS,TRICEPS		
+Decline_Push-Up	Decline Push-Up	Bodyweight	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
 Decline_Reverse_Crunch	Decline Reverse Crunch	Bodyweight	ABS			
-Decline_Smith_Press	Decline Smith Press	Machine	CHEST	FRONT_DELTS,TRICEPS		
-Deficit_Deadlift	Deficit Deadlift	Barbell	LOWER_BACK	FOREARMS,GLUTES,HAMSTRINGS,UPPER_BACK,QUADS,TRAPS		
-Depth_Jump_Leap	Depth Jump Leap		QUADS	GLUTES,ADDUCTORS,CALVES,HAMSTRINGS		
-Dip_Machine	Dip Machine	Machine	TRICEPS	CHEST,FRONT_DELTS		
-Dips_-_Chest_Version	Dips - Chest Version		CHEST	FRONT_DELTS,TRICEPS	1	chest dip
-Dips_-_Triceps_Version	Dips - Triceps Version	Bodyweight	TRICEPS	CHEST,FRONT_DELTS	1	tricep dip
-Donkey_Calf_Raises	Donkey Calf Raises		CALVES			
-Double_Kettlebell_Alternating_Hang_Clean	Double Kettlebell Alternating Hang Clean	Kettlebell	HAMSTRINGS	BICEPS,CALVES,FOREARMS,GLUTES,LOWER_BACK,QUADS,TRAPS		
-Double_Kettlebell_Jerk	Double Kettlebell Jerk	Kettlebell	FRONT_DELTS	CALVES,QUADS,TRICEPS		
-Double_Kettlebell_Push_Press	Double Kettlebell Push Press	Kettlebell	FRONT_DELTS	CALVES,QUADS,TRICEPS		
+Decline_Smith_Press	Decline Smith Press	Machine	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
+Deficit_Deadlift	Deficit Deadlift	Barbell	LOWER_BACK	FOREARMS_INNER,GLUTES,HAMSTRINGS,UPPER_BACK,QUADS,TRAPS		
+Depth_Jump_Leap	Depth Jump Leap		QUADS	GLUTES,ADDUCTORS,CALVES_UPPER,CALVES_LOWER,HAMSTRINGS		
+Dip_Machine	Dip Machine	Machine	TRICEPS_LATERAL	CHEST,FRONT_DELTS		
+Dips_-_Chest_Version	Dips - Chest Version		CHEST	FRONT_DELTS,TRICEPS_LATERAL	1	chest dip
+Dips_-_Triceps_Version	Dips - Triceps Version	Bodyweight	TRICEPS_LATERAL	CHEST,FRONT_DELTS	1	tricep dip
+Donkey_Calf_Raises	Donkey Calf Raises		CALVES_UPPER	CALVES_LOWER		
+Double_Kettlebell_Alternating_Hang_Clean	Double Kettlebell Alternating Hang Clean	Kettlebell	HAMSTRINGS	BICEPS,CALVES_UPPER,CALVES_LOWER,FOREARMS_INNER,GLUTES,LOWER_BACK,QUADS,TRAPS		
+Double_Kettlebell_Jerk	Double Kettlebell Jerk	Kettlebell	FRONT_DELTS	CALVES_UPPER,CALVES_LOWER,QUADS,TRICEPS_LATERAL		
+Double_Kettlebell_Push_Press	Double Kettlebell Push Press	Kettlebell	FRONT_DELTS	CALVES_UPPER,CALVES_LOWER,QUADS,TRICEPS_LATERAL		
 Double_Kettlebell_Snatch	Double Kettlebell Snatch	Kettlebell	FRONT_DELTS	GLUTES,HAMSTRINGS,QUADS		
-Double_Kettlebell_Windmill	Double Kettlebell Windmill	Kettlebell	OBLIQUES	GLUTES,HAMSTRINGS,FRONT_DELTS,TRICEPS		
-Double_Leg_Butt_Kick	Double Leg Butt Kick	Bodyweight	QUADS	GLUTES,ADDUCTORS,CALVES,HAMSTRINGS		
+Double_Kettlebell_Windmill	Double Kettlebell Windmill	Kettlebell	OBLIQUES	GLUTES,HAMSTRINGS,FRONT_DELTS,TRICEPS_LATERAL		
+Double_Leg_Butt_Kick	Double Leg Butt Kick	Bodyweight	QUADS	GLUTES,ADDUCTORS,CALVES_UPPER,HAMSTRINGS		
 Downward_Facing_Balance	Downward Facing Balance	Exercise ball	GLUTES	ABS,HAMSTRINGS		
-Drag_Curl	Drag Curl	Barbell	BICEPS	FOREARMS		
-Drop_Push	Drop Push		CHEST	FRONT_DELTS,TRICEPS		
-Dumbbell_Alternate_Bicep_Curl	Dumbbell Alternate Bicep Curl	Dumbbell	BICEPS	FOREARMS		
-Dumbbell_Bench_Press	Dumbbell Bench Press	Dumbbell	CHEST	FRONT_DELTS,TRICEPS	1	db chest press
-Dumbbell_Bench_Press_with_Neutral_Grip	Dumbbell Bench Press with Neutral Grip	Dumbbell	CHEST	FRONT_DELTS,TRICEPS		
-Dumbbell_Bicep_Curl	Dumbbell Bicep Curl	Dumbbell	BICEPS	FOREARMS	1	
-Dumbbell_Clean	Dumbbell Clean	Dumbbell	HAMSTRINGS	CALVES,FOREARMS,GLUTES,LOWER_BACK,QUADS,FRONT_DELTS,TRAPS		
-Dumbbell_Floor_Press	Dumbbell Floor Press	Dumbbell	TRICEPS	CHEST,FRONT_DELTS		
+Drag_Curl	Drag Curl	Barbell	BICEPS	FOREARMS_INNER		
+Drop_Push	Drop Push		CHEST	FRONT_DELTS,TRICEPS_LATERAL		
+Dumbbell_Alternate_Bicep_Curl	Dumbbell Alternate Bicep Curl	Dumbbell	BICEPS	FOREARMS_INNER		
+Dumbbell_Bench_Press	Dumbbell Bench Press	Dumbbell	CHEST	FRONT_DELTS,TRICEPS_LATERAL	1	db chest press
+Dumbbell_Bench_Press_with_Neutral_Grip	Dumbbell Bench Press with Neutral Grip	Dumbbell	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
+Dumbbell_Bicep_Curl	Dumbbell Bicep Curl	Dumbbell	BICEPS	FOREARMS_INNER	1	
+Dumbbell_Clean	Dumbbell Clean	Dumbbell	HAMSTRINGS	CALVES_UPPER,CALVES_LOWER,FOREARMS_INNER,GLUTES,LOWER_BACK,QUADS,FRONT_DELTS,TRAPS		
+Dumbbell_Floor_Press	Dumbbell Floor Press	Dumbbell	TRICEPS_LATERAL	CHEST,FRONT_DELTS		
 Dumbbell_Flyes	Dumbbell Flyes	Dumbbell	CHEST		1	chest fly
-Dumbbell_Incline_Row	Dumbbell Incline Row	Dumbbell	UPPER_BACK	BICEPS,FOREARMS,LATS,REAR_DELTS		
-Dumbbell_Incline_Shoulder_Raise	Dumbbell Incline Shoulder Raise	Dumbbell	SIDE_DELTS	TRICEPS		
-Dumbbell_Lunges	Dumbbell Lunges	Dumbbell	QUADS	CALVES,GLUTES,HAMSTRINGS	1	
+Dumbbell_Incline_Row	Dumbbell Incline Row	Dumbbell	UPPER_BACK	BICEPS,FOREARMS_INNER,LATS,REAR_DELTS		
+Dumbbell_Incline_Shoulder_Raise	Dumbbell Incline Shoulder Raise	Dumbbell	SIDE_DELTS	TRICEPS_LATERAL		
+Dumbbell_Lunges	Dumbbell Lunges	Dumbbell	QUADS	CALVES_LOWER,GLUTES,HAMSTRINGS	1	
 Dumbbell_Lying_One-Arm_Rear_Lateral_Raise	Dumbbell Lying One-Arm Rear Lateral Raise	Dumbbell	REAR_DELTS	UPPER_BACK		
-Dumbbell_Lying_Pronation	Dumbbell Lying Pronation	Dumbbell	FOREARMS			
+Dumbbell_Lying_Pronation	Dumbbell Lying Pronation	Dumbbell	FOREARMS_INNER			
 Dumbbell_Lying_Rear_Lateral_Raise	Dumbbell Lying Rear Lateral Raise	Dumbbell	REAR_DELTS			
-Dumbbell_Lying_Supination	Dumbbell Lying Supination	Dumbbell	FOREARMS			
-Dumbbell_One-Arm_Shoulder_Press	Dumbbell One-Arm Shoulder Press	Dumbbell	FRONT_DELTS	TRICEPS		
-Dumbbell_One-Arm_Triceps_Extension	Dumbbell One-Arm Triceps Extension	Dumbbell	TRICEPS			
+Dumbbell_Lying_Supination	Dumbbell Lying Supination	Dumbbell	FOREARMS_OUTER			
+Dumbbell_One-Arm_Shoulder_Press	Dumbbell One-Arm Shoulder Press	Dumbbell	FRONT_DELTS	TRICEPS_LATERAL		
+Dumbbell_One-Arm_Triceps_Extension	Dumbbell One-Arm Triceps Extension	Dumbbell	TRICEPS_LONG	TRICEPS_LATERAL		
 Dumbbell_One-Arm_Upright_Row	Dumbbell One-Arm Upright Row	Dumbbell	SIDE_DELTS	BICEPS,TRAPS		
 Dumbbell_Prone_Incline_Curl	Dumbbell Prone Incline Curl	Dumbbell	BICEPS			
 Dumbbell_Raise	Dumbbell Raise	Dumbbell	FRONT_DELTS	BICEPS		
-Dumbbell_Rear_Lunge	Dumbbell Rear Lunge	Dumbbell	QUADS	CALVES,GLUTES,HAMSTRINGS		
+Dumbbell_Rear_Lunge	Dumbbell Rear Lunge	Dumbbell	QUADS	CALVES_LOWER,GLUTES,HAMSTRINGS		
 Dumbbell_Scaption	Dumbbell Scaption	Dumbbell	SIDE_DELTS	TRAPS		
-Dumbbell_Seated_Box_Jump	Dumbbell Seated Box Jump	Dumbbell	QUADS	CALVES,GLUTES,HAMSTRINGS		
-Dumbbell_Seated_One-Leg_Calf_Raise	Dumbbell Seated One-Leg Calf Raise	Dumbbell	CALVES			
-Dumbbell_Shoulder_Press	Dumbbell Shoulder Press	Dumbbell	FRONT_DELTS	TRICEPS	1	overhead press
+Dumbbell_Seated_Box_Jump	Dumbbell Seated Box Jump	Dumbbell	QUADS	CALVES_UPPER,CALVES_LOWER,GLUTES,HAMSTRINGS		
+Dumbbell_Seated_One-Leg_Calf_Raise	Dumbbell Seated One-Leg Calf Raise	Dumbbell	CALVES_LOWER			
+Dumbbell_Shoulder_Press	Dumbbell Shoulder Press	Dumbbell	FRONT_DELTS	TRICEPS_LATERAL	1	overhead press
 Dumbbell_Shrug	Dumbbell Shrug	Dumbbell	TRAPS		1	
 Dumbbell_Side_Bend	Dumbbell Side Bend	Dumbbell	OBLIQUES			
-Dumbbell_Squat	Dumbbell Squat	Dumbbell	QUADS	CALVES,GLUTES,HAMSTRINGS,LOWER_BACK		
-Dumbbell_Squat_To_A_Bench	Dumbbell Squat To A Bench	Dumbbell	QUADS	CALVES,GLUTES,HAMSTRINGS,LOWER_BACK		
-Dumbbell_Step_Ups	Dumbbell Step Ups	Dumbbell	QUADS	CALVES,GLUTES,HAMSTRINGS		
-Dumbbell_Tricep_Extension_-Pronated_Grip	Dumbbell Tricep Extension -Pronated Grip	Dumbbell	TRICEPS			
+Dumbbell_Squat	Dumbbell Squat	Dumbbell	QUADS	CALVES_LOWER,GLUTES,HAMSTRINGS,LOWER_BACK		
+Dumbbell_Squat_To_A_Bench	Dumbbell Squat To A Bench	Dumbbell	QUADS	CALVES_LOWER,GLUTES,HAMSTRINGS,LOWER_BACK		
+Dumbbell_Step_Ups	Dumbbell Step Ups	Dumbbell	QUADS	CALVES_LOWER,GLUTES,HAMSTRINGS		
+Dumbbell_Tricep_Extension_-Pronated_Grip	Dumbbell Tricep Extension -Pronated Grip	Dumbbell	TRICEPS_LONG	TRICEPS_LATERAL		
 EZ-Bar_Curl	EZ-Bar Curl	EZ bar	BICEPS		1	
-EZ-Bar_Skullcrusher	EZ-Bar Skullcrusher	EZ bar	TRICEPS	FOREARMS	1	lying triceps extension skull crusher
+EZ-Bar_Skullcrusher	EZ-Bar Skullcrusher	EZ bar	TRICEPS_LONG	TRICEPS_LATERAL,FOREARMS_INNER	1	lying triceps extension skull crusher
 Elbow_to_Knee	Elbow to Knee	Bodyweight	ABS			
 Elevated_Back_Lunge	Elevated Back Lunge	Barbell	QUADS	GLUTES,HAMSTRINGS		
 Elevated_Cable_Rows	Elevated Cable Rows	Cable	LATS	UPPER_BACK,TRAPS		
 Exercise_Ball_Crunch	Exercise Ball Crunch	Exercise ball	ABS			
 Exercise_Ball_Pull-In	Exercise Ball Pull-In	Exercise ball	ABS			
-Extended_Range_One-Arm_Kettlebell_Floor_Press	Extended Range One-Arm Kettlebell Floor Press	Kettlebell	CHEST	FRONT_DELTS,TRICEPS		
+Extended_Range_One-Arm_Kettlebell_Floor_Press	Extended Range One-Arm Kettlebell Floor Press	Kettlebell	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
 External_Rotation	External Rotation	Dumbbell	REAR_DELTS			
 External_Rotation_with_Band	External Rotation with Band	Band	REAR_DELTS			
 External_Rotation_with_Cable	External Rotation with Cable	Cable	REAR_DELTS			
 Face_Pull	Face Pull	Cable	REAR_DELTS	UPPER_BACK	1	rear delt cable
-Farmers_Walk	Farmer's Walk		FOREARMS	ABS,GLUTES,HAMSTRINGS,LOWER_BACK,QUADS,TRAPS		farmers carry
-Fast_Skipping	Fast Skipping	Bodyweight	QUADS	GLUTES,ADDUCTORS,CALVES,HAMSTRINGS		
-Finger_Curls	Finger Curls	Barbell	FOREARMS			
+Farmers_Walk	Farmer's Walk		FOREARMS_INNER	ABS,GLUTES,HAMSTRINGS,LOWER_BACK,QUADS,TRAPS		farmers carry
+Fast_Skipping	Fast Skipping	Bodyweight	QUADS	GLUTES,ADDUCTORS,CALVES_UPPER,CALVES_LOWER,HAMSTRINGS		
+Finger_Curls	Finger Curls	Barbell	FOREARMS_INNER			
 Flat_Bench_Cable_Flyes	Flat Bench Cable Flyes	Cable	CHEST			
 Flat_Bench_Leg_Pull-In	Flat Bench Leg Pull-In	Bodyweight	ABS			
 Flat_Bench_Lying_Leg_Raise	Flat Bench Lying Leg Raise	Bodyweight	ABS			
 Flexor_Incline_Dumbbell_Curls	Flexor Incline Dumbbell Curls	Dumbbell	BICEPS			
-Floor_Glute-Ham_Raise	Floor Glute-Ham Raise	Bodyweight	HAMSTRINGS	CALVES,GLUTES		
-Floor_Press	Floor Press	Barbell	TRICEPS	CHEST,FRONT_DELTS		
-Floor_Press_with_Chains	Floor Press with Chains	Barbell	TRICEPS	CHEST,FRONT_DELTS		
+Floor_Glute-Ham_Raise	Floor Glute-Ham Raise	Bodyweight	HAMSTRINGS	CALVES_UPPER,GLUTES		
+Floor_Press	Floor Press	Barbell	TRICEPS_LATERAL	CHEST,FRONT_DELTS		
+Floor_Press_with_Chains	Floor Press with Chains	Barbell	TRICEPS_LATERAL	CHEST,FRONT_DELTS		
 Flutter_Kicks	Flutter Kicks	Bodyweight	GLUTES	HAMSTRINGS		
-Forward_Drag_with_Press	Forward Drag with Press		CHEST	CALVES,GLUTES,HAMSTRINGS,QUADS,FRONT_DELTS,TRICEPS		
-Frankenstein_Squat	Frankenstein Squat	Barbell	QUADS	ABS,CALVES,GLUTES,HAMSTRINGS		
-Freehand_Jump_Squat	Freehand Jump Squat	Bodyweight	QUADS	CALVES,GLUTES,HAMSTRINGS		bodyweight
-Frog_Hops	Frog Hops	Bodyweight	QUADS	CALVES,GLUTES,HAMSTRINGS		
+Forward_Drag_with_Press	Forward Drag with Press		CHEST	CALVES_UPPER,CALVES_LOWER,GLUTES,HAMSTRINGS,QUADS,FRONT_DELTS,TRICEPS_LATERAL		
+Frankenstein_Squat	Frankenstein Squat	Barbell	QUADS	ABS,CALVES_LOWER,GLUTES,HAMSTRINGS		
+Freehand_Jump_Squat	Freehand Jump Squat	Bodyweight	QUADS	CALVES_UPPER,CALVES_LOWER,GLUTES,HAMSTRINGS		bodyweight
+Frog_Hops	Frog Hops	Bodyweight	QUADS	CALVES_UPPER,CALVES_LOWER,GLUTES,HAMSTRINGS		
 Frog_Sit-Ups	Frog Sit-Ups	Bodyweight	ABS			
-Front_Barbell_Squat	Front Barbell Squat	Barbell	QUADS	CALVES,GLUTES,HAMSTRINGS	1	front squat
-Front_Barbell_Squat_To_A_Bench	Front Barbell Squat To A Bench	Barbell	QUADS	CALVES,GLUTES,HAMSTRINGS		
-Front_Box_Jump	Front Box Jump		HAMSTRINGS	GLUTES,ADDUCTORS,CALVES,QUADS		
+Front_Barbell_Squat	Front Barbell Squat	Barbell	QUADS	CALVES_LOWER,GLUTES,HAMSTRINGS	1	front squat
+Front_Barbell_Squat_To_A_Bench	Front Barbell Squat To A Bench	Barbell	QUADS	CALVES_LOWER,GLUTES,HAMSTRINGS		
+Front_Box_Jump	Front Box Jump		HAMSTRINGS	GLUTES,ADDUCTORS,CALVES_UPPER,CALVES_LOWER,QUADS		
 Front_Cable_Raise	Front Cable Raise	Cable	FRONT_DELTS			
-Front_Cone_Hops_or_hurdle_hops	Front Cone Hops (or hurdle hops)		QUADS	GLUTES,ADDUCTORS,CALVES,HAMSTRINGS		
+Front_Cone_Hops_or_hurdle_hops	Front Cone Hops (or hurdle hops)		QUADS	GLUTES,ADDUCTORS,CALVES_UPPER,CALVES_LOWER,HAMSTRINGS		
 Front_Dumbbell_Raise	Front Dumbbell Raise	Dumbbell	FRONT_DELTS		1	
 Front_Incline_Dumbbell_Raise	Front Incline Dumbbell Raise	Dumbbell	FRONT_DELTS			
 Front_Plate_Raise	Front Plate Raise		FRONT_DELTS			
-Front_Raise_And_Pullover	Front Raise And Pullover	Barbell	CHEST	LATS,FRONT_DELTS,TRICEPS		
+Front_Raise_And_Pullover	Front Raise And Pullover	Barbell	CHEST	LATS,FRONT_DELTS,TRICEPS_LONG		
 Front_Squat_Clean_Grip	Front Squat (Clean Grip)	Barbell	QUADS	ABS,GLUTES,HAMSTRINGS		
-Front_Squats_With_Two_Kettlebells	Front Squats With Two Kettlebells	Kettlebell	QUADS	CALVES,GLUTES		
+Front_Squats_With_Two_Kettlebells	Front Squats With Two Kettlebells	Kettlebell	QUADS	CALVES_LOWER,GLUTES		
 Front_Two-Dumbbell_Raise	Front Two-Dumbbell Raise	Dumbbell	FRONT_DELTS			
 Full_Range-Of-Motion_Lat_Pulldown	Full Range-Of-Motion Lat Pulldown	Cable	LATS	BICEPS,UPPER_BACK,REAR_DELTS		
 Gironda_Sternum_Chins	Gironda Sternum Chins		LATS	BICEPS,UPPER_BACK		
-Glute_Ham_Raise	Glute Ham Raise	Machine	HAMSTRINGS	CALVES,GLUTES		
+Glute_Ham_Raise	Glute Ham Raise	Machine	HAMSTRINGS	CALVES_UPPER,GLUTES		
 Glute_Kickback	Glute Kickback	Bodyweight	GLUTES	HAMSTRINGS		
-Goblet_Squat	Goblet Squat	Kettlebell	QUADS	CALVES,GLUTES,HAMSTRINGS,FRONT_DELTS	1	
+Goblet_Squat	Goblet Squat	Kettlebell	QUADS	CALVES_LOWER,GLUTES,HAMSTRINGS,FRONT_DELTS	1	
 Good_Morning	Good Morning	Barbell	HAMSTRINGS	ABS,GLUTES,LOWER_BACK		
 Good_Morning_off_Pins	Good Morning off Pins	Barbell	HAMSTRINGS	ABS,GLUTES,LOWER_BACK		
 Gorilla_Chin_Crunch	Gorilla Chin/Crunch	Bodyweight	ABS	BICEPS,LATS		
-Hack_Squat	Hack Squat	Machine	QUADS	CALVES,GLUTES,HAMSTRINGS	1	
-Hammer_Curls	Hammer Curls	Dumbbell	BICEPS		1	dumbbell
-Hammer_Grip_Incline_DB_Bench_Press	Hammer Grip Incline DB Bench Press	Dumbbell	CHEST	FRONT_DELTS,TRICEPS		
-Handstand_Push-Ups	Handstand Push-Ups	Bodyweight	FRONT_DELTS	TRICEPS		
-Hang_Clean	Hang Clean	Barbell	QUADS	CALVES,FOREARMS,GLUTES,HAMSTRINGS,LOWER_BACK,FRONT_DELTS,TRAPS		
-Hang_Clean_-_Below_the_Knees	Hang Clean - Below the Knees	Barbell	QUADS	CALVES,FOREARMS,GLUTES,HAMSTRINGS,LOWER_BACK,FRONT_DELTS,TRAPS		
-Hang_Snatch	Hang Snatch	Barbell	HAMSTRINGS	ABS,CALVES,FOREARMS,GLUTES,LOWER_BACK,QUADS,FRONT_DELTS,TRAPS		
-Hang_Snatch_-_Below_Knees	Hang Snatch - Below Knees	Barbell	HAMSTRINGS	ABS,CALVES,FOREARMS,GLUTES,LOWER_BACK,QUADS,FRONT_DELTS,TRAPS		
+Hack_Squat	Hack Squat	Machine	QUADS	CALVES_LOWER,GLUTES,HAMSTRINGS	1	
+Hammer_Curls	Hammer Curls	Dumbbell	BICEPS	FOREARMS_OUTER	1	dumbbell
+Hammer_Grip_Incline_DB_Bench_Press	Hammer Grip Incline DB Bench Press	Dumbbell	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
+Handstand_Push-Ups	Handstand Push-Ups	Bodyweight	FRONT_DELTS	TRICEPS_LATERAL		
+Hang_Clean	Hang Clean	Barbell	QUADS	CALVES_UPPER,CALVES_LOWER,FOREARMS_INNER,GLUTES,HAMSTRINGS,LOWER_BACK,FRONT_DELTS,TRAPS		
+Hang_Clean_-_Below_the_Knees	Hang Clean - Below the Knees	Barbell	QUADS	CALVES_UPPER,CALVES_LOWER,FOREARMS_INNER,GLUTES,HAMSTRINGS,LOWER_BACK,FRONT_DELTS,TRAPS		
+Hang_Snatch	Hang Snatch	Barbell	HAMSTRINGS	ABS,CALVES_UPPER,CALVES_LOWER,FOREARMS_INNER,GLUTES,LOWER_BACK,QUADS,FRONT_DELTS,TRAPS		
+Hang_Snatch_-_Below_Knees	Hang Snatch - Below Knees	Barbell	HAMSTRINGS	ABS,CALVES_UPPER,CALVES_LOWER,FOREARMS_INNER,GLUTES,LOWER_BACK,QUADS,FRONT_DELTS,TRAPS		
 Hanging_Bar_Good_Morning	Hanging Bar Good Morning	Barbell	HAMSTRINGS	ABS,GLUTES,LOWER_BACK		
 Hanging_Leg_Raise	Hanging Leg Raise	Bodyweight	ABS		1	
 Hanging_Pike	Hanging Pike	Bodyweight	ABS			
-Heaving_Snatch_Balance	Heaving Snatch Balance	Barbell	QUADS	ABS,FOREARMS,GLUTES,HAMSTRINGS,FRONT_DELTS,TRICEPS		
-Heavy_Bag_Thrust	Heavy Bag Thrust		CHEST	ABS,FRONT_DELTS,TRICEPS		
+Heaving_Snatch_Balance	Heaving Snatch Balance	Barbell	QUADS	ABS,FOREARMS_INNER,GLUTES,HAMSTRINGS,FRONT_DELTS,TRICEPS_LATERAL		
+Heavy_Bag_Thrust	Heavy Bag Thrust		CHEST	ABS,FRONT_DELTS,TRICEPS_LATERAL		
 High_Cable_Curls	High Cable Curls	Cable	BICEPS			
 Hip_Extension_with_Bands	Hip Extension with Bands	Band	GLUTES	HAMSTRINGS		
 Hip_Flexion_with_Band	Hip Flexion with Band	Band	QUADS			
-Hip_Lift_with_Band	Hip Lift with Band	Band	GLUTES	CALVES,HAMSTRINGS		
-Hurdle_Hops	Hurdle Hops		HAMSTRINGS	GLUTES,ADDUCTORS,CALVES		
+Hip_Lift_with_Band	Hip Lift with Band	Band	GLUTES	CALVES_LOWER,HAMSTRINGS		
+Hurdle_Hops	Hurdle Hops		HAMSTRINGS	GLUTES,ADDUCTORS,CALVES_UPPER,CALVES_LOWER		
 Hyperextensions_Back_Extensions	Hyperextensions (Back Extensions)		LOWER_BACK	GLUTES,HAMSTRINGS	1	roman chair 45 degree
 Hyperextensions_With_No_Hyperextension_Bench	Hyperextensions With No Hyperextension Bench	Bodyweight	LOWER_BACK	GLUTES,HAMSTRINGS		
-Incline_Barbell_Triceps_Extension	Incline Barbell Triceps Extension	Barbell	TRICEPS	FOREARMS		
+Incline_Barbell_Triceps_Extension	Incline Barbell Triceps Extension	Barbell	TRICEPS_LONG	TRICEPS_LATERAL,FOREARMS_INNER		
 Incline_Bench_Pull	Incline Bench Pull	Barbell	UPPER_BACK	LATS,REAR_DELTS		
-Incline_Cable_Chest_Press	Incline Cable Chest Press	Cable	CHEST	FRONT_DELTS,TRICEPS		
+Incline_Cable_Chest_Press	Incline Cable Chest Press	Cable	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
 Incline_Cable_Flye	Incline Cable Flye	Cable	CHEST	FRONT_DELTS		
-Incline_Dumbbell_Bench_With_Palms_Facing_In	Incline Dumbbell Bench With Palms Facing In	Dumbbell	CHEST	FRONT_DELTS,TRICEPS		
+Incline_Dumbbell_Bench_With_Palms_Facing_In	Incline Dumbbell Bench With Palms Facing In	Dumbbell	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
 Incline_Dumbbell_Curl	Incline Dumbbell Curl	Dumbbell	BICEPS		1	
 Incline_Dumbbell_Flyes	Incline Dumbbell Flyes	Dumbbell	CHEST	FRONT_DELTS		
 Incline_Dumbbell_Flyes_-_With_A_Twist	Incline Dumbbell Flyes - With A Twist	Dumbbell	CHEST	FRONT_DELTS		
-Incline_Dumbbell_Press	Incline Dumbbell Press	Dumbbell	CHEST	FRONT_DELTS,TRICEPS	1	
-Incline_Hammer_Curls	Incline Hammer Curls	Dumbbell	BICEPS			
+Incline_Dumbbell_Press	Incline Dumbbell Press	Dumbbell	CHEST	FRONT_DELTS,TRICEPS_LATERAL	1	
+Incline_Hammer_Curls	Incline Hammer Curls	Dumbbell	BICEPS	FOREARMS_OUTER		
 Incline_Inner_Biceps_Curl	Incline Inner Biceps Curl	Dumbbell	BICEPS			
-Incline_Push-Up	Incline Push-Up	Bodyweight	CHEST	FRONT_DELTS,TRICEPS		
-Incline_Push-Up_Close-Grip	Incline Push-Up Close-Grip	Bodyweight	TRICEPS	CHEST,FRONT_DELTS		
-Incline_Push-Up_Depth_Jump	Incline Push-Up Depth Jump		CHEST	FRONT_DELTS,TRICEPS		
-Incline_Push-Up_Medium	Incline Push-Up Medium	Bodyweight	CHEST	ABS,FRONT_DELTS,TRICEPS		
-Incline_Push-Up_Reverse_Grip	Incline Push-Up Reverse Grip	Bodyweight	CHEST	ABS,FRONT_DELTS,TRICEPS		
-Incline_Push-Up_Wide	Incline Push-Up Wide	Bodyweight	CHEST	ABS,FRONT_DELTS,TRICEPS		
+Incline_Push-Up	Incline Push-Up	Bodyweight	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
+Incline_Push-Up_Close-Grip	Incline Push-Up Close-Grip	Bodyweight	TRICEPS_LATERAL	CHEST,FRONT_DELTS		
+Incline_Push-Up_Depth_Jump	Incline Push-Up Depth Jump		CHEST	FRONT_DELTS,TRICEPS_LATERAL		
+Incline_Push-Up_Medium	Incline Push-Up Medium	Bodyweight	CHEST	ABS,FRONT_DELTS,TRICEPS_LATERAL		
+Incline_Push-Up_Reverse_Grip	Incline Push-Up Reverse Grip	Bodyweight	CHEST	ABS,FRONT_DELTS,TRICEPS_LATERAL		
+Incline_Push-Up_Wide	Incline Push-Up Wide	Bodyweight	CHEST	ABS,FRONT_DELTS,TRICEPS_LATERAL		
 Internal_Rotation_with_Band	Internal Rotation with Band	Band	FRONT_DELTS			
 Inverted_Row	Inverted Row		UPPER_BACK	LATS		
 Inverted_Row_with_Straps	Inverted Row with Straps		UPPER_BACK	BICEPS,LATS		
 Iron_Cross	Iron Cross	Dumbbell	SIDE_DELTS	CHEST,GLUTES,HAMSTRINGS,LOWER_BACK,QUADS,TRAPS		
-Isometric_Chest_Squeezes	Isometric Chest Squeezes	Bodyweight	CHEST	FRONT_DELTS,TRICEPS		
-Isometric_Wipers	Isometric Wipers	Bodyweight	CHEST	ABS,FRONT_DELTS,TRICEPS		
-JM_Press	JM Press	Barbell	TRICEPS	CHEST,FRONT_DELTS		
+Isometric_Chest_Squeezes	Isometric Chest Squeezes	Bodyweight	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
+Isometric_Wipers	Isometric Wipers	Bodyweight	CHEST	ABS,FRONT_DELTS,TRICEPS_LATERAL		
+JM_Press	JM Press	Barbell	TRICEPS_LATERAL	TRICEPS_LONG,CHEST,FRONT_DELTS		
 Jackknife_Sit-Up	Jackknife Sit-Up	Bodyweight	ABS			
 Janda_Sit-Up	Janda Sit-Up	Bodyweight	ABS			
-Jefferson_Squats	Jefferson Squats	Barbell	QUADS	CALVES,GLUTES,HAMSTRINGS,LOWER_BACK,TRAPS		
-Jerk_Balance	Jerk Balance	Barbell	FRONT_DELTS	GLUTES,HAMSTRINGS,QUADS,TRICEPS		
-Jerk_Dip_Squat	Jerk Dip Squat	Barbell	QUADS	ABS,CALVES		
-Keg_Load	Keg Load		LOWER_BACK	ABS,BICEPS,CALVES,FOREARMS,GLUTES,HAMSTRINGS,UPPER_BACK,QUADS,FRONT_DELTS,TRAPS		
-Kettlebell_Arnold_Press	Kettlebell Arnold Press	Kettlebell	FRONT_DELTS	TRICEPS		
-Kettlebell_Dead_Clean	Kettlebell Dead Clean	Kettlebell	HAMSTRINGS	CALVES,GLUTES,LOWER_BACK,QUADS,TRAPS		
+Jefferson_Squats	Jefferson Squats	Barbell	QUADS	CALVES_LOWER,GLUTES,HAMSTRINGS,LOWER_BACK,TRAPS		
+Jerk_Balance	Jerk Balance	Barbell	FRONT_DELTS	GLUTES,HAMSTRINGS,QUADS,TRICEPS_LATERAL		
+Jerk_Dip_Squat	Jerk Dip Squat	Barbell	QUADS	ABS,CALVES_UPPER,CALVES_LOWER		
+Keg_Load	Keg Load		LOWER_BACK	ABS,BICEPS,CALVES_UPPER,CALVES_LOWER,FOREARMS_INNER,GLUTES,HAMSTRINGS,UPPER_BACK,QUADS,FRONT_DELTS,TRAPS		
+Kettlebell_Arnold_Press	Kettlebell Arnold Press	Kettlebell	FRONT_DELTS	TRICEPS_LATERAL		
+Kettlebell_Dead_Clean	Kettlebell Dead Clean	Kettlebell	HAMSTRINGS	CALVES_UPPER,CALVES_LOWER,GLUTES,LOWER_BACK,QUADS,TRAPS		
 Kettlebell_Figure_8	Kettlebell Figure 8	Kettlebell	ABS	HAMSTRINGS,FRONT_DELTS		
-Kettlebell_Halo	Kettlebell Halo	Kettlebell	FRONT_DELTS	TRAPS,UPPER_BACK,ABS,TRICEPS		
-Kettlebell_Halo_With_Overhead_Extension	Kettlebell Halo with Overhead Extension	Kettlebell	FRONT_DELTS,TRICEPS	TRAPS,UPPER_BACK,ABS		
-Kettlebell_Hang_Clean	Kettlebell Hang Clean	Kettlebell	HAMSTRINGS	CALVES,GLUTES,LOWER_BACK,FRONT_DELTS,TRAPS		
+Kettlebell_Halo	Kettlebell Halo	Kettlebell	FRONT_DELTS	TRAPS,UPPER_BACK,ABS,TRICEPS_LATERAL		
+Kettlebell_Halo_With_Overhead_Extension	Kettlebell Halo with Overhead Extension	Kettlebell	FRONT_DELTS,TRICEPS_LONG	TRICEPS_LATERAL,TRAPS,UPPER_BACK,ABS		
+Kettlebell_Hang_Clean	Kettlebell Hang Clean	Kettlebell	HAMSTRINGS	CALVES_UPPER,CALVES_LOWER,GLUTES,LOWER_BACK,FRONT_DELTS,TRAPS		
 Kettlebell_One-Legged_Deadlift	Kettlebell One-Legged Deadlift	Kettlebell	HAMSTRINGS	GLUTES,LOWER_BACK		
-Kettlebell_Overhead_Triceps_Extension	Kettlebell Overhead Triceps Extension	Kettlebell	TRICEPS	FRONT_DELTS,ABS		
+Kettlebell_Overhead_Triceps_Extension	Kettlebell Overhead Triceps Extension	Kettlebell	TRICEPS_LONG	TRICEPS_LATERAL,FRONT_DELTS,ABS		
 Kettlebell_Pass_Between_The_Legs	Kettlebell Pass Between The Legs	Kettlebell	ABS	GLUTES,HAMSTRINGS,FRONT_DELTS		
 Kettlebell_Pirate_Ships	Kettlebell Pirate Ships	Kettlebell	FRONT_DELTS	ABS		
-Kettlebell_Pistol_Squat	Kettlebell Pistol Squat	Kettlebell	QUADS	CALVES,GLUTES,HAMSTRINGS,FRONT_DELTS		
-Kettlebell_Seated_Press	Kettlebell Seated Press	Kettlebell	FRONT_DELTS	TRICEPS		
-Kettlebell_Seesaw_Press	Kettlebell Seesaw Press	Kettlebell	FRONT_DELTS	TRICEPS		
+Kettlebell_Pistol_Squat	Kettlebell Pistol Squat	Kettlebell	QUADS	CALVES_LOWER,GLUTES,HAMSTRINGS,FRONT_DELTS		
+Kettlebell_Seated_Press	Kettlebell Seated Press	Kettlebell	FRONT_DELTS	TRICEPS_LATERAL		
+Kettlebell_Seesaw_Press	Kettlebell Seesaw Press	Kettlebell	FRONT_DELTS	TRICEPS_LATERAL		
 Kettlebell_Sumo_High_Pull	Kettlebell Sumo High Pull	Kettlebell	TRAPS	ADDUCTORS,GLUTES,HAMSTRINGS,QUADS,SIDE_DELTS		
-Kettlebell_Thruster	Kettlebell Thruster	Kettlebell	FRONT_DELTS	QUADS,TRICEPS		
-Kettlebell_Turkish_Get-Up_Lunge_style	Kettlebell Turkish Get-Up (Lunge style)	Kettlebell	FRONT_DELTS	ABS,HAMSTRINGS,QUADS,TRICEPS		
-Kettlebell_Turkish_Get-Up_Squat_style	Kettlebell Turkish Get-Up (Squat style)	Kettlebell	FRONT_DELTS	ABS,CALVES,HAMSTRINGS,QUADS,TRICEPS		
-Kettlebell_Windmill	Kettlebell Windmill	Kettlebell	OBLIQUES	GLUTES,HAMSTRINGS,FRONT_DELTS,TRICEPS		
-Kipping_Muscle_Up	Kipping Muscle Up		LATS	ABS,BICEPS,FOREARMS,UPPER_BACK,REAR_DELTS,TRAPS,TRICEPS		
+Kettlebell_Thruster	Kettlebell Thruster	Kettlebell	FRONT_DELTS	QUADS,TRICEPS_LATERAL		
+Kettlebell_Turkish_Get-Up_Lunge_style	Kettlebell Turkish Get-Up (Lunge style)	Kettlebell	FRONT_DELTS	ABS,HAMSTRINGS,QUADS,TRICEPS_LATERAL		
+Kettlebell_Turkish_Get-Up_Squat_style	Kettlebell Turkish Get-Up (Squat style)	Kettlebell	FRONT_DELTS	ABS,CALVES_LOWER,HAMSTRINGS,QUADS,TRICEPS_LATERAL		
+Kettlebell_Windmill	Kettlebell Windmill	Kettlebell	OBLIQUES	GLUTES,HAMSTRINGS,FRONT_DELTS,TRICEPS_LATERAL		
+Kipping_Muscle_Up	Kipping Muscle Up		LATS	ABS,BICEPS,FOREARMS_INNER,UPPER_BACK,REAR_DELTS,TRAPS,TRICEPS_LATERAL		
 Knee_Hip_Raise_On_Parallel_Bars	Knee/Hip Raise On Parallel Bars		ABS			captain's chair leg raise
-Knee_Tuck_Jump	Knee Tuck Jump	Bodyweight	HAMSTRINGS	GLUTES,ADDUCTORS,CALVES,QUADS		
+Knee_Tuck_Jump	Knee Tuck Jump	Bodyweight	HAMSTRINGS	GLUTES,ADDUCTORS,CALVES_UPPER,CALVES_LOWER,QUADS		
 Kneeling_Arm_Drill	Kneeling Arm Drill	Bodyweight	FRONT_DELTS	ABS		
 Kneeling_Cable_Crunch_With_Alternating_Oblique_Twists	Kneeling Cable Crunch With Alternating Oblique Twists	Cable	OBLIQUES			
-Kneeling_Cable_Triceps_Extension	Kneeling Cable Triceps Extension	Cable	TRICEPS			
+Kneeling_Cable_Triceps_Extension	Kneeling Cable Triceps Extension	Cable	TRICEPS_LONG	TRICEPS_LATERAL		
 Kneeling_High_Pulley_Row	Kneeling High Pulley Row	Cable	LATS	BICEPS,UPPER_BACK		
-Kneeling_Jump_Squat	Kneeling Jump Squat	Barbell	GLUTES	CALVES,HAMSTRINGS,QUADS		
+Kneeling_Jump_Squat	Kneeling Jump Squat	Barbell	GLUTES	CALVES_UPPER,CALVES_LOWER,HAMSTRINGS,QUADS		
 Kneeling_Single-Arm_High_Pulley_Row	Kneeling Single-Arm High Pulley Row	Cable	LATS	BICEPS,UPPER_BACK		
 Kneeling_Squat	Kneeling Squat	Barbell	GLUTES	ABS,HAMSTRINGS,LOWER_BACK		
 Landmine_180s	Landmine 180's	Barbell	ABS	GLUTES,LOWER_BACK,FRONT_DELTS		
-Landmine_Linear_Jammer	Landmine Linear Jammer	Barbell	FRONT_DELTS	ABS,CALVES,CHEST,HAMSTRINGS,QUADS,TRICEPS		
-Lateral_Bound	Lateral Bound	Bodyweight	ADDUCTORS	GLUTES,CALVES,HAMSTRINGS,QUADS		
-Lateral_Box_Jump	Lateral Box Jump		ADDUCTORS	GLUTES,CALVES,HAMSTRINGS,QUADS		
-Lateral_Cone_Hops	Lateral Cone Hops		ADDUCTORS	GLUTES,CALVES,HAMSTRINGS,QUADS		
+Landmine_Linear_Jammer	Landmine Linear Jammer	Barbell	FRONT_DELTS	ABS,CALVES_UPPER,CALVES_LOWER,CHEST,HAMSTRINGS,QUADS,TRICEPS_LATERAL		
+Lateral_Bound	Lateral Bound	Bodyweight	ADDUCTORS	GLUTES,CALVES_UPPER,CALVES_LOWER,HAMSTRINGS,QUADS		
+Lateral_Box_Jump	Lateral Box Jump		ADDUCTORS	GLUTES,CALVES_UPPER,CALVES_LOWER,HAMSTRINGS,QUADS		
+Lateral_Cone_Hops	Lateral Cone Hops		ADDUCTORS	GLUTES,CALVES_UPPER,CALVES_LOWER,HAMSTRINGS,QUADS		
 Lateral_Raise_-_With_Bands	Lateral Raise - With Bands	Band	SIDE_DELTS			
-Leg-Over_Floor_Press	Leg-Over Floor Press	Kettlebell	CHEST	FRONT_DELTS,TRICEPS		
+Leg-Over_Floor_Press	Leg-Over Floor Press	Kettlebell	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
 Leg_Extensions	Leg Extensions	Machine	QUADS		1	quad extension machine
 Leg_Lift	Leg Lift	Bodyweight	GLUTES	HAMSTRINGS		
-Leg_Press	Leg Press	Machine	QUADS	CALVES,GLUTES,HAMSTRINGS	1	
+Leg_Press	Leg Press	Machine	QUADS	CALVES_LOWER,GLUTES,HAMSTRINGS	1	
 Leg_Pull-In	Leg Pull-In	Bodyweight	ABS			
-Leverage_Chest_Press	Leverage Chest Press	Machine	CHEST	FRONT_DELTS,TRICEPS		plate loaded hammer strength machine
+Leverage_Chest_Press	Leverage Chest Press	Machine	CHEST	FRONT_DELTS,TRICEPS_LATERAL		plate loaded hammer strength machine
 Leverage_Deadlift	Leverage Deadlift	Machine	QUADS	GLUTES,HAMSTRINGS		
-Leverage_Decline_Chest_Press	Leverage Decline Chest Press	Machine	CHEST	FRONT_DELTS,TRICEPS		plate loaded hammer strength machine
+Leverage_Decline_Chest_Press	Leverage Decline Chest Press	Machine	CHEST	FRONT_DELTS,TRICEPS_LATERAL		plate loaded hammer strength machine
 Leverage_High_Row	Leverage High Row	Machine	UPPER_BACK	LATS		plate loaded hammer strength machine
-Leverage_Incline_Chest_Press	Leverage Incline Chest Press	Machine	CHEST	FRONT_DELTS,TRICEPS		plate loaded hammer strength machine
+Leverage_Incline_Chest_Press	Leverage Incline Chest Press	Machine	CHEST	FRONT_DELTS,TRICEPS_LATERAL		plate loaded hammer strength machine
 Leverage_Iso_Row	Leverage Iso Row	Machine	LATS	BICEPS,UPPER_BACK		plate loaded hammer strength machine low row
-Leverage_Shoulder_Press	Leverage Shoulder Press	Machine	FRONT_DELTS	TRICEPS		plate loaded hammer strength machine
-Leverage_Shrug	Leverage Shrug	Machine	TRAPS	FOREARMS		
-Linear_3-Part_Start_Technique	Linear 3-Part Start Technique	Bodyweight	HAMSTRINGS	CALVES,QUADS		
-Linear_Acceleration_Wall_Drill	Linear Acceleration Wall Drill	Bodyweight	HAMSTRINGS	CALVES,GLUTES,QUADS		
-Linear_Depth_Jump	Linear Depth Jump		QUADS	CALVES,GLUTES,HAMSTRINGS		
-Log_Lift	Log Lift		FRONT_DELTS	ABS,CHEST,GLUTES,HAMSTRINGS,LOWER_BACK,UPPER_BACK,QUADS,TRAPS,TRICEPS		
-London_Bridges	London Bridges		LATS	BICEPS,FOREARMS,UPPER_BACK		
+Leverage_Shoulder_Press	Leverage Shoulder Press	Machine	FRONT_DELTS	TRICEPS_LATERAL		plate loaded hammer strength machine
+Leverage_Shrug	Leverage Shrug	Machine	TRAPS	FOREARMS_INNER		
+Linear_3-Part_Start_Technique	Linear 3-Part Start Technique	Bodyweight	HAMSTRINGS	CALVES_UPPER,CALVES_LOWER,QUADS		
+Linear_Acceleration_Wall_Drill	Linear Acceleration Wall Drill	Bodyweight	HAMSTRINGS	CALVES_UPPER,CALVES_LOWER,GLUTES,QUADS		
+Linear_Depth_Jump	Linear Depth Jump		QUADS	CALVES_UPPER,CALVES_LOWER,GLUTES,HAMSTRINGS		
+Log_Lift	Log Lift		FRONT_DELTS	ABS,CHEST,GLUTES,HAMSTRINGS,LOWER_BACK,UPPER_BACK,QUADS,TRAPS,TRICEPS_LATERAL		
+London_Bridges	London Bridges		LATS	BICEPS,FOREARMS_INNER,UPPER_BACK		
 Low_Cable_Crossover	Low Cable Crossover	Cable	CHEST	FRONT_DELTS		
-Low_Cable_Triceps_Extension	Low Cable Triceps Extension	Cable	TRICEPS			
+Low_Cable_Triceps_Extension	Low Cable Triceps Extension	Cable	TRICEPS_LONG	TRICEPS_LATERAL		
 Low_Pulley_Row_To_Neck	Low Pulley Row To Neck	Cable	REAR_DELTS	BICEPS,UPPER_BACK,TRAPS		
-Lunge_Pass_Through	Lunge Pass Through	Kettlebell	HAMSTRINGS	CALVES,GLUTES,QUADS		
-Lunge_Sprint	Lunge Sprint	Machine	QUADS	CALVES,GLUTES,HAMSTRINGS		
+Lunge_Pass_Through	Lunge Pass Through	Kettlebell	HAMSTRINGS	CALVES_LOWER,GLUTES,QUADS		
+Lunge_Sprint	Lunge Sprint	Machine	QUADS	CALVES_UPPER,CALVES_LOWER,GLUTES,HAMSTRINGS		
 Lying_Cable_Curl	Lying Cable Curl	Cable	BICEPS			
 Lying_Cambered_Barbell_Row	Lying Cambered Barbell Row	Barbell	UPPER_BACK	BICEPS,LATS,TRAPS		
 Lying_Close-Grip_Bar_Curl_On_High_Pulley	Lying Close-Grip Bar Curl On High Pulley	Cable	BICEPS			
-Lying_Close-Grip_Barbell_Triceps_Extension_Behind_The_Head	Lying Close-Grip Barbell Triceps Extension Behind The Head	Barbell	TRICEPS			
-Lying_Close-Grip_Barbell_Triceps_Press_To_Chin	Lying Close-Grip Barbell Triceps Press To Chin	EZ bar	TRICEPS			
-Lying_Dumbbell_Tricep_Extension	Lying Dumbbell Tricep Extension	Dumbbell	TRICEPS	CHEST,FRONT_DELTS		
+Lying_Close-Grip_Barbell_Triceps_Extension_Behind_The_Head	Lying Close-Grip Barbell Triceps Extension Behind The Head	Barbell	TRICEPS_LONG	TRICEPS_LATERAL		
+Lying_Close-Grip_Barbell_Triceps_Press_To_Chin	Lying Close-Grip Barbell Triceps Press To Chin	EZ bar	TRICEPS_LONG	TRICEPS_LATERAL		
+Lying_Dumbbell_Tricep_Extension	Lying Dumbbell Tricep Extension	Dumbbell	TRICEPS_LONG	TRICEPS_LATERAL,CHEST,FRONT_DELTS		
 Lying_High_Bench_Barbell_Curl	Lying High Bench Barbell Curl	Barbell	BICEPS			
 Lying_Leg_Curls	Lying Leg Curls	Machine	HAMSTRINGS		1	hamstring curl machine
-Lying_Machine_Squat	Lying Machine Squat	Machine	QUADS	CALVES,GLUTES,HAMSTRINGS		
+Lying_Machine_Squat	Lying Machine Squat	Machine	QUADS	CALVES_LOWER,GLUTES,HAMSTRINGS		
 Lying_One-Arm_Lateral_Raise	Lying One-Arm Lateral Raise	Dumbbell	SIDE_DELTS			
 Lying_Rear_Delt_Raise	Lying Rear Delt Raise	Dumbbell	REAR_DELTS			
 Lying_Supine_Dumbbell_Curl	Lying Supine Dumbbell Curl	Dumbbell	BICEPS			
 Lying_T-Bar_Row	Lying T-Bar Row	Machine	UPPER_BACK	BICEPS,LATS		
-Lying_Triceps_Press	Lying Triceps Press	EZ bar	TRICEPS			
-Machine_Bench_Press	Machine Bench Press	Machine	CHEST	FRONT_DELTS,TRICEPS	1	chest press machine
+Lying_Triceps_Press	Lying Triceps Press	EZ bar	TRICEPS_LONG	TRICEPS_LATERAL		
+Machine_Bench_Press	Machine Bench Press	Machine	CHEST	FRONT_DELTS,TRICEPS_LATERAL	1	chest press machine
 Machine_Bicep_Curl	Machine Bicep Curl	Machine	BICEPS			
 Machine_Preacher_Curls	Machine Preacher Curls	Machine	BICEPS			
-Machine_Shoulder_Military_Press	Machine Shoulder (Military) Press	Machine	FRONT_DELTS	TRICEPS	1	overhead press
-Machine_Triceps_Extension	Machine Triceps Extension	Machine	TRICEPS			
-Medicine_Ball_Chest_Pass	Medicine Ball Chest Pass	Medicine ball	CHEST	FRONT_DELTS,TRICEPS		
+Machine_Shoulder_Military_Press	Machine Shoulder (Military) Press	Machine	FRONT_DELTS	TRICEPS_LATERAL	1	overhead press
+Machine_Triceps_Extension	Machine Triceps Extension	Machine	TRICEPS_LONG	TRICEPS_LATERAL		
+Medicine_Ball_Chest_Pass	Medicine Ball Chest Pass	Medicine ball	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
 Medicine_Ball_Full_Twist	Medicine Ball Full Twist	Medicine ball	OBLIQUES	FRONT_DELTS		
 Medicine_Ball_Scoop_Throw	Medicine Ball Scoop Throw	Medicine ball	FRONT_DELTS	ABS,HAMSTRINGS,QUADS		
 Middle_Back_Shrug	Middle Back Shrug	Dumbbell	UPPER_BACK			
 Mixed_Grip_Chin	Mixed Grip Chin		UPPER_BACK	BICEPS,LATS		
 Monster_Walk	Monster Walk	Band	GLUTES			
 Mountain_Climbers	Mountain Climbers	Bodyweight	QUADS	CHEST,HAMSTRINGS,FRONT_DELTS		
-Moving_Claw_Series	Moving Claw Series	Bodyweight	HAMSTRINGS	CALVES,QUADS		
-Muscle_Snatch	Muscle Snatch	Barbell	HAMSTRINGS	GLUTES,LOWER_BACK,QUADS,FRONT_DELTS,TRICEPS		
-Muscle_Up	Muscle Up		LATS	ABS,BICEPS,FOREARMS,UPPER_BACK,REAR_DELTS,TRAPS,TRICEPS		
-Narrow_Stance_Hack_Squats	Narrow Stance Hack Squats	Machine	QUADS	CALVES,GLUTES,HAMSTRINGS		
-Narrow_Stance_Leg_Press	Narrow Stance Leg Press	Machine	QUADS	CALVES,GLUTES,HAMSTRINGS		
-Narrow_Stance_Squats	Narrow Stance Squats	Barbell	QUADS	CALVES,GLUTES,HAMSTRINGS,LOWER_BACK		
-Natural_Glute_Ham_Raise	Natural Glute Ham Raise	Bodyweight	HAMSTRINGS	CALVES,GLUTES,LOWER_BACK		nordic curl
-Neck_Press	Neck Press	Barbell	CHEST	FRONT_DELTS,TRICEPS		
+Moving_Claw_Series	Moving Claw Series	Bodyweight	HAMSTRINGS	CALVES_UPPER,CALVES_LOWER,QUADS		
+Muscle_Snatch	Muscle Snatch	Barbell	HAMSTRINGS	GLUTES,LOWER_BACK,QUADS,FRONT_DELTS,TRICEPS_LATERAL		
+Muscle_Up	Muscle Up		LATS	ABS,BICEPS,FOREARMS_INNER,UPPER_BACK,REAR_DELTS,TRAPS,TRICEPS_LATERAL		
+Narrow_Stance_Hack_Squats	Narrow Stance Hack Squats	Machine	QUADS	CALVES_LOWER,GLUTES,HAMSTRINGS		
+Narrow_Stance_Leg_Press	Narrow Stance Leg Press	Machine	QUADS	CALVES_LOWER,GLUTES,HAMSTRINGS		
+Narrow_Stance_Squats	Narrow Stance Squats	Barbell	QUADS	CALVES_LOWER,GLUTES,HAMSTRINGS,LOWER_BACK		
+Natural_Glute_Ham_Raise	Natural Glute Ham Raise	Bodyweight	HAMSTRINGS	CALVES_UPPER,GLUTES,LOWER_BACK		nordic curl
+Neck_Press	Neck Press	Barbell	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
 Oblique_Crunches	Oblique Crunches	Bodyweight	OBLIQUES			
 Oblique_Crunches_-_On_The_Floor	Oblique Crunches - On The Floor	Bodyweight	OBLIQUES			
-Olympic_Squat	Olympic Squat	Barbell	QUADS	CALVES,GLUTES,HAMSTRINGS		
+Olympic_Squat	Olympic Squat	Barbell	QUADS	CALVES_LOWER,GLUTES,HAMSTRINGS		
 One-Arm_Dumbbell_Row	One-Arm Dumbbell Row	Dumbbell	UPPER_BACK	BICEPS,LATS,REAR_DELTS	1	single arm db row
 One-Arm_Flat_Bench_Dumbbell_Flye	One-Arm Flat Bench Dumbbell Flye	Dumbbell	CHEST			
 One-Arm_High-Pulley_Cable_Side_Bends	One-Arm High-Pulley Cable Side Bends	Cable	OBLIQUES			
 One-Arm_Incline_Lateral_Raise	One-Arm Incline Lateral Raise	Dumbbell	SIDE_DELTS			
 One-Arm_Kettlebell_Clean	One-Arm Kettlebell Clean	Kettlebell	HAMSTRINGS	GLUTES,LOWER_BACK,FRONT_DELTS,TRAPS		
 One-Arm_Kettlebell_Clean_and_Jerk	One-Arm Kettlebell Clean and Jerk	Kettlebell	FRONT_DELTS			
-One-Arm_Kettlebell_Floor_Press	One-Arm Kettlebell Floor Press	Kettlebell	CHEST	TRICEPS		
-One-Arm_Kettlebell_Jerk	One-Arm Kettlebell Jerk	Kettlebell	FRONT_DELTS	CALVES,QUADS,TRICEPS		
-One-Arm_Kettlebell_Military_Press_To_The_Side	One-Arm Kettlebell Military Press To The Side	Kettlebell	FRONT_DELTS	TRICEPS		
-One-Arm_Kettlebell_Para_Press	One-Arm Kettlebell Para Press	Kettlebell	FRONT_DELTS	TRICEPS		
-One-Arm_Kettlebell_Push_Press	One-Arm Kettlebell Push Press	Kettlebell	FRONT_DELTS	CALVES,QUADS,TRICEPS		
+One-Arm_Kettlebell_Floor_Press	One-Arm Kettlebell Floor Press	Kettlebell	CHEST	TRICEPS_LATERAL		
+One-Arm_Kettlebell_Jerk	One-Arm Kettlebell Jerk	Kettlebell	FRONT_DELTS	CALVES_UPPER,CALVES_LOWER,QUADS,TRICEPS_LATERAL		
+One-Arm_Kettlebell_Military_Press_To_The_Side	One-Arm Kettlebell Military Press To The Side	Kettlebell	FRONT_DELTS	TRICEPS_LATERAL		
+One-Arm_Kettlebell_Para_Press	One-Arm Kettlebell Para Press	Kettlebell	FRONT_DELTS	TRICEPS_LATERAL		
+One-Arm_Kettlebell_Push_Press	One-Arm Kettlebell Push Press	Kettlebell	FRONT_DELTS	CALVES_UPPER,CALVES_LOWER,QUADS,TRICEPS_LATERAL		
 One-Arm_Kettlebell_Row	One-Arm Kettlebell Row	Kettlebell	UPPER_BACK	BICEPS,LATS		
-One-Arm_Kettlebell_Snatch	One-Arm Kettlebell Snatch	Kettlebell	FRONT_DELTS	CALVES,GLUTES,HAMSTRINGS,LOWER_BACK,TRAPS,TRICEPS		
-One-Arm_Kettlebell_Split_Jerk	One-Arm Kettlebell Split Jerk	Kettlebell	FRONT_DELTS	GLUTES,HAMSTRINGS,QUADS,TRICEPS		
+One-Arm_Kettlebell_Snatch	One-Arm Kettlebell Snatch	Kettlebell	FRONT_DELTS	CALVES_UPPER,CALVES_LOWER,GLUTES,HAMSTRINGS,LOWER_BACK,TRAPS,TRICEPS_LATERAL		
+One-Arm_Kettlebell_Split_Jerk	One-Arm Kettlebell Split Jerk	Kettlebell	FRONT_DELTS	GLUTES,HAMSTRINGS,QUADS,TRICEPS_LATERAL		
 One-Arm_Kettlebell_Split_Snatch	One-Arm Kettlebell Split Snatch	Kettlebell	FRONT_DELTS	HAMSTRINGS,QUADS		
-One-Arm_Kettlebell_Swings	One-Arm Kettlebell Swings	Kettlebell	HAMSTRINGS	CALVES,GLUTES,LOWER_BACK,FRONT_DELTS		
+One-Arm_Kettlebell_Swings	One-Arm Kettlebell Swings	Kettlebell	HAMSTRINGS	CALVES_UPPER,CALVES_LOWER,GLUTES,LOWER_BACK,FRONT_DELTS		
 One-Arm_Long_Bar_Row	One-Arm Long Bar Row	Barbell	UPPER_BACK	BICEPS,LATS		
 One-Arm_Medicine_Ball_Slam	One-Arm Medicine Ball Slam	Medicine ball	ABS	LATS,FRONT_DELTS		
-One-Arm_Open_Palm_Kettlebell_Clean	One-Arm Open Palm Kettlebell Clean	Kettlebell	HAMSTRINGS	FOREARMS,GLUTES,LOWER_BACK,QUADS,FRONT_DELTS		
-One-Arm_Overhead_Kettlebell_Squats	One-Arm Overhead Kettlebell Squats	Kettlebell	QUADS	CALVES,GLUTES,HAMSTRINGS,FRONT_DELTS		
-One-Arm_Side_Deadlift	One-Arm Side Deadlift	Barbell	QUADS	ABS,CALVES,GLUTES,HAMSTRINGS,LOWER_BACK,TRAPS		
+One-Arm_Open_Palm_Kettlebell_Clean	One-Arm Open Palm Kettlebell Clean	Kettlebell	HAMSTRINGS	FOREARMS_INNER,GLUTES,LOWER_BACK,QUADS,FRONT_DELTS		
+One-Arm_Overhead_Kettlebell_Squats	One-Arm Overhead Kettlebell Squats	Kettlebell	QUADS	CALVES_LOWER,GLUTES,HAMSTRINGS,FRONT_DELTS		
+One-Arm_Side_Deadlift	One-Arm Side Deadlift	Barbell	QUADS	ABS,CALVES_UPPER,GLUTES,HAMSTRINGS,LOWER_BACK,TRAPS		
 One-Arm_Side_Laterals	One-Arm Side Laterals	Dumbbell	SIDE_DELTS			
 One-Legged_Cable_Kickback	One-Legged Cable Kickback	Cable	GLUTES	HAMSTRINGS		glute kickback
-One_Arm_Chin-Up	One Arm Chin-Up		UPPER_BACK	BICEPS,FOREARMS,LATS		
-One_Arm_Dumbbell_Bench_Press	One Arm Dumbbell Bench Press	Dumbbell	CHEST	FRONT_DELTS,TRICEPS		
+One_Arm_Chin-Up	One Arm Chin-Up		UPPER_BACK	BICEPS,FOREARMS_INNER,LATS		
+One_Arm_Dumbbell_Bench_Press	One Arm Dumbbell Bench Press	Dumbbell	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
 One_Arm_Dumbbell_Preacher_Curl	One Arm Dumbbell Preacher Curl	Dumbbell	BICEPS			
-One_Arm_Floor_Press	One Arm Floor Press	Barbell	TRICEPS	CHEST,FRONT_DELTS		
+One_Arm_Floor_Press	One Arm Floor Press	Barbell	TRICEPS_LATERAL	CHEST,FRONT_DELTS		
 One_Arm_Lat_Pulldown	One Arm Lat Pulldown	Cable	LATS	BICEPS,UPPER_BACK		
-One_Arm_Pronated_Dumbbell_Triceps_Extension	One Arm Pronated Dumbbell Triceps Extension	Dumbbell	TRICEPS			
-One_Arm_Supinated_Dumbbell_Triceps_Extension	One Arm Supinated Dumbbell Triceps Extension	Dumbbell	TRICEPS			
-One_Leg_Barbell_Squat	One Leg Barbell Squat	Barbell	QUADS	CALVES,GLUTES,HAMSTRINGS		
+One_Arm_Pronated_Dumbbell_Triceps_Extension	One Arm Pronated Dumbbell Triceps Extension	Dumbbell	TRICEPS_LONG	TRICEPS_LATERAL		
+One_Arm_Supinated_Dumbbell_Triceps_Extension	One Arm Supinated Dumbbell Triceps Extension	Dumbbell	TRICEPS_LONG	TRICEPS_LATERAL		
+One_Leg_Barbell_Squat	One Leg Barbell Squat	Barbell	QUADS	CALVES_LOWER,GLUTES,HAMSTRINGS		
 Open_Palm_Kettlebell_Clean	Open Palm Kettlebell Clean	Kettlebell	HAMSTRINGS	GLUTES,LOWER_BACK,QUADS,FRONT_DELTS		
-Otis-Up	Otis-Up		ABS	CHEST,FRONT_DELTS,TRICEPS		
+Otis-Up	Otis-Up		ABS	CHEST,FRONT_DELTS,TRICEPS_LATERAL		
 Overhead_Cable_Curl	Overhead Cable Curl	Cable	BICEPS			
 Overhead_Slam	Overhead Slam	Medicine ball	LATS			
-Overhead_Squat	Overhead Squat	Barbell	QUADS	ABS,CALVES,GLUTES,HAMSTRINGS,LOWER_BACK,FRONT_DELTS,TRICEPS		
-Pallof_Press	Pallof Press	Cable	ABS	CHEST,FRONT_DELTS,TRICEPS		
-Pallof_Press_With_Rotation	Pallof Press With Rotation	Cable	ABS	CHEST,FRONT_DELTS,TRICEPS		
-Palms-Down_Dumbbell_Wrist_Curl_Over_A_Bench	Palms-Down Dumbbell Wrist Curl Over A Bench	Dumbbell	FOREARMS			
-Palms-Down_Wrist_Curl_Over_A_Bench	Palms-Down Wrist Curl Over A Bench	Barbell	FOREARMS			
-Palms-Up_Barbell_Wrist_Curl_Over_A_Bench	Palms-Up Barbell Wrist Curl Over A Bench	Barbell	FOREARMS		1	
-Palms-Up_Dumbbell_Wrist_Curl_Over_A_Bench	Palms-Up Dumbbell Wrist Curl Over A Bench	Dumbbell	FOREARMS			
-Parallel_Bar_Dip	Parallel Bar Dip		TRICEPS	CHEST,FRONT_DELTS		
+Overhead_Squat	Overhead Squat	Barbell	QUADS	ABS,CALVES_LOWER,GLUTES,HAMSTRINGS,LOWER_BACK,FRONT_DELTS,TRICEPS_LATERAL		
+Pallof_Press	Pallof Press	Cable	ABS	CHEST,FRONT_DELTS,TRICEPS_LATERAL		
+Pallof_Press_With_Rotation	Pallof Press With Rotation	Cable	ABS	CHEST,FRONT_DELTS,TRICEPS_LATERAL		
+Palms-Down_Dumbbell_Wrist_Curl_Over_A_Bench	Palms-Down Dumbbell Wrist Curl Over A Bench	Dumbbell	FOREARMS_OUTER			
+Palms-Down_Wrist_Curl_Over_A_Bench	Palms-Down Wrist Curl Over A Bench	Barbell	FOREARMS_OUTER			
+Palms-Up_Barbell_Wrist_Curl_Over_A_Bench	Palms-Up Barbell Wrist Curl Over A Bench	Barbell	FOREARMS_INNER		1	
+Palms-Up_Dumbbell_Wrist_Curl_Over_A_Bench	Palms-Up Dumbbell Wrist Curl Over A Bench	Dumbbell	FOREARMS_INNER			
+Parallel_Bar_Dip	Parallel Bar Dip		TRICEPS_LATERAL	CHEST,FRONT_DELTS		
 Physioball_Hip_Bridge	Physioball Hip Bridge	Exercise ball	GLUTES	HAMSTRINGS		
-Pin_Presses	Pin Presses	Barbell	TRICEPS	CHEST,FOREARMS,LATS,UPPER_BACK,FRONT_DELTS		
+Pin_Presses	Pin Presses	Barbell	TRICEPS_LATERAL	CHEST,FOREARMS_INNER,LATS,UPPER_BACK,FRONT_DELTS		
 Plank	Plank	Bodyweight	ABS		1	
-Plate_Pinch	Plate Pinch		FOREARMS			
+Plate_Pinch	Plate Pinch		FOREARMS_INNER			
 Plate_Twist	Plate Twist		OBLIQUES			
 Platform_Hamstring_Slides	Platform Hamstring Slides		HAMSTRINGS	GLUTES		
-Plie_Dumbbell_Squat	Plie Dumbbell Squat	Dumbbell	QUADS	ABS,CALVES,GLUTES,HAMSTRINGS		
-Plyo_Kettlebell_Pushups	Plyo Kettlebell Pushups	Kettlebell	CHEST	FRONT_DELTS,TRICEPS		
-Plyo_Push-up	Plyo Push-up	Bodyweight	CHEST	FRONT_DELTS,TRICEPS		
-Power_Clean	Power Clean	Barbell	HAMSTRINGS	CALVES,FOREARMS,GLUTES,LOWER_BACK,UPPER_BACK,QUADS,FRONT_DELTS,TRAPS,TRICEPS		
+Plie_Dumbbell_Squat	Plie Dumbbell Squat	Dumbbell	QUADS	ABS,CALVES_LOWER,GLUTES,HAMSTRINGS		
+Plyo_Kettlebell_Pushups	Plyo Kettlebell Pushups	Kettlebell	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
+Plyo_Push-up	Plyo Push-up	Bodyweight	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
+Power_Clean	Power Clean	Barbell	HAMSTRINGS	CALVES_UPPER,CALVES_LOWER,FOREARMS_INNER,GLUTES,LOWER_BACK,UPPER_BACK,QUADS,FRONT_DELTS,TRAPS,TRICEPS_LATERAL		
 Power_Clean_from_Blocks	Power Clean from Blocks	Barbell	HAMSTRINGS	QUADS		
-Power_Jerk	Power Jerk	Barbell	QUADS	ABS,CALVES,GLUTES,HAMSTRINGS,FRONT_DELTS,TRICEPS		
+Power_Jerk	Power Jerk	Barbell	QUADS	ABS,CALVES_UPPER,CALVES_LOWER,GLUTES,HAMSTRINGS,FRONT_DELTS,TRICEPS_LATERAL		
 Power_Partials	Power Partials	Dumbbell	SIDE_DELTS			
-Power_Snatch	Power Snatch	Barbell	HAMSTRINGS	CALVES,GLUTES,LOWER_BACK,QUADS,FRONT_DELTS,TRAPS,TRICEPS		
-Power_Snatch_from_Blocks	Power Snatch from Blocks	Barbell	QUADS	CALVES,FOREARMS,GLUTES,HAMSTRINGS,LOWER_BACK,FRONT_DELTS,TRAPS,TRICEPS		
-Power_Stairs	Power Stairs		HAMSTRINGS	ADDUCTORS,CALVES,GLUTES,LOWER_BACK,QUADS,FRONT_DELTS,TRAPS		
+Power_Snatch	Power Snatch	Barbell	HAMSTRINGS	CALVES_UPPER,CALVES_LOWER,GLUTES,LOWER_BACK,QUADS,FRONT_DELTS,TRAPS,TRICEPS_LATERAL		
+Power_Snatch_from_Blocks	Power Snatch from Blocks	Barbell	QUADS	CALVES_UPPER,CALVES_LOWER,FOREARMS_INNER,GLUTES,HAMSTRINGS,LOWER_BACK,FRONT_DELTS,TRAPS,TRICEPS_LATERAL		
+Power_Stairs	Power Stairs		HAMSTRINGS	ADDUCTORS,CALVES_UPPER,CALVES_LOWER,GLUTES,LOWER_BACK,QUADS,FRONT_DELTS,TRAPS		
 Preacher_Curl	Preacher Curl	Barbell	BICEPS		1	
-Preacher_Hammer_Dumbbell_Curl	Preacher Hammer Dumbbell Curl	Dumbbell	BICEPS	FOREARMS		one arm
-Press_Sit-Up	Press Sit-Up	Barbell	ABS	CHEST,FRONT_DELTS,TRICEPS		
+Preacher_Hammer_Dumbbell_Curl	Preacher Hammer Dumbbell Curl	Dumbbell	BICEPS	FOREARMS_OUTER		one arm
+Press_Sit-Up	Press Sit-Up	Barbell	ABS	CHEST,FRONT_DELTS,TRICEPS_LATERAL		
 Prone_Manual_Hamstring	Prone Manual Hamstring	Bodyweight	HAMSTRINGS			
 Pull_Through	Pull Through	Cable	GLUTES	HAMSTRINGS,LOWER_BACK		cable
 Pullups	Pullups	Bodyweight	LATS	BICEPS,UPPER_BACK	1	pull-up
-Push-Up_Wide	Push-Up Wide	Bodyweight	CHEST	ABS,FRONT_DELTS,TRICEPS		
-Push-Ups_-_Close_Triceps_Position	Push-Ups - Close Triceps Position	Bodyweight	TRICEPS	CHEST,FRONT_DELTS		
-Push-Ups_With_Feet_Elevated	Push-Ups With Feet Elevated	Bodyweight	CHEST	FRONT_DELTS,TRICEPS		
-Push-Ups_With_Feet_On_An_Exercise_Ball	Push-Ups With Feet On An Exercise Ball	Exercise ball	CHEST	FRONT_DELTS,TRICEPS		
-Push_Press	Push Press	Barbell	FRONT_DELTS	QUADS,TRICEPS		
-Push_Press_-_Behind_the_Neck	Push Press - Behind the Neck	Barbell	FRONT_DELTS	CALVES,QUADS,TRICEPS		
-Push_Up_to_Side_Plank	Push Up to Side Plank	Bodyweight	CHEST	ABS,FRONT_DELTS,TRICEPS		
-Pushups	Pushups	Bodyweight	CHEST	FRONT_DELTS,TRICEPS	1	push-up press-up
-Pushups_Close_and_Wide_Hand_Positions	Pushups (Close and Wide Hand Positions)	Bodyweight	CHEST	FRONT_DELTS,TRICEPS		
-Quick_Leap	Quick Leap		QUADS	CALVES,HAMSTRINGS		
-Rack_Delivery	Rack Delivery	Barbell	FRONT_DELTS	FOREARMS,TRAPS		
-Rack_Pull_with_Bands	Rack Pull with Bands	Barbell	LOWER_BACK	FOREARMS,GLUTES,HAMSTRINGS,QUADS,TRAPS		
-Rack_Pulls	Rack Pulls	Barbell	LOWER_BACK	FOREARMS,GLUTES,HAMSTRINGS,TRAPS		
-Return_Push_from_Stance	Return Push from Stance	Medicine ball	FRONT_DELTS	CHEST,TRICEPS		
-Reverse_Band_Bench_Press	Reverse Band Bench Press	Barbell	TRICEPS	CHEST,FOREARMS,LATS,UPPER_BACK,FRONT_DELTS		
-Reverse_Band_Box_Squat	Reverse Band Box Squat	Barbell	QUADS	GLUTES,ADDUCTORS,CALVES,FOREARMS,HAMSTRINGS,LOWER_BACK		
-Reverse_Band_Deadlift	Reverse Band Deadlift	Barbell	LOWER_BACK	GLUTES,ADDUCTORS,CALVES,HAMSTRINGS,QUADS		
-Reverse_Band_Power_Squat	Reverse Band Power Squat	Barbell	QUADS	ADDUCTORS,CALVES,GLUTES,HAMSTRINGS,LOWER_BACK		
-Reverse_Band_Sumo_Deadlift	Reverse Band Sumo Deadlift	Barbell	HAMSTRINGS	GLUTES,ADDUCTORS,CALVES,FOREARMS,LOWER_BACK,QUADS,TRAPS		
-Reverse_Barbell_Curl	Reverse Barbell Curl	Barbell	BICEPS	FOREARMS		
-Reverse_Barbell_Preacher_Curls	Reverse Barbell Preacher Curls	EZ bar	BICEPS	FOREARMS		
-Reverse_Cable_Curl	Reverse Cable Curl	Cable	BICEPS	FOREARMS		
+Push-Up_Wide	Push-Up Wide	Bodyweight	CHEST	ABS,FRONT_DELTS,TRICEPS_LATERAL		
+Push-Ups_-_Close_Triceps_Position	Push-Ups - Close Triceps Position	Bodyweight	TRICEPS_LATERAL	CHEST,FRONT_DELTS		
+Push-Ups_With_Feet_Elevated	Push-Ups With Feet Elevated	Bodyweight	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
+Push-Ups_With_Feet_On_An_Exercise_Ball	Push-Ups With Feet On An Exercise Ball	Exercise ball	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
+Push_Press	Push Press	Barbell	FRONT_DELTS	QUADS,TRICEPS_LATERAL		
+Push_Press_-_Behind_the_Neck	Push Press - Behind the Neck	Barbell	FRONT_DELTS	CALVES_UPPER,CALVES_LOWER,QUADS,TRICEPS_LATERAL		
+Push_Up_to_Side_Plank	Push Up to Side Plank	Bodyweight	CHEST	ABS,FRONT_DELTS,TRICEPS_LATERAL		
+Pushups	Pushups	Bodyweight	CHEST	FRONT_DELTS,TRICEPS_LATERAL	1	push-up press-up
+Pushups_Close_and_Wide_Hand_Positions	Pushups (Close and Wide Hand Positions)	Bodyweight	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
+Quick_Leap	Quick Leap		QUADS	CALVES_UPPER,CALVES_LOWER,HAMSTRINGS		
+Rack_Delivery	Rack Delivery	Barbell	FRONT_DELTS	FOREARMS_INNER,TRAPS		
+Rack_Pull_with_Bands	Rack Pull with Bands	Barbell	LOWER_BACK	FOREARMS_INNER,GLUTES,HAMSTRINGS,QUADS,TRAPS		
+Rack_Pulls	Rack Pulls	Barbell	LOWER_BACK	FOREARMS_INNER,GLUTES,HAMSTRINGS,TRAPS		
+Return_Push_from_Stance	Return Push from Stance	Medicine ball	FRONT_DELTS	CHEST,TRICEPS_LATERAL		
+Reverse_Band_Bench_Press	Reverse Band Bench Press	Barbell	TRICEPS_LATERAL	CHEST,FOREARMS_INNER,LATS,UPPER_BACK,FRONT_DELTS		
+Reverse_Band_Box_Squat	Reverse Band Box Squat	Barbell	QUADS	GLUTES,ADDUCTORS,CALVES_LOWER,FOREARMS_INNER,HAMSTRINGS,LOWER_BACK		
+Reverse_Band_Deadlift	Reverse Band Deadlift	Barbell	LOWER_BACK	GLUTES,ADDUCTORS,CALVES_UPPER,HAMSTRINGS,QUADS		
+Reverse_Band_Power_Squat	Reverse Band Power Squat	Barbell	QUADS	ADDUCTORS,CALVES_LOWER,GLUTES,HAMSTRINGS,LOWER_BACK		
+Reverse_Band_Sumo_Deadlift	Reverse Band Sumo Deadlift	Barbell	HAMSTRINGS	GLUTES,ADDUCTORS,CALVES_UPPER,FOREARMS_INNER,LOWER_BACK,QUADS,TRAPS		
+Reverse_Barbell_Curl	Reverse Barbell Curl	Barbell	BICEPS	FOREARMS_OUTER		
+Reverse_Barbell_Preacher_Curls	Reverse Barbell Preacher Curls	EZ bar	BICEPS	FOREARMS_OUTER		
+Reverse_Cable_Curl	Reverse Cable Curl	Cable	BICEPS	FOREARMS_OUTER		
 Reverse_Crunch	Reverse Crunch	Bodyweight	ABS			
 Reverse_Flyes	Reverse Flyes	Dumbbell	REAR_DELTS		1	dumbbell rear delt fly bent over
 Reverse_Flyes_With_External_Rotation	Reverse Flyes With External Rotation	Dumbbell	REAR_DELTS			
 Reverse_Grip_Bent-Over_Rows	Reverse Grip Bent-Over Rows	Barbell	UPPER_BACK	BICEPS,LATS,REAR_DELTS		
-Reverse_Grip_Triceps_Pushdown	Reverse Grip Triceps Pushdown	Cable	TRICEPS			underhand tricep push down
-Reverse_Hyperextension	Reverse Hyperextension	Machine	HAMSTRINGS	CALVES,GLUTES		
+Reverse_Grip_Triceps_Pushdown	Reverse Grip Triceps Pushdown	Cable	TRICEPS_LATERAL	TRICEPS_LONG		underhand tricep push down
+Reverse_Hyperextension	Reverse Hyperextension	Machine	HAMSTRINGS	CALVES_UPPER,GLUTES		
 Reverse_Machine_Flyes	Reverse Machine Flyes	Machine	REAR_DELTS		1	reverse pec deck rear delt fly machine
-Reverse_Plate_Curls	Reverse Plate Curls		BICEPS	FOREARMS		
-Reverse_Triceps_Bench_Press	Reverse Triceps Bench Press	Barbell	TRICEPS	CHEST,FRONT_DELTS		
-Rickshaw_Carry	Rickshaw Carry		FOREARMS	ABS,CALVES,GLUTES,HAMSTRINGS,LOWER_BACK,QUADS,TRAPS		
-Rickshaw_Deadlift	Rickshaw Deadlift		QUADS	FOREARMS,GLUTES,HAMSTRINGS,LOWER_BACK,TRAPS		
-Ring_Dips	Ring Dips		TRICEPS	CHEST,FRONT_DELTS		
-Rocket_Jump	Rocket Jump	Bodyweight	QUADS	CALVES,HAMSTRINGS		
-Rocking_Standing_Calf_Raise	Rocking Standing Calf Raise	Barbell	CALVES			
+Reverse_Plate_Curls	Reverse Plate Curls		BICEPS	FOREARMS_OUTER		
+Reverse_Triceps_Bench_Press	Reverse Triceps Bench Press	Barbell	TRICEPS_LATERAL	CHEST,FRONT_DELTS		
+Rickshaw_Carry	Rickshaw Carry		FOREARMS_INNER	ABS,CALVES_UPPER,CALVES_LOWER,GLUTES,HAMSTRINGS,LOWER_BACK,QUADS,TRAPS		
+Rickshaw_Deadlift	Rickshaw Deadlift		QUADS	FOREARMS_INNER,GLUTES,HAMSTRINGS,LOWER_BACK,TRAPS		
+Ring_Dips	Ring Dips		TRICEPS_LATERAL	CHEST,FRONT_DELTS		
+Rocket_Jump	Rocket Jump	Bodyweight	QUADS	CALVES_UPPER,CALVES_LOWER,HAMSTRINGS		
+Rocking_Standing_Calf_Raise	Rocking Standing Calf Raise	Barbell	CALVES_UPPER	CALVES_LOWER		
 Rocky_Pull-Ups_Pulldowns	Rocky Pull-Ups/Pulldowns		LATS	BICEPS,UPPER_BACK,REAR_DELTS		
-Romanian_Deadlift	Romanian Deadlift	Barbell	HAMSTRINGS	CALVES,GLUTES,LOWER_BACK	1	RDL barbell
-Romanian_Deadlift_from_Deficit	Romanian Deadlift from Deficit	Barbell	HAMSTRINGS	FOREARMS,GLUTES,LOWER_BACK,TRAPS		
-Rope_Climb	Rope Climb		LATS	BICEPS,FOREARMS,UPPER_BACK,REAR_DELTS		
+Romanian_Deadlift	Romanian Deadlift	Barbell	HAMSTRINGS	CALVES_UPPER,GLUTES,LOWER_BACK	1	RDL barbell
+Romanian_Deadlift_from_Deficit	Romanian Deadlift from Deficit	Barbell	HAMSTRINGS	FOREARMS_INNER,GLUTES,LOWER_BACK,TRAPS		
+Rope_Climb	Rope Climb		LATS	BICEPS,FOREARMS_INNER,UPPER_BACK,REAR_DELTS		
 Rope_Crunch	Rope Crunch	Cable	ABS			
 Rope_Straight-Arm_Pulldown	Rope Straight-Arm Pulldown	Cable	LATS			
 Russian_Twist	Russian Twist	Bodyweight	OBLIQUES	LOWER_BACK	1	
-Sandbag_Load	Sandbag Load		QUADS	ABS,BICEPS,CALVES,FOREARMS,GLUTES,HAMSTRINGS,LOWER_BACK,UPPER_BACK,FRONT_DELTS,TRAPS		
+Sandbag_Load	Sandbag Load		QUADS	ABS,BICEPS,CALVES_UPPER,CALVES_LOWER,FOREARMS_INNER,GLUTES,HAMSTRINGS,LOWER_BACK,UPPER_BACK,FRONT_DELTS,TRAPS		
 Scapular_Pull-Up	Scapular Pull-Up	Bodyweight	TRAPS	LATS,UPPER_BACK		
 Scissors_Jump	Scissors Jump	Bodyweight	QUADS	GLUTES,HAMSTRINGS		
 Seated_Band_Hamstring_Curl	Seated Band Hamstring Curl		HAMSTRINGS			
-Seated_Barbell_Military_Press	Seated Barbell Military Press	Barbell	FRONT_DELTS	TRICEPS		
+Seated_Barbell_Military_Press	Seated Barbell Military Press	Barbell	FRONT_DELTS	TRICEPS_LATERAL		
 Seated_Barbell_Twist	Seated Barbell Twist	Barbell	OBLIQUES			
-Seated_Bent-Over_One-Arm_Dumbbell_Triceps_Extension	Seated Bent-Over One-Arm Dumbbell Triceps Extension	Dumbbell	TRICEPS			
+Seated_Bent-Over_One-Arm_Dumbbell_Triceps_Extension	Seated Bent-Over One-Arm Dumbbell Triceps Extension	Dumbbell	TRICEPS_LATERAL	TRICEPS_LONG		
 Seated_Bent-Over_Rear_Delt_Raise	Seated Bent-Over Rear Delt Raise	Dumbbell	REAR_DELTS			
-Seated_Bent-Over_Two-Arm_Dumbbell_Triceps_Extension	Seated Bent-Over Two-Arm Dumbbell Triceps Extension	Dumbbell	TRICEPS			
+Seated_Bent-Over_Two-Arm_Dumbbell_Triceps_Extension	Seated Bent-Over Two-Arm Dumbbell Triceps Extension	Dumbbell	TRICEPS_LATERAL	TRICEPS_LONG		
 Seated_Cable_Rows	Seated Cable Rows	Cable	UPPER_BACK	BICEPS,LATS,REAR_DELTS	1	
-Seated_Cable_Shoulder_Press	Seated Cable Shoulder Press	Cable	FRONT_DELTS	TRICEPS		
-Seated_Calf_Raise	Seated Calf Raise	Machine	CALVES		1	
+Seated_Cable_Shoulder_Press	Seated Cable Shoulder Press	Cable	FRONT_DELTS	TRICEPS_LATERAL		
+Seated_Calf_Raise	Seated Calf Raise	Machine	CALVES_LOWER		1	
 Seated_Close-Grip_Concentration_Barbell_Curl	Seated Close-Grip Concentration Barbell Curl	Barbell	BICEPS			
 Seated_Dumbbell_Curl	Seated Dumbbell Curl	Dumbbell	BICEPS			
 Seated_Dumbbell_Inner_Biceps_Curl	Seated Dumbbell Inner Biceps Curl	Dumbbell	BICEPS			
-Seated_Dumbbell_Palms-Down_Wrist_Curl	Seated Dumbbell Palms-Down Wrist Curl	Dumbbell	FOREARMS			
-Seated_Dumbbell_Palms-Up_Wrist_Curl	Seated Dumbbell Palms-Up Wrist Curl	Dumbbell	FOREARMS			
-Seated_Dumbbell_Press	Seated Dumbbell Press	Dumbbell	FRONT_DELTS	TRICEPS		
+Seated_Dumbbell_Palms-Down_Wrist_Curl	Seated Dumbbell Palms-Down Wrist Curl	Dumbbell	FOREARMS_OUTER			
+Seated_Dumbbell_Palms-Up_Wrist_Curl	Seated Dumbbell Palms-Up Wrist Curl	Dumbbell	FOREARMS_INNER			
+Seated_Dumbbell_Press	Seated Dumbbell Press	Dumbbell	FRONT_DELTS	TRICEPS_LATERAL		
 Seated_Flat_Bench_Leg_Pull-In	Seated Flat Bench Leg Pull-In	Bodyweight	ABS			
 Seated_Good_Mornings	Seated Good Mornings	Barbell	LOWER_BACK	GLUTES		
 Seated_Leg_Curl	Seated Leg Curl	Machine	HAMSTRINGS		1	hamstring curl machine
 Seated_Leg_Tucks	Seated Leg Tucks	Bodyweight	ABS			
-Seated_One-Arm_Dumbbell_Palms-Down_Wrist_Curl	Seated One-Arm Dumbbell Palms-Down Wrist Curl	Dumbbell	FOREARMS			
-Seated_One-Arm_Dumbbell_Palms-Up_Wrist_Curl	Seated One-Arm Dumbbell Palms-Up Wrist Curl	Dumbbell	FOREARMS			
+Seated_One-Arm_Dumbbell_Palms-Down_Wrist_Curl	Seated One-Arm Dumbbell Palms-Down Wrist Curl	Dumbbell	FOREARMS_OUTER			
+Seated_One-Arm_Dumbbell_Palms-Up_Wrist_Curl	Seated One-Arm Dumbbell Palms-Up Wrist Curl	Dumbbell	FOREARMS_INNER			
 Seated_One-arm_Cable_Pulley_Rows	Seated One-arm Cable Pulley Rows	Cable	UPPER_BACK	BICEPS,LATS,TRAPS		
-Seated_Palm-Up_Barbell_Wrist_Curl	Seated Palm-Up Barbell Wrist Curl	Barbell	FOREARMS			
-Seated_Palms-Down_Barbell_Wrist_Curl	Seated Palms-Down Barbell Wrist Curl	Barbell	FOREARMS			
+Seated_Palm-Up_Barbell_Wrist_Curl	Seated Palm-Up Barbell Wrist Curl	Barbell	FOREARMS_INNER			
+Seated_Palms-Down_Barbell_Wrist_Curl	Seated Palms-Down Barbell Wrist Curl	Barbell	FOREARMS_OUTER			
 Seated_Side_Lateral_Raise	Seated Side Lateral Raise	Dumbbell	SIDE_DELTS			
-Seated_Triceps_Press	Seated Triceps Press	Dumbbell	TRICEPS			
-Seated_Two-Arm_Palms-Up_Low-Pulley_Wrist_Curl	Seated Two-Arm Palms-Up Low-Pulley Wrist Curl	Cable	FOREARMS			
-See-Saw_Press_Alternating_Side_Press	See-Saw Press (Alternating Side Press)	Dumbbell	FRONT_DELTS	ABS,TRICEPS		
+Seated_Triceps_Press	Seated Triceps Press	Dumbbell	TRICEPS_LONG	TRICEPS_LATERAL		
+Seated_Two-Arm_Palms-Up_Low-Pulley_Wrist_Curl	Seated Two-Arm Palms-Up Low-Pulley Wrist Curl	Cable	FOREARMS_INNER			
+See-Saw_Press_Alternating_Side_Press	See-Saw Press (Alternating Side Press)	Dumbbell	FRONT_DELTS	ABS,TRICEPS_LATERAL		
 Shotgun_Row	Shotgun Row	Cable	LATS	BICEPS,UPPER_BACK		
-Shoulder_Press_-_With_Bands	Shoulder Press - With Bands	Band	FRONT_DELTS	TRICEPS		
+Shoulder_Press_-_With_Bands	Shoulder Press - With Bands	Band	FRONT_DELTS	TRICEPS_LATERAL		
 Side_Bridge	Side Bridge	Bodyweight	OBLIQUES	FRONT_DELTS		side plank
-Side_Hop-Sprint	Side Hop-Sprint		QUADS	GLUTES,ADDUCTORS,CALVES,HAMSTRINGS		
+Side_Hop-Sprint	Side Hop-Sprint		QUADS	GLUTES,ADDUCTORS,CALVES_UPPER,CALVES_LOWER,HAMSTRINGS		
 Side_Jackknife	Side Jackknife	Bodyweight	OBLIQUES			
 Side_Lateral_Raise	Side Lateral Raise	Dumbbell	SIDE_DELTS		1	dumbbell side delt raise
 Side_Laterals_to_Front_Raise	Side Laterals to Front Raise	Dumbbell	FRONT_DELTS	TRAPS		
-Side_Standing_Long_Jump	Side Standing Long Jump	Bodyweight	QUADS	CALVES,GLUTES,HAMSTRINGS		
-Side_To_Side_Chins	Side To Side Chins		LATS	BICEPS,FOREARMS,UPPER_BACK,REAR_DELTS		
-Side_to_Side_Box_Shuffle	Side to Side Box Shuffle		QUADS	GLUTES,ADDUCTORS,CALVES,HAMSTRINGS		
+Side_Standing_Long_Jump	Side Standing Long Jump	Bodyweight	QUADS	CALVES_UPPER,CALVES_LOWER,GLUTES,HAMSTRINGS		
+Side_To_Side_Chins	Side To Side Chins		LATS	BICEPS,FOREARMS_INNER,UPPER_BACK,REAR_DELTS		
+Side_to_Side_Box_Shuffle	Side to Side Box Shuffle		QUADS	GLUTES,ADDUCTORS,CALVES_UPPER,CALVES_LOWER,HAMSTRINGS		
 Single-Arm_Cable_Crossover	Single-Arm Cable Crossover	Cable	CHEST			
-Single-Arm_Linear_Jammer	Single-Arm Linear Jammer	Barbell	FRONT_DELTS	CHEST,TRICEPS		
-Single-Arm_Push-Up	Single-Arm Push-Up	Bodyweight	CHEST	FRONT_DELTS,TRICEPS		
-Single-Cone_Sprint_Drill	Single-Cone Sprint Drill		QUADS	CALVES,GLUTES,HAMSTRINGS		
+Single-Arm_Linear_Jammer	Single-Arm Linear Jammer	Barbell	FRONT_DELTS	CHEST,TRICEPS_LATERAL		
+Single-Arm_Push-Up	Single-Arm Push-Up	Bodyweight	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
+Single-Cone_Sprint_Drill	Single-Cone Sprint Drill		QUADS	CALVES_UPPER,CALVES_LOWER,GLUTES,HAMSTRINGS		
 Single-Leg_High_Box_Squat	Single-Leg High Box Squat		QUADS	GLUTES,HAMSTRINGS		
-Single-Leg_Hop_Progression	Single-Leg Hop Progression		QUADS	GLUTES,ADDUCTORS,CALVES,HAMSTRINGS		
-Single-Leg_Lateral_Hop	Single-Leg Lateral Hop		QUADS	GLUTES,ADDUCTORS,CALVES,HAMSTRINGS		
+Single-Leg_Hop_Progression	Single-Leg Hop Progression		QUADS	GLUTES,ADDUCTORS,CALVES_UPPER,CALVES_LOWER,HAMSTRINGS		
+Single-Leg_Lateral_Hop	Single-Leg Lateral Hop		QUADS	GLUTES,ADDUCTORS,CALVES_UPPER,CALVES_LOWER,HAMSTRINGS		
 Single-Leg_Leg_Extension	Single-Leg Leg Extension	Machine	QUADS			
-Single-Leg_Stride_Jump	Single-Leg Stride Jump		QUADS	GLUTES,ADDUCTORS,CALVES,HAMSTRINGS		
-Single_Dumbbell_Raise	Single Dumbbell Raise	Dumbbell	FRONT_DELTS	FOREARMS,TRAPS		
-Single_Leg_Butt_Kick	Single Leg Butt Kick	Bodyweight	QUADS	CALVES,HAMSTRINGS		
+Single-Leg_Stride_Jump	Single-Leg Stride Jump		QUADS	GLUTES,ADDUCTORS,CALVES_UPPER,CALVES_LOWER,HAMSTRINGS		
+Single_Dumbbell_Raise	Single Dumbbell Raise	Dumbbell	FRONT_DELTS	FOREARMS_INNER,TRAPS		
+Single_Leg_Butt_Kick	Single Leg Butt Kick	Bodyweight	QUADS	CALVES_UPPER,HAMSTRINGS		
 Single_Leg_Glute_Bridge	Single Leg Glute Bridge	Bodyweight	GLUTES	HAMSTRINGS		
-Single_Leg_Push-off	Single Leg Push-off		QUADS	CALVES,HAMSTRINGS		
+Single_Leg_Push-off	Single Leg Push-off		QUADS	CALVES_UPPER,CALVES_LOWER,HAMSTRINGS		
 Sit-Up	Sit-Up	Bodyweight	ABS		1	
-Sled_Drag_-_Harness	Sled Drag - Harness		QUADS	CALVES,GLUTES,HAMSTRINGS		
-Sled_Overhead_Backward_Walk	Sled Overhead Backward Walk		FRONT_DELTS	CALVES,UPPER_BACK,QUADS		
-Sled_Overhead_Triceps_Extension	Sled Overhead Triceps Extension		TRICEPS			
-Sled_Push	Sled Push		QUADS	CALVES,CHEST,GLUTES,HAMSTRINGS,TRICEPS		
+Sled_Drag_-_Harness	Sled Drag - Harness		QUADS	CALVES_UPPER,CALVES_LOWER,GLUTES,HAMSTRINGS		
+Sled_Overhead_Backward_Walk	Sled Overhead Backward Walk		FRONT_DELTS	CALVES_UPPER,CALVES_LOWER,UPPER_BACK,QUADS		
+Sled_Overhead_Triceps_Extension	Sled Overhead Triceps Extension		TRICEPS_LONG	TRICEPS_LATERAL		
+Sled_Push	Sled Push		QUADS	CALVES_UPPER,CALVES_LOWER,CHEST,GLUTES,HAMSTRINGS,TRICEPS_LATERAL		
 Sled_Reverse_Flye	Sled Reverse Flye		REAR_DELTS			
 Sled_Row	Sled Row		UPPER_BACK	BICEPS,LATS		
-Sledgehammer_Swings	Sledgehammer Swings		ABS	CALVES,FOREARMS,LATS,UPPER_BACK,FRONT_DELTS		
+Sledgehammer_Swings	Sledgehammer Swings		ABS	CALVES_UPPER,CALVES_LOWER,FOREARMS_INNER,LATS,UPPER_BACK,FRONT_DELTS		
 Smith_Incline_Shoulder_Raise	Smith Incline Shoulder Raise	Barbell	SIDE_DELTS	CHEST		
 Smith_Machine_Behind_the_Back_Shrug	Smith Machine Behind the Back Shrug	Machine	TRAPS	SIDE_DELTS		
-Smith_Machine_Bench_Press	Smith Machine Bench Press	Machine	CHEST	FRONT_DELTS,TRICEPS		
+Smith_Machine_Bench_Press	Smith Machine Bench Press	Machine	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
 Smith_Machine_Bent_Over_Row	Smith Machine Bent Over Row	Machine	UPPER_BACK	BICEPS,LATS,REAR_DELTS		
-Smith_Machine_Calf_Raise	Smith Machine Calf Raise	Machine	CALVES			
-Smith_Machine_Close-Grip_Bench_Press	Smith Machine Close-Grip Bench Press	Machine	TRICEPS	CHEST,FRONT_DELTS		
-Smith_Machine_Decline_Press	Smith Machine Decline Press	Machine	CHEST	FRONT_DELTS,TRICEPS		
+Smith_Machine_Calf_Raise	Smith Machine Calf Raise	Machine	CALVES_UPPER	CALVES_LOWER		
+Smith_Machine_Close-Grip_Bench_Press	Smith Machine Close-Grip Bench Press	Machine	TRICEPS_LATERAL	CHEST,FRONT_DELTS		
+Smith_Machine_Decline_Press	Smith Machine Decline Press	Machine	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
 Smith_Machine_Hang_Power_Clean	Smith Machine Hang Power Clean	Machine	HAMSTRINGS	GLUTES,LOWER_BACK,QUADS,FRONT_DELTS,TRAPS		
 Smith_Machine_Hip_Raise	Smith Machine Hip Raise	Machine	ABS			
-Smith_Machine_Incline_Bench_Press	Smith Machine Incline Bench Press	Machine	CHEST	FRONT_DELTS,TRICEPS		
-Smith_Machine_Leg_Press	Smith Machine Leg Press	Machine	QUADS	CALVES,GLUTES,HAMSTRINGS		
+Smith_Machine_Incline_Bench_Press	Smith Machine Incline Bench Press	Machine	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
+Smith_Machine_Leg_Press	Smith Machine Leg Press	Machine	QUADS	CALVES_LOWER,GLUTES,HAMSTRINGS		
 Smith_Machine_One-Arm_Upright_Row	Smith Machine One-Arm Upright Row	Machine	SIDE_DELTS	BICEPS,TRAPS		
-Smith_Machine_Overhead_Shoulder_Press	Smith Machine Overhead Shoulder Press	Machine	FRONT_DELTS	TRICEPS		
-Smith_Machine_Pistol_Squat	Smith Machine Pistol Squat	Machine	QUADS	CALVES,GLUTES,HAMSTRINGS		
-Smith_Machine_Reverse_Calf_Raises	Smith Machine Reverse Calf Raises	Machine	CALVES			
-Smith_Machine_Squat	Smith Machine Squat	Machine	QUADS	CALVES,GLUTES,HAMSTRINGS,LOWER_BACK		
+Smith_Machine_Overhead_Shoulder_Press	Smith Machine Overhead Shoulder Press	Machine	FRONT_DELTS	TRICEPS_LATERAL		
+Smith_Machine_Pistol_Squat	Smith Machine Pistol Squat	Machine	QUADS	CALVES_LOWER,GLUTES,HAMSTRINGS		
+Smith_Machine_Reverse_Calf_Raises	Smith Machine Reverse Calf Raises	Machine	CALVES_UPPER	CALVES_LOWER		
+Smith_Machine_Squat	Smith Machine Squat	Machine	QUADS	CALVES_LOWER,GLUTES,HAMSTRINGS,LOWER_BACK		
 Smith_Machine_Stiff-Legged_Deadlift	Smith Machine Stiff-Legged Deadlift	Machine	HAMSTRINGS	GLUTES,LOWER_BACK		
 Smith_Machine_Upright_Row	Smith Machine Upright Row	Machine	TRAPS	BICEPS,UPPER_BACK,SIDE_DELTS		
-Smith_Single-Leg_Split_Squat	Smith Single-Leg Split Squat	Machine	QUADS	CALVES,GLUTES,HAMSTRINGS		
-Snatch	Snatch	Barbell	QUADS	BICEPS,GLUTES,HAMSTRINGS,LOWER_BACK,FRONT_DELTS,TRAPS,TRICEPS		
-Snatch_Balance	Snatch Balance	Barbell	QUADS	CALVES,GLUTES,HAMSTRINGS,FRONT_DELTS,TRICEPS		
-Snatch_Deadlift	Snatch Deadlift	Barbell	HAMSTRINGS	FOREARMS,GLUTES,LOWER_BACK,QUADS,TRAPS		
-Snatch_Pull	Snatch Pull	Barbell	HAMSTRINGS	CALVES,GLUTES,LOWER_BACK,QUADS,TRAPS		
-Snatch_Shrug	Snatch Shrug	Barbell	TRAPS	FOREARMS,SIDE_DELTS		
-Snatch_from_Blocks	Snatch from Blocks	Barbell	QUADS	CALVES,FOREARMS,GLUTES,HAMSTRINGS,LOWER_BACK,FRONT_DELTS,TRAPS,TRICEPS		
-Speed_Band_Overhead_Triceps	Speed Band Overhead Triceps	Band	TRICEPS			
-Speed_Box_Squat	Speed Box Squat	Barbell	QUADS	CALVES,GLUTES,HAMSTRINGS		
-Speed_Squats	Speed Squats	Barbell	QUADS	CALVES,GLUTES,HAMSTRINGS,LOWER_BACK		
+Smith_Single-Leg_Split_Squat	Smith Single-Leg Split Squat	Machine	QUADS	CALVES_LOWER,GLUTES,HAMSTRINGS		
+Snatch	Snatch	Barbell	QUADS	BICEPS,GLUTES,HAMSTRINGS,LOWER_BACK,FRONT_DELTS,TRAPS,TRICEPS_LATERAL		
+Snatch_Balance	Snatch Balance	Barbell	QUADS	CALVES_UPPER,CALVES_LOWER,GLUTES,HAMSTRINGS,FRONT_DELTS,TRICEPS_LATERAL		
+Snatch_Deadlift	Snatch Deadlift	Barbell	HAMSTRINGS	FOREARMS_INNER,GLUTES,LOWER_BACK,QUADS,TRAPS		
+Snatch_Pull	Snatch Pull	Barbell	HAMSTRINGS	CALVES_UPPER,CALVES_LOWER,GLUTES,LOWER_BACK,QUADS,TRAPS		
+Snatch_Shrug	Snatch Shrug	Barbell	TRAPS	FOREARMS_INNER,SIDE_DELTS		
+Snatch_from_Blocks	Snatch from Blocks	Barbell	QUADS	CALVES_UPPER,CALVES_LOWER,FOREARMS_INNER,GLUTES,HAMSTRINGS,LOWER_BACK,FRONT_DELTS,TRAPS,TRICEPS_LATERAL		
+Speed_Band_Overhead_Triceps	Speed Band Overhead Triceps	Band	TRICEPS_LONG	TRICEPS_LATERAL		
+Speed_Box_Squat	Speed Box Squat	Barbell	QUADS	CALVES_LOWER,GLUTES,HAMSTRINGS		
+Speed_Squats	Speed Squats	Barbell	QUADS	CALVES_LOWER,GLUTES,HAMSTRINGS,LOWER_BACK		
 Spell_Caster	Spell Caster	Dumbbell	ABS	GLUTES,FRONT_DELTS		
-Spider_Crawl	Spider Crawl	Bodyweight	ABS	CHEST,FRONT_DELTS,TRICEPS		
+Spider_Crawl	Spider Crawl	Bodyweight	ABS	CHEST,FRONT_DELTS,TRICEPS_LATERAL		
 Spider_Curl	Spider Curl	EZ bar	BICEPS			
-Split_Clean	Split Clean	Barbell	QUADS	CALVES,FOREARMS,GLUTES,HAMSTRINGS,LOWER_BACK,FRONT_DELTS,TRAPS		
-Split_Jerk	Split Jerk	Barbell	QUADS	GLUTES,HAMSTRINGS,FRONT_DELTS,TRICEPS		
-Split_Jump	Split Jump	Bodyweight	QUADS	CALVES,GLUTES,HAMSTRINGS		
-Split_Snatch	Split Snatch	Barbell	HAMSTRINGS	CALVES,FOREARMS,GLUTES,LOWER_BACK,QUADS,FRONT_DELTS,TRAPS,TRICEPS		
+Split_Clean	Split Clean	Barbell	QUADS	CALVES_UPPER,CALVES_LOWER,FOREARMS_INNER,GLUTES,HAMSTRINGS,LOWER_BACK,FRONT_DELTS,TRAPS		
+Split_Jerk	Split Jerk	Barbell	QUADS	GLUTES,HAMSTRINGS,FRONT_DELTS,TRICEPS_LATERAL		
+Split_Jump	Split Jump	Bodyweight	QUADS	CALVES_UPPER,CALVES_LOWER,GLUTES,HAMSTRINGS		
+Split_Snatch	Split Snatch	Barbell	HAMSTRINGS	CALVES_UPPER,CALVES_LOWER,FOREARMS_INNER,GLUTES,LOWER_BACK,QUADS,FRONT_DELTS,TRAPS,TRICEPS_LATERAL		
 Split_Squat_with_Dumbbells	Split Squat with Dumbbells	Dumbbell	QUADS	GLUTES,HAMSTRINGS	1	
-Split_Squats	Alternating Split Squat Jumps	Bodyweight	HAMSTRINGS	CALVES,GLUTES,QUADS		
-Squat_Jerk	Squat Jerk	Barbell	QUADS	CALVES,GLUTES,HAMSTRINGS,FRONT_DELTS,TRICEPS		
-Squat_with_Bands	Squat with Bands	Barbell	QUADS	ADDUCTORS,CALVES,GLUTES,HAMSTRINGS,LOWER_BACK		
-Squat_with_Chains	Squat with Chains	Barbell	QUADS	ADDUCTORS,CALVES,GLUTES,HAMSTRINGS,LOWER_BACK		
-Squat_with_Plate_Movers	Squat with Plate Movers	Barbell	QUADS	GLUTES,ADDUCTORS,CALVES,HAMSTRINGS		
-Squats_-_With_Bands	Squats - With Bands	Band	QUADS	CALVES,GLUTES,HAMSTRINGS,LOWER_BACK		
-Standing_Alternating_Dumbbell_Press	Standing Alternating Dumbbell Press	Dumbbell	FRONT_DELTS	TRICEPS		
-Standing_Barbell_Calf_Raise	Standing Barbell Calf Raise	Barbell	CALVES			
-Standing_Barbell_Press_Behind_Neck	Standing Barbell Press Behind Neck	Barbell	FRONT_DELTS	TRICEPS		
-Standing_Bent-Over_One-Arm_Dumbbell_Triceps_Extension	Standing Bent-Over One-Arm Dumbbell Triceps Extension	Dumbbell	TRICEPS	FRONT_DELTS		
-Standing_Bent-Over_Two-Arm_Dumbbell_Triceps_Extension	Standing Bent-Over Two-Arm Dumbbell Triceps Extension	Dumbbell	TRICEPS			
+Split_Squats	Alternating Split Squat Jumps	Bodyweight	HAMSTRINGS	CALVES_UPPER,CALVES_LOWER,GLUTES,QUADS		
+Squat_Jerk	Squat Jerk	Barbell	QUADS	CALVES_UPPER,CALVES_LOWER,GLUTES,HAMSTRINGS,FRONT_DELTS,TRICEPS_LATERAL		
+Squat_with_Bands	Squat with Bands	Barbell	QUADS	ADDUCTORS,CALVES_LOWER,GLUTES,HAMSTRINGS,LOWER_BACK		
+Squat_with_Chains	Squat with Chains	Barbell	QUADS	ADDUCTORS,CALVES_LOWER,GLUTES,HAMSTRINGS,LOWER_BACK		
+Squat_with_Plate_Movers	Squat with Plate Movers	Barbell	QUADS	GLUTES,ADDUCTORS,CALVES_LOWER,HAMSTRINGS		
+Squats_-_With_Bands	Squats - With Bands	Band	QUADS	CALVES_LOWER,GLUTES,HAMSTRINGS,LOWER_BACK		
+Standing_Alternating_Dumbbell_Press	Standing Alternating Dumbbell Press	Dumbbell	FRONT_DELTS	TRICEPS_LATERAL		
+Standing_Barbell_Calf_Raise	Standing Barbell Calf Raise	Barbell	CALVES_UPPER	CALVES_LOWER		
+Standing_Barbell_Press_Behind_Neck	Standing Barbell Press Behind Neck	Barbell	FRONT_DELTS	TRICEPS_LATERAL		
+Standing_Bent-Over_One-Arm_Dumbbell_Triceps_Extension	Standing Bent-Over One-Arm Dumbbell Triceps Extension	Dumbbell	TRICEPS_LATERAL	TRICEPS_LONG,FRONT_DELTS		
+Standing_Bent-Over_Two-Arm_Dumbbell_Triceps_Extension	Standing Bent-Over Two-Arm Dumbbell Triceps Extension	Dumbbell	TRICEPS_LATERAL	TRICEPS_LONG		
 Standing_Biceps_Cable_Curl	Standing Biceps Cable Curl	Cable	BICEPS			
-Standing_Bradford_Press	Standing Bradford Press	Barbell	FRONT_DELTS	TRICEPS		
-Standing_Cable_Chest_Press	Standing Cable Chest Press	Cable	CHEST	FRONT_DELTS,TRICEPS		
+Standing_Bradford_Press	Standing Bradford Press	Barbell	FRONT_DELTS	TRICEPS_LATERAL		
+Standing_Cable_Chest_Press	Standing Cable Chest Press	Cable	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
 Standing_Cable_Lift	Standing Cable Lift	Cable	ABS	FRONT_DELTS		
 Standing_Cable_Wood_Chop	Standing Cable Wood Chop	Cable	OBLIQUES	FRONT_DELTS		
-Standing_Calf_Raises	Standing Calf Raises	Machine	CALVES		1	
-Standing_Concentration_Curl	Standing Concentration Curl	Dumbbell	BICEPS	FOREARMS		
-Standing_Dumbbell_Calf_Raise	Standing Dumbbell Calf Raise	Dumbbell	CALVES			
-Standing_Dumbbell_Press	Standing Dumbbell Press	Dumbbell	FRONT_DELTS	TRICEPS		
-Standing_Dumbbell_Reverse_Curl	Standing Dumbbell Reverse Curl	Dumbbell	BICEPS	FOREARMS		
+Standing_Calf_Raises	Standing Calf Raises	Machine	CALVES_UPPER	CALVES_LOWER	1	
+Standing_Concentration_Curl	Standing Concentration Curl	Dumbbell	BICEPS	FOREARMS_INNER		
+Standing_Dumbbell_Calf_Raise	Standing Dumbbell Calf Raise	Dumbbell	CALVES_UPPER	CALVES_LOWER		
+Standing_Dumbbell_Press	Standing Dumbbell Press	Dumbbell	FRONT_DELTS	TRICEPS_LATERAL		
+Standing_Dumbbell_Reverse_Curl	Standing Dumbbell Reverse Curl	Dumbbell	BICEPS	FOREARMS_OUTER		
 Standing_Dumbbell_Straight-Arm_Front_Delt_Raise_Above_Head	Standing Dumbbell Straight-Arm Front Delt Raise Above Head	Dumbbell	FRONT_DELTS			
-Standing_Dumbbell_Triceps_Extension	Standing Dumbbell Triceps Extension	Dumbbell	TRICEPS			
+Standing_Dumbbell_Triceps_Extension	Standing Dumbbell Triceps Extension	Dumbbell	TRICEPS_LONG	TRICEPS_LATERAL		
 Standing_Dumbbell_Upright_Row	Standing Dumbbell Upright Row	Dumbbell	TRAPS	BICEPS,SIDE_DELTS		
 Standing_Front_Barbell_Raise_Over_Head	Standing Front Barbell Raise Over Head	Barbell	FRONT_DELTS			
 Standing_Inner-Biceps_Curl	Standing Inner-Biceps Curl	Dumbbell	BICEPS			
 Standing_Leg_Curl	Standing Leg Curl	Machine	HAMSTRINGS			
-Standing_Long_Jump	Standing Long Jump	Bodyweight	QUADS	CALVES,GLUTES,HAMSTRINGS		broad jump
-Standing_Low-Pulley_Deltoid_Raise	Standing Low-Pulley Deltoid Raise	Cable	SIDE_DELTS	FOREARMS		
-Standing_Low-Pulley_One-Arm_Triceps_Extension	Standing Low-Pulley One-Arm Triceps Extension	Cable	TRICEPS	CHEST,FRONT_DELTS		
-Standing_Military_Press	Standing Military Press	Barbell	FRONT_DELTS	TRICEPS	1	overhead press OHP barbell shoulder press strict press
-Standing_Olympic_Plate_Hand_Squeeze	Standing Olympic Plate Hand Squeeze		FOREARMS	BICEPS		
+Standing_Long_Jump	Standing Long Jump	Bodyweight	QUADS	CALVES_UPPER,CALVES_LOWER,GLUTES,HAMSTRINGS		broad jump
+Standing_Low-Pulley_Deltoid_Raise	Standing Low-Pulley Deltoid Raise	Cable	SIDE_DELTS	FOREARMS_INNER		
+Standing_Low-Pulley_One-Arm_Triceps_Extension	Standing Low-Pulley One-Arm Triceps Extension	Cable	TRICEPS_LONG	TRICEPS_LATERAL,CHEST,FRONT_DELTS		
+Standing_Military_Press	Standing Military Press	Barbell	FRONT_DELTS	TRICEPS_LATERAL	1	overhead press OHP barbell shoulder press strict press
+Standing_Olympic_Plate_Hand_Squeeze	Standing Olympic Plate Hand Squeeze		FOREARMS_INNER	BICEPS		
 Standing_One-Arm_Cable_Curl	Standing One-Arm Cable Curl	Cable	BICEPS			
 Standing_One-Arm_Dumbbell_Curl_Over_Incline_Bench	Standing One-Arm Dumbbell Curl Over Incline Bench	Dumbbell	BICEPS			
-Standing_One-Arm_Dumbbell_Triceps_Extension	Standing One-Arm Dumbbell Triceps Extension	Dumbbell	TRICEPS	CHEST,FRONT_DELTS		
-Standing_Overhead_Barbell_Triceps_Extension	Standing Overhead Barbell Triceps Extension	Barbell	TRICEPS	FRONT_DELTS		
-Standing_Palm-In_One-Arm_Dumbbell_Press	Standing Palm-In One-Arm Dumbbell Press	Dumbbell	FRONT_DELTS	TRICEPS		
-Standing_Palms-In_Dumbbell_Press	Standing Palms-In Dumbbell Press	Dumbbell	FRONT_DELTS	TRICEPS		
-Standing_Palms-Up_Barbell_Behind_The_Back_Wrist_Curl	Standing Palms-Up Barbell Behind The Back Wrist Curl	Barbell	FOREARMS			
+Standing_One-Arm_Dumbbell_Triceps_Extension	Standing One-Arm Dumbbell Triceps Extension	Dumbbell	TRICEPS_LONG	TRICEPS_LATERAL,CHEST,FRONT_DELTS		
+Standing_Overhead_Barbell_Triceps_Extension	Standing Overhead Barbell Triceps Extension	Barbell	TRICEPS_LONG	TRICEPS_LATERAL,FRONT_DELTS		
+Standing_Palm-In_One-Arm_Dumbbell_Press	Standing Palm-In One-Arm Dumbbell Press	Dumbbell	FRONT_DELTS	TRICEPS_LATERAL		
+Standing_Palms-In_Dumbbell_Press	Standing Palms-In Dumbbell Press	Dumbbell	FRONT_DELTS	TRICEPS_LATERAL		
+Standing_Palms-Up_Barbell_Behind_The_Back_Wrist_Curl	Standing Palms-Up Barbell Behind The Back Wrist Curl	Barbell	FOREARMS_INNER			
 Standing_Rope_Crunch	Standing Rope Crunch	Cable	ABS			
-Standing_Towel_Triceps_Extension	Standing Towel Triceps Extension	Bodyweight	TRICEPS			
+Standing_Towel_Triceps_Extension	Standing Towel Triceps Extension	Bodyweight	TRICEPS_LONG	TRICEPS_LATERAL		
 Standing_Two-Arm_Overhead_Throw	Standing Two-Arm Overhead Throw	Medicine ball	FRONT_DELTS	CHEST,LATS		
-Star_Jump	Star Jump	Bodyweight	QUADS	CALVES,GLUTES,HAMSTRINGS,FRONT_DELTS		
+Star_Jump	Star Jump	Bodyweight	QUADS	CALVES_UPPER,CALVES_LOWER,GLUTES,HAMSTRINGS,FRONT_DELTS		
 Step-up_with_Knee_Raise	Step-up with Knee Raise	Bodyweight	GLUTES	HAMSTRINGS,QUADS		
 Stiff-Legged_Barbell_Deadlift	Stiff-Legged Barbell Deadlift	Barbell	HAMSTRINGS	GLUTES,LOWER_BACK		
 Stiff-Legged_Dumbbell_Deadlift	Stiff-Legged Dumbbell Deadlift	Dumbbell	HAMSTRINGS	GLUTES,LOWER_BACK		
 Stiff_Leg_Barbell_Good_Morning	Stiff Leg Barbell Good Morning	Barbell	LOWER_BACK	GLUTES,HAMSTRINGS		
-Straight-Arm_Dumbbell_Pullover	Straight-Arm Dumbbell Pullover	Dumbbell	CHEST	LATS,FRONT_DELTS,TRICEPS		
+Straight-Arm_Dumbbell_Pullover	Straight-Arm Dumbbell Pullover	Dumbbell	CHEST	LATS,FRONT_DELTS,TRICEPS_LONG		
 Straight-Arm_Pulldown	Straight-Arm Pulldown	Cable	LATS		1	lat pushdown prayer cable pullover
 Straight_Bar_Bench_Mid_Rows	Straight Bar Bench Mid Rows	Barbell	UPPER_BACK	BICEPS,LATS		
 Straight_Raises_on_Incline_Bench	Straight Raises on Incline Bench	Barbell	FRONT_DELTS	TRAPS		
-Stride_Jump_Crossover	Stride Jump Crossover		QUADS	GLUTES,ADDUCTORS,CALVES,HAMSTRINGS		
-Sumo_Deadlift	Sumo Deadlift	Barbell	HAMSTRINGS	ADDUCTORS,FOREARMS,GLUTES,LOWER_BACK,UPPER_BACK,QUADS,TRAPS	1	
-Sumo_Deadlift_with_Bands	Sumo Deadlift with Bands	Barbell	HAMSTRINGS	ADDUCTORS,FOREARMS,GLUTES,LOWER_BACK,UPPER_BACK,QUADS,TRAPS		
-Sumo_Deadlift_with_Chains	Sumo Deadlift with Chains	Barbell	HAMSTRINGS	GLUTES,ADDUCTORS,FOREARMS,LOWER_BACK,UPPER_BACK,QUADS,TRAPS		
-Supine_Chest_Throw	Supine Chest Throw	Medicine ball	TRICEPS	CHEST,FRONT_DELTS		
+Stride_Jump_Crossover	Stride Jump Crossover		QUADS	GLUTES,ADDUCTORS,CALVES_UPPER,CALVES_LOWER,HAMSTRINGS		
+Sumo_Deadlift	Sumo Deadlift	Barbell	HAMSTRINGS	ADDUCTORS,FOREARMS_INNER,GLUTES,LOWER_BACK,UPPER_BACK,QUADS,TRAPS	1	
+Sumo_Deadlift_with_Bands	Sumo Deadlift with Bands	Barbell	HAMSTRINGS	ADDUCTORS,FOREARMS_INNER,GLUTES,LOWER_BACK,UPPER_BACK,QUADS,TRAPS		
+Sumo_Deadlift_with_Chains	Sumo Deadlift with Chains	Barbell	HAMSTRINGS	GLUTES,ADDUCTORS,FOREARMS_INNER,LOWER_BACK,UPPER_BACK,QUADS,TRAPS		
+Supine_Chest_Throw	Supine Chest Throw	Medicine ball	TRICEPS_LATERAL	CHEST,FRONT_DELTS		
 Supine_One-Arm_Overhead_Throw	Supine One-Arm Overhead Throw	Medicine ball	ABS	CHEST,LATS,FRONT_DELTS		
 Supine_Two-Arm_Overhead_Throw	Supine Two-Arm Overhead Throw	Medicine ball	ABS	CHEST,LATS,FRONT_DELTS		
 Suspended_Fallout	Suspended Fallout		ABS	CHEST,LOWER_BACK,FRONT_DELTS		
-Suspended_Push-Up	Suspended Push-Up		CHEST	FRONT_DELTS,TRICEPS		
+Suspended_Push-Up	Suspended Push-Up		CHEST	FRONT_DELTS,TRICEPS_LATERAL		
 Suspended_Reverse_Crunch	Suspended Reverse Crunch		ABS			
 Suspended_Row	Suspended Row		UPPER_BACK	BICEPS,LATS		
-Suspended_Split_Squat	Suspended Split Squat		QUADS	GLUTES,ADDUCTORS,CALVES,HAMSTRINGS		
-Svend_Press	Svend Press		CHEST	FOREARMS,FRONT_DELTS,TRICEPS		
+Suspended_Split_Squat	Suspended Split Squat		QUADS	GLUTES,ADDUCTORS,CALVES_LOWER,HAMSTRINGS		
+Svend_Press	Svend Press		CHEST	FOREARMS_INNER,FRONT_DELTS,TRICEPS_LATERAL		
 T-Bar_Row_with_Handle	T-Bar Row with Handle	Barbell	UPPER_BACK	BICEPS,LATS	1	
-Tate_Press	Tate Press	Dumbbell	TRICEPS	CHEST,FRONT_DELTS		
+Tate_Press	Tate Press	Dumbbell	TRICEPS_LATERAL	TRICEPS_LONG,CHEST,FRONT_DELTS		
 Thigh_Abductor	Thigh Abductor	Machine	GLUTES			hip abduction machine outer thigh
 Thigh_Adductor	Thigh Adductor	Machine	ADDUCTORS	GLUTES,HAMSTRINGS		hip adduction machine inner thigh
-Tire_Flip	Tire Flip		QUADS	CALVES,CHEST,FOREARMS,GLUTES,HAMSTRINGS,LOWER_BACK,FRONT_DELTS,TRAPS,TRICEPS		
+Tire_Flip	Tire Flip		QUADS	CALVES_UPPER,CALVES_LOWER,CHEST,FOREARMS_INNER,GLUTES,HAMSTRINGS,LOWER_BACK,FRONT_DELTS,TRAPS,TRICEPS_LATERAL		
 Trap_Bar_Deadlift	Trap Bar Deadlift		QUADS	GLUTES,HAMSTRINGS		hex bar
-Tricep_Dumbbell_Kickback	Tricep Dumbbell Kickback	Dumbbell	TRICEPS			triceps
-Triceps_Overhead_Extension_with_Rope	Triceps Overhead Extension with Rope	Cable	TRICEPS			
-Triceps_Pushdown	Triceps Pushdown	Cable	TRICEPS		1	tricep push down bar
-Triceps_Pushdown_-_Rope_Attachment	Triceps Pushdown - Rope Attachment	Cable	TRICEPS		1	tricep push down
-Triceps_Pushdown_-_V-Bar_Attachment	Triceps Pushdown - V-Bar Attachment	Cable	TRICEPS			
+Tricep_Dumbbell_Kickback	Tricep Dumbbell Kickback	Dumbbell	TRICEPS_LATERAL	TRICEPS_LONG		triceps
+Triceps_Overhead_Extension_with_Rope	Triceps Overhead Extension with Rope	Cable	TRICEPS_LONG	TRICEPS_LATERAL		
+Triceps_Pushdown	Triceps Pushdown	Cable	TRICEPS_LATERAL	TRICEPS_LONG	1	tricep push down bar
+Triceps_Pushdown_-_Rope_Attachment	Triceps Pushdown - Rope Attachment	Cable	TRICEPS_LATERAL	TRICEPS_LONG	1	tricep push down
+Triceps_Pushdown_-_V-Bar_Attachment	Triceps Pushdown - V-Bar Attachment	Cable	TRICEPS_LATERAL	TRICEPS_LONG		
 Tuck_Crunch	Tuck Crunch	Bodyweight	ABS			
 Two-Arm_Dumbbell_Preacher_Curl	Two-Arm Dumbbell Preacher Curl	Dumbbell	BICEPS			
-Two-Arm_Kettlebell_Clean	Two-Arm Kettlebell Clean	Kettlebell	FRONT_DELTS	CALVES,GLUTES,HAMSTRINGS,LOWER_BACK,TRAPS		
-Two-Arm_Kettlebell_Jerk	Two-Arm Kettlebell Jerk	Kettlebell	FRONT_DELTS	CALVES,QUADS,TRICEPS		
-Two-Arm_Kettlebell_Military_Press	Two-Arm Kettlebell Military Press	Kettlebell	FRONT_DELTS	TRICEPS		
+Two-Arm_Kettlebell_Clean	Two-Arm Kettlebell Clean	Kettlebell	FRONT_DELTS	CALVES_UPPER,CALVES_LOWER,GLUTES,HAMSTRINGS,LOWER_BACK,TRAPS		
+Two-Arm_Kettlebell_Jerk	Two-Arm Kettlebell Jerk	Kettlebell	FRONT_DELTS	CALVES_UPPER,CALVES_LOWER,QUADS,TRICEPS_LATERAL		
+Two-Arm_Kettlebell_Military_Press	Two-Arm Kettlebell Military Press	Kettlebell	FRONT_DELTS	TRICEPS_LATERAL		
 Two-Arm_Kettlebell_Row	Two-Arm Kettlebell Row	Kettlebell	UPPER_BACK	BICEPS,LATS		
 Underhand_Cable_Pulldowns	Underhand Cable Pulldowns	Cable	LATS	BICEPS,UPPER_BACK,REAR_DELTS		
 Upright_Barbell_Row	Upright Barbell Row	Barbell	SIDE_DELTS	TRAPS	1	
@@ -711,29 +711,29 @@ V-Bar_Pullup	V-Bar Pullup	Bodyweight	LATS	BICEPS,UPPER_BACK,REAR_DELTS
 Vertical_Swing	Vertical Swing	Dumbbell	HAMSTRINGS	GLUTES,QUADS,FRONT_DELTS		
 Weighted_Ball_Hyperextension	Weighted Ball Hyperextension	Exercise ball	LOWER_BACK	GLUTES,HAMSTRINGS,UPPER_BACK		
 Weighted_Ball_Side_Bend	Weighted Ball Side Bend	Exercise ball	OBLIQUES			
-Weighted_Bench_Dip	Weighted Bench Dip		TRICEPS	CHEST,FRONT_DELTS		
+Weighted_Bench_Dip	Weighted Bench Dip		TRICEPS_LATERAL	CHEST,FRONT_DELTS		
 Weighted_Crunches	Weighted Crunches	Medicine ball	ABS			
-Weighted_Jump_Squat	Weighted Jump Squat	Barbell	QUADS	CALVES,GLUTES,HAMSTRINGS,LOWER_BACK		
+Weighted_Jump_Squat	Weighted Jump Squat	Barbell	QUADS	CALVES_UPPER,CALVES_LOWER,GLUTES,HAMSTRINGS,LOWER_BACK		
 Weighted_Pull_Ups	Weighted Pull Ups		LATS	BICEPS,UPPER_BACK		
-Weighted_Sissy_Squat	Weighted Sissy Squat	Barbell	QUADS	CALVES,GLUTES,HAMSTRINGS		
+Weighted_Sissy_Squat	Weighted Sissy Squat	Barbell	QUADS	CALVES_LOWER,GLUTES,HAMSTRINGS		
 Weighted_Sit-Ups_-_With_Bands	Weighted Sit-Ups - With Bands		ABS			
-Weighted_Squat	Weighted Squat		QUADS	CALVES,GLUTES,HAMSTRINGS		
-Wide-Grip_Barbell_Bench_Press	Wide-Grip Barbell Bench Press	Barbell	CHEST	FRONT_DELTS,TRICEPS		
-Wide-Grip_Decline_Barbell_Bench_Press	Wide-Grip Decline Barbell Bench Press	Barbell	CHEST	FRONT_DELTS,TRICEPS		
-Wide-Grip_Decline_Barbell_Pullover	Wide-Grip Decline Barbell Pullover	Barbell	CHEST	FRONT_DELTS,TRICEPS		
+Weighted_Squat	Weighted Squat		QUADS	CALVES_LOWER,GLUTES,HAMSTRINGS		
+Wide-Grip_Barbell_Bench_Press	Wide-Grip Barbell Bench Press	Barbell	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
+Wide-Grip_Decline_Barbell_Bench_Press	Wide-Grip Decline Barbell Bench Press	Barbell	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
+Wide-Grip_Decline_Barbell_Pullover	Wide-Grip Decline Barbell Pullover	Barbell	CHEST	FRONT_DELTS,TRICEPS_LONG		
 Wide-Grip_Lat_Pulldown	Wide-Grip Lat Pulldown	Cable	LATS	BICEPS,UPPER_BACK,REAR_DELTS	1	lat pull down
 Wide-Grip_Pulldown_Behind_The_Neck	Wide-Grip Pulldown Behind The Neck	Cable	LATS	BICEPS,UPPER_BACK,REAR_DELTS		
 Wide-Grip_Rear_Pull-Up	Wide-Grip Rear Pull-Up	Bodyweight	LATS	BICEPS,UPPER_BACK,REAR_DELTS		
 Wide-Grip_Standing_Barbell_Curl	Wide-Grip Standing Barbell Curl	Barbell	BICEPS			
-Wide_Stance_Barbell_Squat	Wide Stance Barbell Squat	Barbell	QUADS	CALVES,GLUTES,HAMSTRINGS,LOWER_BACK		
+Wide_Stance_Barbell_Squat	Wide Stance Barbell Squat	Barbell	QUADS	CALVES_LOWER,GLUTES,HAMSTRINGS,LOWER_BACK		
 Wide_Stance_Stiff_Legs	Wide Stance Stiff Legs	Barbell	HAMSTRINGS	ADDUCTORS,GLUTES,LOWER_BACK		
 Wind_Sprints	Alternating Hanging Knee Raises	Bodyweight	ABS			
-Wrist_Roller	Wrist Roller		FOREARMS	FRONT_DELTS		
-Wrist_Rotations_with_Straight_Bar	Wrist Rotations with Straight Bar	Barbell	FOREARMS			
-Yoke_Walk	Yoke Walk		QUADS	ABS,GLUTES,ADDUCTORS,CALVES,HAMSTRINGS,LOWER_BACK		
-Zercher_Squats	Zercher Squats	Barbell	QUADS	CALVES,GLUTES,HAMSTRINGS		
-Zottman_Curl	Zottman Curl	Dumbbell	BICEPS	FOREARMS		
-Zottman_Preacher_Curl	Zottman Preacher Curl	Dumbbell	BICEPS	FOREARMS		
+Wrist_Roller	Wrist Roller		FOREARMS_INNER,FOREARMS_OUTER	FRONT_DELTS		
+Wrist_Rotations_with_Straight_Bar	Wrist Rotations with Straight Bar	Barbell	FOREARMS_INNER,FOREARMS_OUTER			
+Yoke_Walk	Yoke Walk		QUADS	ABS,GLUTES,ADDUCTORS,CALVES_UPPER,CALVES_LOWER,HAMSTRINGS,LOWER_BACK		
+Zercher_Squats	Zercher Squats	Barbell	QUADS	CALVES_LOWER,GLUTES,HAMSTRINGS		
+Zottman_Curl	Zottman Curl	Dumbbell	BICEPS	FOREARMS_INNER,FOREARMS_OUTER		
+Zottman_Preacher_Curl	Zottman Preacher Curl	Dumbbell	BICEPS	FOREARMS_INNER,FOREARMS_OUTER		
 rm-bulgarian-split-squat	Bulgarian Split Squat	Dumbbell	QUADS,GLUTES	HAMSTRINGS,ADDUCTORS	1	rear foot elevated split squat RFESS
 rm-bulgarian-split-squat-with-barbell	Bulgarian Split Squat with Barbell	Barbell	QUADS,GLUTES	HAMSTRINGS,ADDUCTORS		rear foot elevated
 rm-bodyweight-bulgarian-split-squat	Bodyweight Bulgarian Split Squat	Bodyweight	QUADS,GLUTES	HAMSTRINGS,ADDUCTORS		
@@ -788,11 +788,11 @@ rm-step-down	Step-Down	Bodyweight	QUADS	GLUTES
 rm-poliquin-step-up	Poliquin Step-Up	Dumbbell	QUADS	GLUTES		
 rm-lateral-step-up	Lateral Step-Up	Dumbbell	QUADS,GLUTES	ADDUCTORS		
 rm-bodyweight-step-up	Bodyweight Step-Up	Bodyweight	QUADS,GLUTES	HAMSTRINGS		
-rm-single-leg-lying-leg-curl	Single-Leg Lying Leg Curl	Machine	HAMSTRINGS	CALVES		one leg
-rm-single-leg-seated-leg-curl	Single-Leg Seated Leg Curl	Machine	HAMSTRINGS	CALVES		one leg
-rm-dumbbell-leg-curl	Dumbbell Leg Curl	Dumbbell	HAMSTRINGS	CALVES		
-rm-cable-leg-curl	Cable Leg Curl	Cable	HAMSTRINGS	CALVES		
-rm-nordic-hamstring-curl	Nordic Hamstring Curl	Bodyweight	HAMSTRINGS	GLUTES,CALVES		nordics
+rm-single-leg-lying-leg-curl	Single-Leg Lying Leg Curl	Machine	HAMSTRINGS	CALVES_UPPER		one leg
+rm-single-leg-seated-leg-curl	Single-Leg Seated Leg Curl	Machine	HAMSTRINGS	CALVES_UPPER		one leg
+rm-dumbbell-leg-curl	Dumbbell Leg Curl	Dumbbell	HAMSTRINGS	CALVES_UPPER		
+rm-cable-leg-curl	Cable Leg Curl	Cable	HAMSTRINGS	CALVES_UPPER		
+rm-nordic-hamstring-curl	Nordic Hamstring Curl	Bodyweight	HAMSTRINGS	GLUTES,CALVES_UPPER		nordics
 rm-sliding-leg-curl	Sliding Leg Curl	Bodyweight	HAMSTRINGS	GLUTES		
 rm-dumbbell-romanian-deadlift	Dumbbell Romanian Deadlift	Dumbbell	HAMSTRINGS,GLUTES	LOWER_BACK,ADDUCTORS	1	RDL
 rm-single-leg-romanian-deadlift	Single-Leg Romanian Deadlift	Dumbbell	HAMSTRINGS,GLUTES	LOWER_BACK,ADDUCTORS		RDL one leg
@@ -802,13 +802,13 @@ rm-cable-romanian-deadlift	Cable Romanian Deadlift	Cable	HAMSTRINGS,GLUTES	LOWER
 rm-kettlebell-romanian-deadlift	Kettlebell Romanian Deadlift	Kettlebell	HAMSTRINGS,GLUTES	LOWER_BACK,ADDUCTORS		RDL
 rm-landmine-romanian-deadlift	Landmine Romanian Deadlift	Barbell	HAMSTRINGS,GLUTES	LOWER_BACK		RDL
 rm-trap-bar-romanian-deadlift	Trap Bar Romanian Deadlift	Barbell	HAMSTRINGS,GLUTES	LOWER_BACK,TRAPS		RDL
-rm-snatch-grip-deadlift	Snatch-Grip Deadlift	Barbell	HAMSTRINGS,GLUTES,UPPER_BACK	LOWER_BACK,TRAPS,FOREARMS		
-rm-pause-deadlift	Pause Deadlift	Barbell	HAMSTRINGS,GLUTES,LOWER_BACK	QUADS,TRAPS,FOREARMS		
-rm-block-pull	Block Pull	Barbell	GLUTES,LOWER_BACK	HAMSTRINGS,TRAPS,FOREARMS		
-rm-dumbbell-deadlift	Dumbbell Deadlift	Dumbbell	HAMSTRINGS,GLUTES	LOWER_BACK,QUADS,FOREARMS		
+rm-snatch-grip-deadlift	Snatch-Grip Deadlift	Barbell	HAMSTRINGS,GLUTES,UPPER_BACK	LOWER_BACK,TRAPS,FOREARMS_INNER		
+rm-pause-deadlift	Pause Deadlift	Barbell	HAMSTRINGS,GLUTES,LOWER_BACK	QUADS,TRAPS,FOREARMS_INNER		
+rm-block-pull	Block Pull	Barbell	GLUTES,LOWER_BACK	HAMSTRINGS,TRAPS,FOREARMS_INNER		
+rm-dumbbell-deadlift	Dumbbell Deadlift	Dumbbell	HAMSTRINGS,GLUTES	LOWER_BACK,QUADS,FOREARMS_INNER		
 rm-dumbbell-sumo-deadlift	Dumbbell Sumo Deadlift	Dumbbell	ADDUCTORS,GLUTES	HAMSTRINGS,QUADS,LOWER_BACK		
 rm-kettlebell-deadlift	Kettlebell Deadlift	Kettlebell	HAMSTRINGS,GLUTES	LOWER_BACK,QUADS		
-rm-suitcase-deadlift	Suitcase Deadlift	Dumbbell	GLUTES,OBLIQUES	HAMSTRINGS,FOREARMS		
+rm-suitcase-deadlift	Suitcase Deadlift	Dumbbell	GLUTES,OBLIQUES	HAMSTRINGS,FOREARMS_INNER		
 rm-kettlebell-swing	Kettlebell Swing	Kettlebell	GLUTES,HAMSTRINGS	LOWER_BACK,FRONT_DELTS	1	two-arm swing
 rm-weighted-45-degree-back-extension	Weighted 45-Degree Back Extension		LOWER_BACK,GLUTES	HAMSTRINGS		hyperextension
 rm-glute-focused-back-extension	Glute-Focused Back Extension	Bodyweight	GLUTES	HAMSTRINGS,LOWER_BACK		
@@ -835,45 +835,45 @@ rm-fire-hydrant	Fire Hydrant	Bodyweight	GLUTES
 rm-donkey-kick	Donkey Kick	Bodyweight	GLUTES	HAMSTRINGS		
 rm-copenhagen-plank	Copenhagen Plank	Bodyweight	ADDUCTORS	OBLIQUES		
 rm-side-lying-hip-adduction	Side-Lying Hip Adduction	Bodyweight	ADDUCTORS			
-rm-leg-press-calf-raise-one-leg	Leg Press Calf Raise, One Leg	Machine	CALVES			
-rm-single-leg-calf-raise	Single-Leg Calf Raise	Bodyweight	CALVES			
-rm-bodyweight-calf-raise	Bodyweight Calf Raise	Bodyweight	CALVES			
-rm-standing-machine-calf-raise-one-leg	Standing Machine Calf Raise, One Leg	Machine	CALVES			
-rm-seated-dumbbell-calf-raise	Seated Dumbbell Calf Raise	Dumbbell	CALVES			
-rm-hack-squat-calf-raise	Hack Squat Calf Raise	Machine	CALVES			
+rm-leg-press-calf-raise-one-leg	Leg Press Calf Raise, One Leg	Machine	CALVES_UPPER	CALVES_LOWER		
+rm-single-leg-calf-raise	Single-Leg Calf Raise	Bodyweight	CALVES_UPPER	CALVES_LOWER		
+rm-bodyweight-calf-raise	Bodyweight Calf Raise	Bodyweight	CALVES_UPPER	CALVES_LOWER		
+rm-standing-machine-calf-raise-one-leg	Standing Machine Calf Raise, One Leg	Machine	CALVES_UPPER	CALVES_LOWER		
+rm-seated-dumbbell-calf-raise	Seated Dumbbell Calf Raise	Dumbbell	CALVES_LOWER			
+rm-hack-squat-calf-raise	Hack Squat Calf Raise	Machine	CALVES_UPPER	CALVES_LOWER		
 rm-single-arm-machine-chest-fly	Single-Arm Machine Chest Fly	Machine	CHEST	FRONT_DELTS		
 rm-high-to-low-cable-fly	High-to-Low Cable Fly	Cable	CHEST	FRONT_DELTS	1	lower chest
 rm-low-to-high-cable-fly	Low-to-High Cable Fly	Cable	CHEST	FRONT_DELTS	1	upper chest
 rm-mid-cable-fly	Mid Cable Fly	Cable	CHEST	FRONT_DELTS		standing
 rm-seated-cable-fly	Seated Cable Fly	Cable	CHEST	FRONT_DELTS		
-rm-incline-machine-chest-press	Incline Machine Chest Press	Machine	CHEST	FRONT_DELTS,TRICEPS	1	
-rm-decline-machine-chest-press	Decline Machine Chest Press	Machine	CHEST	FRONT_DELTS,TRICEPS		
-rm-single-arm-machine-chest-press	Single-Arm Machine Chest Press	Machine	CHEST	FRONT_DELTS,TRICEPS		
-rm-seated-cable-chest-press	Seated Cable Chest Press	Cable	CHEST	FRONT_DELTS,TRICEPS		
-rm-single-arm-cable-chest-press	Single-Arm Cable Chest Press	Cable	CHEST	FRONT_DELTS,TRICEPS,OBLIQUES		
-rm-low-incline-dumbbell-press	Low-Incline Dumbbell Press	Dumbbell	CHEST	FRONT_DELTS,TRICEPS		
-rm-low-incline-barbell-press	Low-Incline Barbell Press	Barbell	CHEST	FRONT_DELTS,TRICEPS		
-rm-neutral-grip-incline-dumbbell-press	Neutral-Grip Incline Dumbbell Press	Dumbbell	CHEST	FRONT_DELTS,TRICEPS		
-rm-squeeze-press	Squeeze Press	Dumbbell	CHEST	TRICEPS,FRONT_DELTS		hex press
-rm-pause-bench-press	Pause Bench Press	Barbell	CHEST	FRONT_DELTS,TRICEPS		
-rm-spoto-press	Spoto Press	Barbell	CHEST	FRONT_DELTS,TRICEPS		
-rm-larsen-press	Larsen Press	Barbell	CHEST	FRONT_DELTS,TRICEPS		
-rm-tempo-bench-press	Tempo Bench Press	Barbell	CHEST	FRONT_DELTS,TRICEPS		
-rm-dumbbell-fly-press	Dumbbell Fly Press	Dumbbell	CHEST	FRONT_DELTS,TRICEPS		
-rm-machine-pullover	Machine Pullover	Machine	LATS	CHEST,TRICEPS		
-rm-weighted-dip	Weighted Dip		CHEST,TRICEPS	FRONT_DELTS	1	
-rm-assisted-dip	Assisted Dip	Machine	CHEST,TRICEPS	FRONT_DELTS		
-rm-deficit-push-up	Deficit Push-Up	Bodyweight	CHEST	FRONT_DELTS,TRICEPS		
-rm-weighted-push-up	Weighted Push-Up		CHEST	FRONT_DELTS,TRICEPS		
-rm-banded-push-up	Banded Push-Up	Band	CHEST	FRONT_DELTS,TRICEPS		
-rm-knee-push-up	Knee Push-Up	Bodyweight	CHEST	FRONT_DELTS,TRICEPS		
-rm-diamond-push-up	Diamond Push-Up	Bodyweight	TRICEPS	CHEST,FRONT_DELTS		
-rm-archer-push-up	Archer Push-Up	Bodyweight	CHEST	FRONT_DELTS,TRICEPS		
-rm-pike-push-up	Pike Push-Up	Bodyweight	FRONT_DELTS	TRICEPS,CHEST		
-rm-pseudo-planche-push-up	Pseudo Planche Push-Up	Bodyweight	CHEST,FRONT_DELTS	TRICEPS		
-rm-ring-push-up	Ring Push-Up		CHEST	FRONT_DELTS,TRICEPS,ABS		
+rm-incline-machine-chest-press	Incline Machine Chest Press	Machine	CHEST	FRONT_DELTS,TRICEPS_LATERAL	1	
+rm-decline-machine-chest-press	Decline Machine Chest Press	Machine	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
+rm-single-arm-machine-chest-press	Single-Arm Machine Chest Press	Machine	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
+rm-seated-cable-chest-press	Seated Cable Chest Press	Cable	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
+rm-single-arm-cable-chest-press	Single-Arm Cable Chest Press	Cable	CHEST	FRONT_DELTS,TRICEPS_LATERAL,OBLIQUES		
+rm-low-incline-dumbbell-press	Low-Incline Dumbbell Press	Dumbbell	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
+rm-low-incline-barbell-press	Low-Incline Barbell Press	Barbell	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
+rm-neutral-grip-incline-dumbbell-press	Neutral-Grip Incline Dumbbell Press	Dumbbell	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
+rm-squeeze-press	Squeeze Press	Dumbbell	CHEST	TRICEPS_LATERAL,FRONT_DELTS		hex press
+rm-pause-bench-press	Pause Bench Press	Barbell	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
+rm-spoto-press	Spoto Press	Barbell	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
+rm-larsen-press	Larsen Press	Barbell	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
+rm-tempo-bench-press	Tempo Bench Press	Barbell	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
+rm-dumbbell-fly-press	Dumbbell Fly Press	Dumbbell	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
+rm-machine-pullover	Machine Pullover	Machine	LATS	CHEST,TRICEPS_LONG		
+rm-weighted-dip	Weighted Dip		CHEST,TRICEPS_LATERAL	FRONT_DELTS	1	
+rm-assisted-dip	Assisted Dip	Machine	CHEST,TRICEPS_LATERAL	FRONT_DELTS		
+rm-deficit-push-up	Deficit Push-Up	Bodyweight	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
+rm-weighted-push-up	Weighted Push-Up		CHEST	FRONT_DELTS,TRICEPS_LATERAL		
+rm-banded-push-up	Banded Push-Up	Band	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
+rm-knee-push-up	Knee Push-Up	Bodyweight	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
+rm-diamond-push-up	Diamond Push-Up	Bodyweight	TRICEPS_LATERAL	CHEST,FRONT_DELTS		
+rm-archer-push-up	Archer Push-Up	Bodyweight	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
+rm-pike-push-up	Pike Push-Up	Bodyweight	FRONT_DELTS	TRICEPS_LATERAL,CHEST		
+rm-pseudo-planche-push-up	Pseudo Planche Push-Up	Bodyweight	CHEST,FRONT_DELTS	TRICEPS_LATERAL		
+rm-ring-push-up	Ring Push-Up		CHEST	FRONT_DELTS,TRICEPS_LATERAL,ABS		
 rm-ring-fly	Ring Fly		CHEST	FRONT_DELTS,ABS		
-rm-landmine-chest-press	Landmine Chest Press	Barbell	CHEST	FRONT_DELTS,TRICEPS		
+rm-landmine-chest-press	Landmine Chest Press	Barbell	CHEST	FRONT_DELTS,TRICEPS_LATERAL		
 rm-plate-press-out	Plate Press Out		CHEST	FRONT_DELTS		
 rm-pendlay-row	Pendlay Row	Barbell	UPPER_BACK,LATS	BICEPS,REAR_DELTS,LOWER_BACK	1	
 rm-yates-row	Yates Row	Barbell	UPPER_BACK,LATS	BICEPS,TRAPS		
@@ -891,7 +891,7 @@ rm-standing-cable-row	Standing Cable Row	Cable	UPPER_BACK,LATS	BICEPS,REAR_DELTS
 rm-meadows-row	Meadows Row	Barbell	LATS,UPPER_BACK	BICEPS,REAR_DELTS		landmine
 rm-landmine-row	Landmine Row	Barbell	UPPER_BACK,LATS	BICEPS,REAR_DELTS		
 rm-helms-row	Helms Row	Dumbbell	UPPER_BACK	LATS,BICEPS,REAR_DELTS		
-rm-kroc-row	Kroc Row	Dumbbell	LATS,UPPER_BACK	BICEPS,TRAPS,FOREARMS		
+rm-kroc-row	Kroc Row	Dumbbell	LATS,UPPER_BACK	BICEPS,TRAPS,FOREARMS_INNER		
 rm-smith-machine-row-underhand	Smith Machine Row, Underhand	Machine	LATS,UPPER_BACK	BICEPS		
 rm-trap-bar-row	Trap Bar Row	Barbell	UPPER_BACK,LATS	BICEPS,TRAPS		
 rm-gorilla-row	Gorilla Row	Kettlebell	LATS,UPPER_BACK	BICEPS		
@@ -903,8 +903,8 @@ rm-plate-loaded-lat-pulldown	Plate-Loaded Lat Pulldown	Machine	LATS	BICEPS,UPPER
 rm-single-arm-half-kneeling-pulldown	Single-Arm Half-Kneeling Pulldown	Cable	LATS	BICEPS,UPPER_BACK		
 rm-kneeling-lat-pulldown	Kneeling Lat Pulldown	Cable	LATS	BICEPS,UPPER_BACK		
 rm-banded-lat-pulldown	Banded Lat Pulldown	Band	LATS	BICEPS,UPPER_BACK		
-rm-single-arm-lat-pullover	Single-Arm Lat Pullover	Cable	LATS	TRICEPS		
-rm-neutral-grip-pull-up	Neutral-Grip Pull-Up	Bodyweight	LATS	BICEPS,UPPER_BACK,FOREARMS		
+rm-single-arm-lat-pullover	Single-Arm Lat Pullover	Cable	LATS	TRICEPS_LONG		
+rm-neutral-grip-pull-up	Neutral-Grip Pull-Up	Bodyweight	LATS	BICEPS,UPPER_BACK,FOREARMS_INNER		
 rm-wide-grip-pull-up	Wide-Grip Pull-Up	Bodyweight	LATS	BICEPS,UPPER_BACK		
 rm-weighted-chin-up	Weighted Chin-Up		LATS,BICEPS	UPPER_BACK		
 rm-assisted-pull-up-machine	Assisted Pull-Up Machine	Machine	LATS	BICEPS,UPPER_BACK	1	
@@ -913,23 +913,23 @@ rm-negative-pull-up	Negative Pull-Up	Bodyweight	LATS	BICEPS,UPPER_BACK
 rm-archer-pull-up	Archer Pull-Up	Bodyweight	LATS	BICEPS,UPPER_BACK		
 rm-ring-pull-up	Ring Pull-Up		LATS	BICEPS,UPPER_BACK		
 rm-chest-to-bar-pull-up	Chest-to-Bar Pull-Up	Bodyweight	LATS,UPPER_BACK	BICEPS		
-rm-dead-hang	Dead Hang	Bodyweight	FOREARMS	LATS		
-rm-active-hang	Active Hang	Bodyweight	LATS	FOREARMS,UPPER_BACK		
+rm-dead-hang	Dead Hang	Bodyweight	FOREARMS_INNER	LATS		
+rm-active-hang	Active Hang	Bodyweight	LATS	FOREARMS_INNER,UPPER_BACK		
 rm-front-lever-row	Front Lever Row	Bodyweight	LATS,UPPER_BACK	BICEPS,ABS		
 rm-kelso-shrug	Kelso Shrug	Dumbbell	UPPER_BACK,TRAPS			
 rm-cable-shrug-one-arm	Cable Shrug, One Arm	Cable	TRAPS			
-rm-trap-bar-shrug	Trap Bar Shrug	Barbell	TRAPS	FOREARMS		
-rm-smith-machine-shrug	Smith Machine Shrug	Machine	TRAPS	FOREARMS		
+rm-trap-bar-shrug	Trap Bar Shrug	Barbell	TRAPS	FOREARMS_INNER		
+rm-smith-machine-shrug	Smith Machine Shrug	Machine	TRAPS	FOREARMS_INNER		
 rm-superman-hold	Superman Hold	Bodyweight	LOWER_BACK	GLUTES,UPPER_BACK		
 rm-bird-dog	Bird Dog	Bodyweight	LOWER_BACK	GLUTES,ABS		
-rm-seated-barbell-overhead-press	Seated Barbell Overhead Press	Barbell	FRONT_DELTS	TRICEPS,SIDE_DELTS		military press OHP
-rm-dumbbell-overhead-press-one-arm	Dumbbell Overhead Press, One Arm	Dumbbell	FRONT_DELTS	TRICEPS,SIDE_DELTS,OBLIQUES		
-rm-z-press	Z Press	Barbell	FRONT_DELTS	TRICEPS,ABS		
-rm-dumbbell-z-press	Dumbbell Z Press	Dumbbell	FRONT_DELTS	TRICEPS,ABS		
-rm-landmine-press	Landmine Press	Barbell	FRONT_DELTS	CHEST,TRICEPS	1	
-rm-half-kneeling-landmine-press	Half-Kneeling Landmine Press	Barbell	FRONT_DELTS	CHEST,TRICEPS,OBLIQUES		
-rm-viking-press	Viking Press	Machine	FRONT_DELTS	TRICEPS,SIDE_DELTS		
-rm-single-arm-machine-shoulder-press	Single-Arm Machine Shoulder Press	Machine	FRONT_DELTS	TRICEPS,SIDE_DELTS		
+rm-seated-barbell-overhead-press	Seated Barbell Overhead Press	Barbell	FRONT_DELTS	TRICEPS_LATERAL,SIDE_DELTS		military press OHP
+rm-dumbbell-overhead-press-one-arm	Dumbbell Overhead Press, One Arm	Dumbbell	FRONT_DELTS	TRICEPS_LATERAL,SIDE_DELTS,OBLIQUES		
+rm-z-press	Z Press	Barbell	FRONT_DELTS	TRICEPS_LATERAL,ABS		
+rm-dumbbell-z-press	Dumbbell Z Press	Dumbbell	FRONT_DELTS	TRICEPS_LATERAL,ABS		
+rm-landmine-press	Landmine Press	Barbell	FRONT_DELTS	CHEST,TRICEPS_LATERAL	1	
+rm-half-kneeling-landmine-press	Half-Kneeling Landmine Press	Barbell	FRONT_DELTS	CHEST,TRICEPS_LATERAL,OBLIQUES		
+rm-viking-press	Viking Press	Machine	FRONT_DELTS	TRICEPS_LATERAL,SIDE_DELTS		
+rm-single-arm-machine-shoulder-press	Single-Arm Machine Shoulder Press	Machine	FRONT_DELTS	TRICEPS_LATERAL,SIDE_DELTS		
 rm-machine-lateral-raise	Machine Lateral Raise	Machine	SIDE_DELTS	TRAPS	1	side delt raise
 rm-cable-lateral-raise	Cable Lateral Raise	Cable	SIDE_DELTS	TRAPS	1	side delt raise one arm
 rm-behind-the-back-cable-lateral-raise	Behind-the-Back Cable Lateral Raise	Cable	SIDE_DELTS	TRAPS		side delt
@@ -951,53 +951,53 @@ rm-cable-front-raise-rope	Cable Front Raise, Rope	Cable	FRONT_DELTS	SIDE_DELTS
 rm-cable-upright-row-wide-grip	Cable Upright Row, Wide Grip	Cable	SIDE_DELTS	TRAPS,BICEPS		
 rm-dumbbell-cuban-rotation	Dumbbell Cuban Rotation	Dumbbell	REAR_DELTS	TRAPS		
 rm-scapular-push-up	Scapular Push-Up	Bodyweight	CHEST	FRONT_DELTS		
-rm-wall-walk	Wall Walk	Bodyweight	FRONT_DELTS	TRICEPS,ABS		
-rm-handstand-hold	Handstand Hold	Bodyweight	FRONT_DELTS	TRICEPS,TRAPS,ABS		
+rm-wall-walk	Wall Walk	Bodyweight	FRONT_DELTS	TRICEPS_LATERAL,ABS		
+rm-handstand-hold	Handstand Hold	Bodyweight	FRONT_DELTS	TRICEPS_LATERAL,TRAPS,ABS		
 rm-wall-slide	Wall Slide	Bodyweight	UPPER_BACK	REAR_DELTS,TRAPS		
-rm-cable-curl-ez-bar	Cable Curl, EZ Bar	Cable	BICEPS	FOREARMS		
-rm-bayesian-cable-curl	Bayesian Cable Curl	Cable	BICEPS	FOREARMS	1	behind the back
+rm-cable-curl-ez-bar	Cable Curl, EZ Bar	Cable	BICEPS	FOREARMS_INNER		
+rm-bayesian-cable-curl	Bayesian Cable Curl	Cable	BICEPS	FOREARMS_INNER	1	behind the back
 rm-single-arm-cable-curl-high-pulley	Single-Arm Cable Curl, High Pulley	Cable	BICEPS			
-rm-cable-rope-hammer-curl-one-arm	Cable Rope Hammer Curl, One Arm	Cable	BICEPS,FOREARMS			
-rm-preacher-curl-ez-bar	Preacher Curl, EZ Bar	EZ bar	BICEPS	FOREARMS	1	
+rm-cable-rope-hammer-curl-one-arm	Cable Rope Hammer Curl, One Arm	Cable	BICEPS,FOREARMS_OUTER			
+rm-preacher-curl-ez-bar	Preacher Curl, EZ Bar	EZ bar	BICEPS	FOREARMS_INNER	1	
 rm-preacher-curl-machine-one-arm	Preacher Curl Machine, One Arm	Machine	BICEPS			
 rm-smith-machine-drag-curl	Smith Machine Drag Curl	Machine	BICEPS			
 rm-dumbbell-spider-curl	Dumbbell Spider Curl	Dumbbell	BICEPS			
 rm-lying-cable-curl-rope	Lying Cable Curl, Rope	Cable	BICEPS			
-rm-banded-curl	Banded Curl	Band	BICEPS	FOREARMS		
-rm-cheat-curl	Cheat Curl	Barbell	BICEPS	FOREARMS,FRONT_DELTS		
-rm-21s-curl	21s Curl	Barbell	BICEPS	FOREARMS		
+rm-banded-curl	Banded Curl	Band	BICEPS	FOREARMS_INNER		
+rm-cheat-curl	Cheat Curl	Barbell	BICEPS	FOREARMS_INNER,FRONT_DELTS		
+rm-21s-curl	21s Curl	Barbell	BICEPS	FOREARMS_INNER		
 rm-waiter-curl	Waiter Curl	Dumbbell	BICEPS			
-rm-reverse-ez-bar-curl	Reverse EZ-Bar Curl	EZ bar	FOREARMS	BICEPS		
-rm-towel-pull-up	Towel Pull-Up	Bodyweight	FOREARMS,LATS	BICEPS		
-rm-plate-curl	Plate Curl		BICEPS	FOREARMS		
+rm-reverse-ez-bar-curl	Reverse EZ-Bar Curl	EZ bar	FOREARMS_OUTER	BICEPS		
+rm-towel-pull-up	Towel Pull-Up	Bodyweight	FOREARMS_INNER,LATS	BICEPS		
+rm-plate-curl	Plate Curl		BICEPS	FOREARMS_INNER		
 rm-bodyweight-biceps-curl-on-rings	Bodyweight Biceps Curl on Rings		BICEPS	ABS		
-rm-single-arm-triceps-pushdown	Single-Arm Triceps Pushdown	Cable	TRICEPS		1	
-rm-cross-cable-triceps-extension	Cross-Cable Triceps Extension	Cable	TRICEPS		1	cross body
-rm-overhead-cable-triceps-extension-one-arm	Overhead Cable Triceps Extension, One Arm	Cable	TRICEPS			
-rm-overhead-cable-triceps-extension-bar	Overhead Cable Triceps Extension, Bar	Cable	TRICEPS			katana
-rm-dumbbell-skullcrusher	Dumbbell Skullcrusher	Dumbbell	TRICEPS			
-rm-incline-skullcrusher	Incline Skullcrusher	EZ bar	TRICEPS			
-rm-overhead-ez-bar-extension	Overhead EZ-Bar Extension	EZ bar	TRICEPS			french press
-rm-triceps-press-machine	Triceps Press Machine	Machine	TRICEPS	CHEST		seated dip machine
-rm-cable-triceps-kickback	Cable Triceps Kickback	Cable	TRICEPS			
-rm-banded-triceps-pushdown	Banded Triceps Pushdown	Band	TRICEPS			
-rm-smith-machine-jm-press	Smith Machine JM Press	Machine	TRICEPS	CHEST		
-rm-dumbbell-close-grip-press-on-floor	Dumbbell Close-Grip Press on Floor	Dumbbell	TRICEPS	CHEST		
-rm-pjr-pullover	PJR Pullover	Dumbbell	TRICEPS	LATS		
-rm-rolling-triceps-extension	Rolling Triceps Extension	Dumbbell	TRICEPS			
-rm-bodyweight-skullcrusher	Bodyweight Skullcrusher	Bodyweight	TRICEPS	ABS		
-rm-behind-the-back-cable-wrist-curl	Behind-the-Back Cable Wrist Curl	Cable	FOREARMS			
-rm-dumbbell-wrist-extension	Dumbbell Wrist Extension	Dumbbell	FOREARMS			
-rm-hand-gripper	Hand Gripper		FOREARMS			
-rm-dumbbell-hold	Dumbbell Hold	Dumbbell	FOREARMS	TRAPS		
-rm-reverse-wrist-curl-cable	Reverse Wrist Curl, Cable	Cable	FOREARMS			
+rm-single-arm-triceps-pushdown	Single-Arm Triceps Pushdown	Cable	TRICEPS_LATERAL	TRICEPS_LONG	1	
+rm-cross-cable-triceps-extension	Cross-Cable Triceps Extension	Cable	TRICEPS_LATERAL	TRICEPS_LONG	1	cross body
+rm-overhead-cable-triceps-extension-one-arm	Overhead Cable Triceps Extension, One Arm	Cable	TRICEPS_LONG	TRICEPS_LATERAL		
+rm-overhead-cable-triceps-extension-bar	Overhead Cable Triceps Extension, Bar	Cable	TRICEPS_LONG	TRICEPS_LATERAL		katana
+rm-dumbbell-skullcrusher	Dumbbell Skullcrusher	Dumbbell	TRICEPS_LONG	TRICEPS_LATERAL		
+rm-incline-skullcrusher	Incline Skullcrusher	EZ bar	TRICEPS_LONG	TRICEPS_LATERAL		
+rm-overhead-ez-bar-extension	Overhead EZ-Bar Extension	EZ bar	TRICEPS_LONG	TRICEPS_LATERAL		french press
+rm-triceps-press-machine	Triceps Press Machine	Machine	TRICEPS_LATERAL	CHEST		seated dip machine
+rm-cable-triceps-kickback	Cable Triceps Kickback	Cable	TRICEPS_LATERAL	TRICEPS_LONG		
+rm-banded-triceps-pushdown	Banded Triceps Pushdown	Band	TRICEPS_LATERAL	TRICEPS_LONG		
+rm-smith-machine-jm-press	Smith Machine JM Press	Machine	TRICEPS_LATERAL	TRICEPS_LONG,CHEST		
+rm-dumbbell-close-grip-press-on-floor	Dumbbell Close-Grip Press on Floor	Dumbbell	TRICEPS_LATERAL	CHEST		
+rm-pjr-pullover	PJR Pullover	Dumbbell	TRICEPS_LONG	TRICEPS_LATERAL,LATS		
+rm-rolling-triceps-extension	Rolling Triceps Extension	Dumbbell	TRICEPS_LONG	TRICEPS_LATERAL		
+rm-bodyweight-skullcrusher	Bodyweight Skullcrusher	Bodyweight	TRICEPS_LONG	TRICEPS_LATERAL,ABS		
+rm-behind-the-back-cable-wrist-curl	Behind-the-Back Cable Wrist Curl	Cable	FOREARMS_INNER			
+rm-dumbbell-wrist-extension	Dumbbell Wrist Extension	Dumbbell	FOREARMS_OUTER			
+rm-hand-gripper	Hand Gripper		FOREARMS_INNER			
+rm-dumbbell-hold	Dumbbell Hold	Dumbbell	FOREARMS_INNER	TRAPS		
+rm-reverse-wrist-curl-cable	Reverse Wrist Curl, Cable	Cable	FOREARMS_OUTER			
 rm-hollow-body-hold	Hollow Body Hold	Bodyweight	ABS			
 rm-hollow-rock	Hollow Rock	Bodyweight	ABS			
 rm-v-up	V-Up	Bodyweight	ABS			
-rm-toes-to-bar	Toes-to-Bar	Bodyweight	ABS	LATS,FOREARMS		
-rm-hanging-knee-raise	Hanging Knee Raise	Bodyweight	ABS	FOREARMS	1	
+rm-toes-to-bar	Toes-to-Bar	Bodyweight	ABS	LATS,FOREARMS_INNER		
+rm-hanging-knee-raise	Hanging Knee Raise	Bodyweight	ABS	FOREARMS_INNER	1	
 rm-dragon-flag	Dragon Flag	Bodyweight	ABS	LATS		
-rm-l-sit	L-Sit	Bodyweight	ABS	TRICEPS,QUADS		
+rm-l-sit	L-Sit	Bodyweight	ABS	TRICEPS_LATERAL,QUADS		
 rm-weighted-plank	Weighted Plank		ABS	OBLIQUES		
 rm-rkc-plank	RKC Plank	Bodyweight	ABS	GLUTES		
 rm-plank-shoulder-tap	Plank Shoulder Tap	Bodyweight	ABS	OBLIQUES,FRONT_DELTS		
@@ -1008,38 +1008,38 @@ rm-ab-wheel-rollout-standing	Ab Wheel Rollout, Standing		ABS	LATS
 rm-decline-sit-up-weighted	Decline Sit-Up, Weighted		ABS			
 rm-lying-leg-raise	Lying Leg Raise	Bodyweight	ABS		1	
 rm-lying-windshield-wiper	Lying Windshield Wiper	Bodyweight	OBLIQUES	ABS		
-rm-hanging-windshield-wiper	Hanging Windshield Wiper	Bodyweight	OBLIQUES	ABS,FOREARMS		
+rm-hanging-windshield-wiper	Hanging Windshield Wiper	Bodyweight	OBLIQUES	ABS,FOREARMS_INNER		
 rm-hanging-oblique-knee-raise	Hanging Oblique Knee Raise	Bodyweight	OBLIQUES	ABS		
 rm-high-to-low-cable-wood-chop	High-to-Low Cable Wood Chop	Cable	OBLIQUES	ABS		
 rm-low-to-high-cable-wood-chop	Low-to-High Cable Wood Chop	Cable	OBLIQUES	ABS		
 rm-landmine-rotation	Landmine Rotation	Barbell	OBLIQUES	ABS,FRONT_DELTS		
 rm-rotary-torso-machine	Rotary Torso Machine	Machine	OBLIQUES			
 rm-cable-side-bend	Cable Side Bend	Cable	OBLIQUES			
-rm-suitcase-carry	Suitcase Carry	Dumbbell	OBLIQUES	FOREARMS,TRAPS		
+rm-suitcase-carry	Suitcase Carry	Dumbbell	OBLIQUES	FOREARMS_INNER,TRAPS		
 rm-overhead-carry	Overhead Carry	Dumbbell	FRONT_DELTS	ABS,TRAPS		
 rm-front-rack-carry	Front Rack Carry	Kettlebell	ABS	UPPER_BACK,FRONT_DELTS		
 rm-bear-hold	Bear Hold	Bodyweight	ABS	QUADS,FRONT_DELTS		
 rm-bear-crawl	Bear Crawl	Bodyweight	ABS	FRONT_DELTS,QUADS		
 rm-reverse-plank	Reverse Plank	Bodyweight	GLUTES	LOWER_BACK,HAMSTRINGS		
 rm-weighted-russian-twist	Weighted Russian Twist		OBLIQUES	ABS		
-rm-burpee	Burpee	Bodyweight	QUADS	CHEST,TRICEPS,ABS,CALVES	1	
+rm-burpee	Burpee	Bodyweight	QUADS	CHEST,TRICEPS_LATERAL,ABS,CALVES_UPPER,CALVES_LOWER	1	
 rm-burpee-pull-up	Burpee Pull-Up	Bodyweight	LATS	QUADS,CHEST,BICEPS		
-rm-barbell-thruster	Barbell Thruster	Barbell	QUADS,FRONT_DELTS	GLUTES,TRICEPS		
-rm-dumbbell-thruster	Dumbbell Thruster	Dumbbell	QUADS,FRONT_DELTS	GLUTES,TRICEPS		
+rm-barbell-thruster	Barbell Thruster	Barbell	QUADS,FRONT_DELTS	GLUTES,TRICEPS_LATERAL		
+rm-dumbbell-thruster	Dumbbell Thruster	Dumbbell	QUADS,FRONT_DELTS	GLUTES,TRICEPS_LATERAL		
 rm-wall-ball	Wall Ball	Medicine ball	QUADS	FRONT_DELTS,GLUTES		
 rm-devil-press	Devil Press	Dumbbell	FRONT_DELTS	CHEST,GLUTES,HAMSTRINGS		
 rm-man-maker	Man Maker	Dumbbell	FRONT_DELTS	CHEST,LATS,QUADS		
 rm-dumbbell-snatch	Dumbbell Snatch	Dumbbell	GLUTES,FRONT_DELTS	HAMSTRINGS,TRAPS		
-rm-dumbbell-clean-and-press	Dumbbell Clean and Press	Dumbbell	FRONT_DELTS	HAMSTRINGS,GLUTES,TRICEPS,TRAPS		
-rm-dumbbell-push-press	Dumbbell Push Press	Dumbbell	FRONT_DELTS	TRICEPS,QUADS		
+rm-dumbbell-clean-and-press	Dumbbell Clean and Press	Dumbbell	FRONT_DELTS	HAMSTRINGS,GLUTES,TRICEPS_LATERAL,TRAPS		
+rm-dumbbell-push-press	Dumbbell Push Press	Dumbbell	FRONT_DELTS	TRICEPS_LATERAL,QUADS		
 rm-hang-power-clean	Hang Power Clean	Barbell	HAMSTRINGS,TRAPS	GLUTES,QUADS		
 rm-hang-power-snatch	Hang Power Snatch	Barbell	HAMSTRINGS,TRAPS	GLUTES,FRONT_DELTS		
 rm-squat-clean	Squat Clean	Barbell	QUADS,GLUTES	HAMSTRINGS,TRAPS		
-rm-trap-bar-carry	Trap Bar Carry	Barbell	FOREARMS,TRAPS	GLUTES,ABS		
-rm-sandbag-carry	Sandbag Carry		GLUTES,UPPER_BACK	FOREARMS,QUADS		
-rm-box-jump	Box Jump	Bodyweight	QUADS	GLUTES,CALVES	1	
-rm-jumping-lunge	Jumping Lunge	Bodyweight	QUADS	GLUTES,CALVES		
-rm-jumping-jack	Jumping Jack	Bodyweight	CALVES	SIDE_DELTS		
-rm-double-under	Double-Under		CALVES	FOREARMS		jump rope
+rm-trap-bar-carry	Trap Bar Carry	Barbell	FOREARMS_INNER,TRAPS	GLUTES,ABS		
+rm-sandbag-carry	Sandbag Carry		GLUTES,UPPER_BACK	FOREARMS_INNER,QUADS		
+rm-box-jump	Box Jump	Bodyweight	QUADS	GLUTES,CALVES_UPPER,CALVES_LOWER	1	
+rm-jumping-lunge	Jumping Lunge	Bodyweight	QUADS	GLUTES,CALVES_UPPER,CALVES_LOWER		
+rm-jumping-jack	Jumping Jack	Bodyweight	CALVES_UPPER	CALVES_LOWER,SIDE_DELTS		
+rm-double-under	Double-Under		CALVES_UPPER	CALVES_LOWER,FOREARMS_INNER		jump rope
 rm-inchworm	Inchworm	Bodyweight	ABS	HAMSTRINGS,FRONT_DELTS		
-rm-kettlebell-clean-and-press	Kettlebell Clean and Press	Kettlebell	FRONT_DELTS	GLUTES,HAMSTRINGS,TRICEPS		
+rm-kettlebell-clean-and-press	Kettlebell Clean and Press	Kettlebell	FRONT_DELTS	GLUTES,HAMSTRINGS,TRICEPS_LATERAL		

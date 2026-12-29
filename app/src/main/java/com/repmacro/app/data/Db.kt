@@ -79,7 +79,7 @@ class Converters {
     @TypeConverter fun date(v: LocalDate): String = v.toString()
     @TypeConverter fun date(v: String): LocalDate = LocalDate.parse(v)
     @TypeConverter fun muscles(v: List<Muscle>): String = v.joinToString(",") { it.name }
-    @TypeConverter fun muscles(v: String): List<Muscle> = v.split(',').mapNotNull { n -> Muscle.entries.find { it.name == n } }
+    @TypeConverter fun muscles(v: String): List<Muscle> = Muscle.read(v.split(','))
     @TypeConverter fun portions(v: List<Portion>): String = v.joinToString("\n") {
         it.label.replace('\n', ' ').replace('|', '/') + "|" + it.size
     }
@@ -257,6 +257,17 @@ interface TrainingDao {
             }
         }
         return plan.added
+    }
+
+    @Query("SELECT exerciseKey FROM session_exercises UNION SELECT exerciseKey FROM routine_exercises") suspend fun usedExercises(): List<String>
+    @Query("UPDATE session_exercises SET primaryMuscles = :main, secondaryMuscles = :helpers WHERE exerciseKey = :key AND (primaryMuscles != :main OR secondaryMuscles != :helpers)")
+    suspend fun setSessionMuscles(key: String, main: String, helpers: String)
+    @Query("UPDATE routine_exercises SET primaryMuscles = :main, secondaryMuscles = :helpers WHERE exerciseKey = :key AND (primaryMuscles != :main OR secondaryMuscles != :helpers)")
+    suspend fun setRoutineMuscles(key: String, main: String, helpers: String)
+    @Transaction
+    suspend fun setMuscles(all: List<Exercise>) = all.forEach { x ->
+        fun text(m: List<Muscle>) = m.joinToString(",") { it.name }
+        setSessionMuscles(x.key, text(x.primary), text(x.secondary)); setRoutineMuscles(x.key, text(x.primary), text(x.secondary))
     }
 
     @Query("SELECT s.* FROM sessions s JOIN session_exercises e ON e.sessionId = s.id WHERE e.id = :exerciseId") suspend fun sessionOf(exerciseId: Long): Session?
