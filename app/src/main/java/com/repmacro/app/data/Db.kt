@@ -100,6 +100,10 @@ interface MacroDao {
     @Query("SELECT * FROM entries WHERE date = :date AND meal = :meal ORDER BY eatenAt, id")
     suspend fun entriesOn(date: LocalDate, meal: Meal): List<Entry>
 
+    @Query("SELECT DISTINCT date FROM entries ORDER BY date") fun foodDays(): Flow<List<LocalDate>>
+    /** For every food, the first day it was logged. */
+    @Query("SELECT MIN(date) FROM entries GROUP BY name") fun newFoods(): Flow<List<LocalDate>>
+
     @Query("SELECT * FROM entries WHERE date BETWEEN :from AND :to")
     fun entriesBetween(from: LocalDate, to: LocalDate): Flow<List<Entry>>
 

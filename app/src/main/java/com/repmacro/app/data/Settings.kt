@@ -54,6 +54,7 @@ data class Prefs(
     val helper: Helper? = null,
     /** Send goals, diary and workouts along with questions to Gemini. */
     val shareWithGemini: Boolean = false,
+    val me: Me = Me(),
 ) {
     val pounds get() = measures.pounds
 }
@@ -111,6 +112,7 @@ class SettingsStore(private val context: Context, private val fresh: Boolean = f
             putBoolean("autoUpdate", p.autoUpdate)
             putString("helper", p.helper?.name)
             putBoolean("shareWithGemini", p.shareWithGemini)
+            putString("me", p.me.toJson().toString())
             putString("trainingDays", p.trainingDays.joinToString(",") { it.name })
         }
         state.value = p
@@ -157,6 +159,7 @@ class SettingsStore(private val context: Context, private val fresh: Boolean = f
             sp.getString("trainingDays", null)?.split(',')?.mapNotNull { n -> DayOfWeek.entries.find { it.name == n } }?.toSet() ?: d.trainingDays,
             pick("helper", Helper.entries),
             sp.getBoolean("shareWithGemini", false),
+            readMe(sp.getString("me", null)),
         )
     }
 }

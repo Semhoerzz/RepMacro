@@ -145,12 +145,12 @@ fun UnitsScreen(m: Measures, onChange: (Measures) -> Unit, onBack: () -> Unit) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Swatches(options: List<Swatch?>, selected: Swatch?, none: Boolean, onPick: (Swatch?) -> Unit) {
+fun Swatches(options: List<Swatch?>, selected: Swatch?, none: Boolean, plainName: String? = null, plainColor: Color? = null, onPick: (Swatch?) -> Unit) {
     val dark = MaterialTheme.colorScheme.background.luminance() < .5f
-    val plain = if (LocalTheme.current == Theme.ONE_UI) "One UI blue" else "Plain"
+    val plain = plainName ?: if (LocalTheme.current == Theme.ONE_UI) "One UI blue" else "Plain"
     FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         options.forEach { s ->
-            val c = if (s == null) plainAccent(LocalTheme.current, dark) else Color(if (dark) s.dark else s.light)
+            val c = if (s == null) plainColor ?: plainAccent(LocalTheme.current, dark) else Color(if (dark) s.dark else s.light)
             val on = !none && s == selected
             Box(
                 Modifier.size(48.dp).clip(CircleShape).selectable(on, role = SemanticRole.RadioButton) { onPick(s) }

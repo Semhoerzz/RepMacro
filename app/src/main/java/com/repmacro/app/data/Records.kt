@@ -41,6 +41,9 @@ private fun value(kind: RecordKind, s: WorkSet): Double? {
  * deleting one also corrects the records. The first time an exercise is done sets the mark to beat.
  */
 class RecordBook(workouts: List<Workout> = emptyList()) {
+    private val seen = workouts.mapTo(mutableSetOf()) { it.session.id.takeIf { _ -> it.session.endedAt != null } }
+    /** False for a workout that was finished a moment ago and isn't in here yet. */
+    operator fun contains(workout: Long) = workout in seen
     private val held = mutableMapOf<String, ExerciseBests>()
     /** Records broken, by workout id. */
     val broken = mutableMapOf<Long, List<NewRecord>>()

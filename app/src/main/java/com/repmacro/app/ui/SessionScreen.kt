@@ -75,6 +75,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.repmacro.app.data.NewRecord
+import com.repmacro.app.data.BadgeBook
 import com.repmacro.app.data.RecordBook
 import com.repmacro.app.data.ExerciseWithSets
 import com.repmacro.app.data.Session
@@ -104,7 +105,7 @@ fun clock(seconds: Long) = if (seconds >= 3600) "%d:%02d:%02d".format(seconds / 
 
 @Composable
 fun SessionScreen(
-    w: Workout, all: List<Workout>, records: RecordBook?, pounds: Boolean, rest: Rest?,
+    w: Workout, all: List<Workout>, records: RecordBook?, badges: BadgeBook?, pounds: Boolean, rest: Rest?,
     onSet: (WorkSet, Boolean) -> Unit, onAddSet: (ExerciseWithSets) -> Unit, onAddWarmUp: (ExerciseWithSets) -> Unit, onRemoveSet: (WorkSet) -> Unit,
     onAddExercise: () -> Unit, onMove: (ExerciseWithSets, Int) -> Unit, onRemoveExercise: (ExerciseWithSets) -> Unit,
     onEdit: () -> Unit, onFinish: () -> Unit, onDelete: () -> Unit, onRest: (Int?) -> Unit, onBack: () -> Unit,
@@ -135,7 +136,7 @@ fun SessionScreen(
         val reorder = rememberReorder(exercises.map { it.exercise.id })
         val move = { id: Long, by: Int -> exercises.find { it.exercise.id == id }?.let { onMove(it, by) }; Unit }
         LazyColumn(Modifier.weight(1f), reorder.list, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (!active) item { WorkoutSummary(w, broken.values.toList(), pounds) }
+            if (!active) item { WorkoutSummary(w, broken.values.toList(), badges?.earnedIn(w.session.id).orEmpty(), pounds) }
             items(reorder.order, key = { it }) { id ->
                 val e = exercises.find { it.exercise.id == id } ?: return@items
                 val previous = remember(e.exercise.exerciseKey, all.size) { all.previousSets(e.exercise.exerciseKey, w.session) }

@@ -49,8 +49,9 @@ class CutOffTest : Driver() {
         tab("Workout"); see("My workouts"); each("Workout")
         app.repo.settings.update { it.copy(profile = Profile(Sex.UNSPECIFIED, 1996, 180.0, 82.0, ActivityLevel.entries[1], Aim.entries[0])) }
         kotlinx.coroutines.runBlocking { for (d in 0..40 step 8) app.repo.saveWeighIn(WeighIn(at = System.currentTimeMillis() - d * 86_400_000L, kg = 82.0 + d / 10.0, fat = 21.5, source = "MY_SCALE")) }
-        tab("You"); see("All weigh-ins"); each("You"); shot("cut-you")
-        for (t in listOf("Time trained", "Personal records")) { scrollTo(t); each("You, $t") }; shot("cut-you-2")
+        tab("You"); see("Edit profile"); each("You"); shot("cut-you")
+        for (t in listOf("Top muscles", "Personal records", "Time trained", "Food statistics")) { scrollTo(t); each("You, $t") }; shot("cut-you-2")
+        scrollTo("Edit profile"); tap("Edit profile"); see("Choose photo"); each("Edit profile"); scrollTo("On your profile"); each("Edit profile, blocks"); scrollTo("Pin badges"); tap("Pin badges"); see("earned"); each("Badges"); shot("cut-badges"); repeat(2) { rule.onNodeWithContentDescription("Back").performClick() }; see("Edit profile")
         scrollTo("All weigh-ins"); tap("All weigh-ins"); see("MY_SCALE"); each("Weight"); tap("Today"); see("Body fat (optional)"); each("Weigh-in"); repeat(2) { rule.onNodeWithContentDescription("Back").performClick() }
         tab("Food"); see("kcal left"); each("Food")
         rule.onAllNodes(hasScrollToNodeAction())[0].performScrollToNode(hasContentDescription("Add to breakfast")); rule.onNodeWithContentDescription("Add to breakfast").performClick()

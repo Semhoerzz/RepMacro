@@ -50,6 +50,7 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -79,10 +80,13 @@ fun fieldColors() = TextFieldDefaults.colors(
     focusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
 )
 
+/** Below 1 on a page with a picture behind it, so some of it shows through. Text stays readable on any picture down to .9. */
+val LocalPanelAlpha = compositionLocalOf { 1f }
+
 @Composable
 fun Panel(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable () -> Unit) {
     val shape = MaterialTheme.shapes.large
-    val color = MaterialTheme.colorScheme.surfaceContainerLowest
+    val color = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = LocalPanelAlpha.current)
     val edge = Hue.edge?.let { BorderStroke(1.dp, it) }
     if (onClick == null) Surface(modifier.fillMaxWidth(), shape = shape, color = color, border = edge) { Column { content() } }
     else Surface(onClick, modifier.fillMaxWidth(), shape = shape, color = color, border = edge) { Column { content() } }

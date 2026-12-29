@@ -72,23 +72,23 @@ class YouTest : Driver() {
     }
 
     @Test fun page() {
-        seed(); months(); tab("You"); see("Personal info"); see("180 cm"); see("81.2 kg"); shot("you-1")
+        seed(); months(); tab("You"); see("Edit profile"); scrollTo("Personal info"); see("180 cm"); see("81.2 kg"); shot("you-1")
         assertEquals(81.2, kg!!, 0.0)
-        see("25.1"); see("Last 30 days")
+        scrollTo("25.1"); see("Last 30 days")
         scrollTo("Total weight lifted"); shot("you-2"); scrollTo("Personal records"); shot("you-3")
         rule.onAllNodes(hasScrollToNodeAction())[0].performTouchInput { repeat(4) { swipeUp() } }; shot("you-4")
-        scrollTo("Weight"); tap("All weigh-ins"); see("MY_SCALE"); shot("weight")
+        scrollTo("All weigh-ins"); tap("All weigh-ins"); see("MY_SCALE"); shot("weight")
         rule.onNodeWithContentDescription("Back").performClick()
         tab("Workout"); see("lifted"); scrollTo("Sessions"); shot("you-workouts")
     }
 
     @Test fun byHand() {
-        tab("You"); see("82 kg"); tap("Add weight"); see("Body fat (optional)"); field("Weight").performTextInput("81,5"); field("Body fat (optional)").performTextInput("21"); shot("weigh-add")
+        tab("You"); see("Edit profile"); scrollTo("Add weight"); see("82 kg"); tap("Add weight"); see("Body fat (optional)"); field("Weight").performTextInput("81,5"); field("Body fat (optional)").performTextInput("21"); shot("weigh-add")
         tap("Save"); see("81.5 kg"); waitFor { saved().size == 1 }; assertEquals(21.0, saved()[0].fat!!, 0.0); waitFor { kg == 81.5 }
         tap("All weigh-ins"); tap("Today"); see("Weigh-in"); field("Weight").performTextReplacement("80"); tap("Save"); waitFor { saved().single().kg == 80.0 && kg == 80.0 }
         see("80 kg"); tap("Today"); tap("Delete"); waitFor { saved().isEmpty() }; tap("Undo"); waitFor { saved().size == 1 }
         // A weight typed in with the personal info counts too.
-        rule.onNodeWithContentDescription("Back").performClick(); tap("Personal info"); see("Year you were born"); field("Weight").performTextReplacement("79"); rule.waitForIdle()
+        rule.onNodeWithContentDescription("Back").performClick(); see("All weigh-ins"); scrollTo("Personal info"); tap("Edit"); see("Year you were born"); field("Weight").performTextReplacement("79"); rule.waitForIdle()
         tap("Cancel"); waitFor { saved().size == 2 }; assertEquals(79.0, saved()[0].kg, 0.0)
     }
 
@@ -124,7 +124,7 @@ class YouTest : Driver() {
         tap("Finish"); see("Total weight lifted"); see("520 kg"); see("1 new record"); shot("record-2")
         rule.onNodeWithContentDescription("Back").performClick(); see("My workouts"); scrollTo("1 new record"); see("520 kg lifted"); shot("record-3")
         tap("1 new record"); see("Total weight lifted"); see("New record: 32.5 kg × 8"); shot("record-4")
-        tab("You".also { rule.onNodeWithContentDescription("Back").performClick() }); see("Personal info"); scrollTo("One-rep max about"); see("32.5 kg × 8")
+        tab("You".also { rule.onNodeWithContentDescription("Back").performClick() }); see("Edit profile"); scrollTo("One-rep max about"); see("32.5 kg × 8")
     }
 
     // --- a pretend scale ---
@@ -143,7 +143,7 @@ class YouTest : Driver() {
     }
 
     @Test fun broadcast() {
-        tab("You"); see("Personal info"); bluetooth(); tap("Use a scale"); see("Looking for your scale"); shot("scale-1")
+        tab("You"); waitFor { rule.onAllNodes(hasScrollToNodeAction()).fetchSemanticsNodes().isNotEmpty() && rule.onAllNodes(hasText("All") or hasText("Edit profile")).fetchSemanticsNodes().isNotEmpty() }; bluetooth(); scrollTo("Use a scale"); tap("Use a scale"); see("Looking for your scale"); shot("scale-1")
         fun fitdays(tail: String) = byteArrayOf(15, 0xFF.toByte(), 0xAC.toByte(), 0xA0.toByte()) + hex("563412EEFFC0$tail")
         advertise("11:22:33:44:55:66", "Headphones", byteArrayOf())
         advertise("C0:FF:EE:12:34:56", "AAA002", fitdays("A0CD84660DA4")); see("Stand still"); shot("scale-2")
@@ -158,13 +158,13 @@ class YouTest : Driver() {
     /** Before Android 12, permissions and Bluetooth calls were different. */
     @Test @Config(sdk = [29]) fun connectedOnOlderAndroid() {
         shadowOf(app.getSystemService(android.location.LocationManager::class.java)).setLocationEnabled(false)
-        tab("You"); see("Personal info"); bluetooth(); tap("Use a scale"); see("Location is off"); rule.onNodeWithContentDescription("Back").performClick()
+        tab("You"); waitFor { rule.onAllNodes(hasScrollToNodeAction()).fetchSemanticsNodes().isNotEmpty() && rule.onAllNodes(hasText("All") or hasText("Edit profile")).fetchSemanticsNodes().isNotEmpty() }; bluetooth(); scrollTo("Use a scale"); tap("Use a scale"); see("Location is off"); rule.onNodeWithContentDescription("Back").performClick()
         shadowOf(app.getSystemService(android.location.LocationManager::class.java)).setLocationEnabled(true)
         weighConnected()
     }
     @Test fun connected() = weighConnected()
     private fun weighConnected() {
-        tab("You"); see("Personal info"); bluetooth(); tap("Use a scale"); see("Looking for your scale")
+        tab("You"); waitFor { rule.onAllNodes(hasScrollToNodeAction()).fetchSemanticsNodes().isNotEmpty() && rule.onAllNodes(hasText("All") or hasText("Edit profile")).fetchSemanticsNodes().isNotEmpty() }; bluetooth(); scrollTo("Use a scale"); tap("Use a scale"); see("Looking for your scale")
         advertise("C0:00:00:00:00:07", "icomon", byteArrayOf()); waitFor { shadowOf(adapter.getRemoteDevice("C0:00:00:00:00:07")).bluetoothGatts.isNotEmpty() }
         see("Connecting to icomon")
         val gatt = shadowOf(adapter.getRemoteDevice("C0:00:00:00:00:07")).bluetoothGatts[0]; val line = shadowOf(gatt)
@@ -184,7 +184,7 @@ class YouTest : Driver() {
     }
 
     @Test fun problems() {
-        tab("You"); see("Personal info"); tap("Use a scale"); see("No Bluetooth here"); rule.onNodeWithContentDescription("Back").performClick()
+        tab("You"); see("Edit profile"); scrollTo("Use a scale"); tap("Use a scale"); see("No Bluetooth here"); rule.onNodeWithContentDescription("Back").performClick()
         shadowOf(app.packageManager).setSystemFeature(PackageManager.FEATURE_BLUETOOTH_LE, true); tap("Use a scale"); see("Connect your scale"); see("devices nearby"); shot("scale-5"); rule.onNodeWithContentDescription("Back").performClick()
         bluetooth(); shadowOf(adapter).setEnabled(false); tap("Use a scale"); see("Bluetooth is off")
     }

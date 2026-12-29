@@ -1,5 +1,26 @@
 package com.repmacro.app.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.semantics.heading
+import com.repmacro.app.data.Badge
+import com.repmacro.app.data.BadgeBook
+import com.repmacro.app.data.BadgeGroup
+import com.repmacro.app.data.Block
+import com.repmacro.app.data.Figure
+import com.repmacro.app.data.MAX_PINS
+import com.repmacro.app.data.Me
+import com.repmacro.app.data.weekStreak
+import java.time.DayOfWeek
+import java.time.temporal.TemporalAdjusters
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -13,6 +34,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -24,6 +46,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -162,111 +185,219 @@ fun WeightChart(all: List<WeighIn>, m: Measures, modifier: Modifier = Modifier) 
 
 private enum class Period(val label: String, val days: Long) { MONTH("30 days", 30), QUARTER("90 days", 90), YEAR("1 year", 364) }
 
+/** A card of the profile. Its title is on it, so that the page's background can be anything. */
 @Composable
-fun YouScreen(
-    prefs: Prefs, weighIns: List<WeighIn>?, workouts: List<Workout>?, records: RecordBook?, year: List<Entry>?,
-    onEdit: () -> Unit, onWeight: () -> Unit, onAddWeight: () -> Unit, onScale: () -> Unit, onRecords: () -> Unit, onOpen: (Long) -> Unit,
-    today: LocalDate = LocalDate.now(),
-) {
-    val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    val m = prefs.measures
-    val p = prefs.profile
-    var period by rememberSaveable { mutableStateOf(Period.MONTH) }
-    var bar by rememberSaveable(period) { mutableStateOf<Int?>(null) }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
-        item { ScreenTitle("You") }
+private fun BlockCard(title: String, action: String? = null, onAction: () -> Unit = {}, content: @Composable ColumnScope.() -> Unit) = Panel {
+    Column(Modifier.padding(start = 18.dp, end = 18.dp, top = 6.dp, bottom = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(title, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+            if (action != null) TextButton(onAction, Modifier.offset(x = 12.dp)) { Text(action, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        }
+        content()
+    }
+}
+
+/** Everything the profile shows. Null while loading. */
+class ProfileData(val weighIns: List<WeighIn>, val workouts: List<Workout>, val records: RecordBook, val badges: BadgeBook, val year: List<Entry>)
+
+class ProfileActions(
+    val onEditProfile: () -> Unit = {}, val onInfo: () -> Unit = {}, val onWeight: () -> Unit = {}, val onAddWeight: () -> Unit = {}, val onScale: () -> Unit = {},
+    val onRecords: () -> Unit = {}, val onBadges: (BadgeGroup?) -> Unit = {}, val onPin: (String) -> Unit = {}, val onOpen: (Long) -> Unit = {},
+)
+
+@Composable
+fun YouScreen(prefs: Prefs, d: ProfileData?, act: ProfileActions, list: LazyListState = rememberLazyListState(), today: LocalDate = LocalDate.now()) {
+    val me = prefs.me
+    var badge by remember { mutableStateOf<String?>(null) }
+    CompositionLocalProvider(LocalPanelAlpha provides if (me.backgroundPicture != null) .9f else 1f) { LazyColumn(Modifier.fillMaxSize(), list, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         // Waiting for everything keeps the page from jumping.
-        if (weighIns == null || workouts == null || records == null || year == null) return@LazyColumn
-        val latest = weighIns.firstOrNull()
-        val kg = latest?.kg ?: p.weightKg
-        item {
-            Panel(onClick = onEdit) {
-                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Personal info", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                        Text("Edit", style = MaterialTheme.typography.labelLarge, color = muted)
+        if (d == null) return@LazyColumn
+        val kg = d.weighIns.firstOrNull()?.kg ?: prefs.profile.weightKg
+        item(key = "top") {
+            val done = remember(d) { d.workouts.filter { it.session.endedAt != null } }
+            val all = remember(d) { lifted(d.workouts) }
+            val figures = me.figures.map { f ->
+                f.label to when (f) {
+                    Figure.WORKOUTS -> fmtInt(all.workouts.toDouble())
+                    Figure.LIFTED -> liftedShort(all.kg, prefs.pounds)
+                    Figure.WEEKS -> "${weekStreak(done.map { it.session.date }, today)}"
+                    Figure.BADGES -> "${d.badges.earned.size}"
+                    Figure.RECORDS -> fmtInt(d.records.broken.values.sumOf { it.size }.toDouble())
+                    Figure.TIME -> if (all.minutes < 60) "${all.minutes} min" else "${fmtInt(all.minutes / 60.0)} h"
+                    Figure.FOOD_DAYS -> "${streak(d.year.map { it.date }.toSet(), today)}"
+                    Figure.WEIGHT -> kg?.let(prefs.measures::weighText) ?: "–"
+                }
+            }
+            val since = done.minByOrNull { it.session.startedAt }?.let { "Training since ${it.session.date.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.US))}" }
+            ProfileHeader(me, figures, since, act.onEditProfile)
+        }
+        me.blocks.filter { it.on }.forEach { b ->
+            item(key = b.block.name) {
+                when (b.block) {
+                    Block.BADGES -> BadgesBlock(d.badges, me, { act.onBadges(null) }) { badge = it }
+                    Block.CALENDAR -> CalendarBlock(d.workouts, today)
+                    Block.MUSCLES -> MusclesBlock(d.badges) { act.onBadges(BadgeGroup.MUSCLES) }
+                    Block.RECORDS -> BlockCard("Personal records", if (d.records.bests.size > 4) "All" else null, act.onRecords) {
+                        if (d.records.bests.isEmpty()) Text("Your best sets show up here once you finish a workout.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        else d.records.bests.take(4).forEach { RecordRow(it, prefs.pounds, today) }
                     }
-                    val facts = listOfNotNull(
-                        p.birthYear?.let { "Age" to "${today.year - it}" }, p.sex?.let { "Sex" to it.label },
-                        p.heightCm?.let { "Height" to heightText(it, m.feet) }, kg?.let { "Weight" to m.weighText(it) },
-                        p.activity?.let { "Activity" to it.label }, p.aim?.let { "Aim" to it.label },
-                    )
-                    if (facts.isEmpty()) Text("Add your age, height and weight to get suggested goals, your BMI and body fat from a scale.", color = muted)
-                    else StatGrid(facts)
+                    Block.TRAINING -> TrainingBlock(d.workouts, prefs.pounds, today, act.onOpen)
+                    Block.FOOD -> FoodBlock(d.year, prefs.measures, today)
+                    Block.WEIGHT -> WeightBlock(d.weighIns, kg, prefs, act, today)
+                    Block.INFO -> InfoBlock(prefs, kg, today, act.onInfo)
                 }
             }
         }
-        item { SectionTitle("Weight", action = if (weighIns.isEmpty()) null else "All weigh-ins", onAction = onWeight) }
-        item {
-            Panel {
-                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    if (kg == null) Text("Weigh yourself now and then to see where it is going.", color = muted)
-                    else {
-                        val month = weighIns.filter { it.date >= today.minusDays(30) }
-                        StatGrid(listOfNotNull(
-                            "Now" to m.weighText(kg),
-                            if (month.size > 1) "Last 30 days" to m.changeSigned(month.first().kg - month.last().kg) else null,
-                            p.heightCm?.let { "BMI" to fmt((bmi(kg, it) * 10).roundToInt() / 10.0) },
-                            weighIns.firstOrNull { it.fat != null }?.let { "Body fat" to "${fmt(it.fat!!)}%" },
-                        ))
-                        WeightChart(weighIns.filter { it.date >= today.minusDays(90) }, m)
-                    }
-                    WeighButtons(onAddWeight, onScale)
-                }
-            }
-        }
-        item { SectionTitle("Statistics") }
-        item {
-            val since = today.minusDays(period.days - 1)
-            val done = remember(workouts, period, today) { workouts.filter { it.session.endedAt != null && it.session.date >= since } }
-            val sum = remember(done) { lifted(done) }
-            val all = remember(workouts) { lifted(workouts) }
-            Panel {
-                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Segments(Period.entries, period, { it.label }, { period = it }, Modifier.fillMaxWidth())
-                    val bars = remember(done, period, today) { volumeBars(done, period, today, prefs.pounds) }
-                    if (sum.kg > 0) {
-                        Column {
-                            Text("Total weight lifted", style = MaterialTheme.typography.bodySmall, color = muted)
-                            Text(liftedText(sum.kg, prefs.pounds), style = MaterialTheme.typography.headlineSmall)
-                            val unit = if (prefs.pounds) "lb" else "kg"
-                            Text(
-                                bar?.let(bars::getOrNull)?.let { "${if (period == Period.YEAR) it.label else "Week from ${it.label}"}: ${fmtInt(it.value ?: 0.0)} $unit" } ?: if (period == Period.YEAR) "Per month" else "Per week",
-                                style = MaterialTheme.typography.bodySmall, color = muted,
-                            )
-                        }
-                        BarChart(bars, Hue.training, null, bar, "Weight lifted ${if (period == Period.YEAR) "per month" else "per week"}: " + bars.joinToString { "${it.label} ${fmtInt(it.value ?: 0.0)}" }, { bar = if (bar == it) null else it }, Modifier.height(150.dp))
-                    }
-                    StatGrid(listOfNotNull(
-                        "Workouts" to fmtInt(sum.workouts.toDouble()), "Sets" to fmtInt(sum.sets.toDouble()),
-                        "Time trained" to durationText(sum.minutes),
-                        if (sum.workouts > 0 && sum.kg > 0) "Lifted per workout" to liftedText(sum.kg / sum.workouts, prefs.pounds) else null,
-                    ))
-                    sum.heaviest?.let { w ->
-                        Column(Modifier.fillMaxWidth().clickable { onOpen(w.session.id) }) {
-                            Text("Heaviest workout", style = MaterialTheme.typography.bodySmall, color = muted)
-                            Text(liftedText(w.volumeKg, prefs.pounds), style = MaterialTheme.typography.titleMedium)
-                            Text("${w.session.name}, ${dayName(w.session.date, today)}", style = MaterialTheme.typography.bodySmall, color = muted)
-                        }
-                    }
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    val days = remember(year, period, today) { year.filter { it.date in since..today }.groupBy { it.date }.mapValues { (_, e) -> e.fold(Nutrients()) { a, x -> a + x.nutrients } } }
-                    val streak = remember(year, today) { streak(year.map { it.date }.toSet(), today) }
-                    StatGrid(listOfNotNull(
-                        "Days with food logged" to "${days.size}", "Days in a row" to "$streak",
-                        if (days.isEmpty()) null else "${m.energyName} per day" to m.energyText(days.values.sumOf { it.kcal } / days.size),
-                        if (days.isEmpty()) null else "Protein per day" to "${fmtInt(days.values.sumOf { it.protein } / days.size)} g",
-                    ))
-                    if (all.workouts > sum.workouts) Text("All time: ${count(all.workouts, "workout")}, ${liftedText(all.kg, prefs.pounds)} lifted in ${durationText(all.minutes)}.", style = MaterialTheme.typography.bodyMedium, color = muted)
-                }
-            }
-        }
-        item { SectionTitle("Personal records", action = if (records.bests.size > 5) "All" else null, onAction = onRecords) }
-        item {
-            if (records.bests.isEmpty()) Text("Your best sets show up here once you finish a workout.", Modifier.padding(horizontal = 4.dp), color = muted)
-            else Panel { Column(Modifier.padding(vertical = 6.dp)) { records.bests.take(5).forEach { RecordRow(it, prefs.pounds, today) } } }
+    } }
+    d?.badges?.all?.find { it.id == badge }?.let { b -> BadgeDialog(b, b.id in me.pins, { act.onPin(b.id) }, { badge = null }, today) }
+}
+
+/** Short enough to fit three in a row: "1.2M kg". */
+fun liftedShort(kg: Double, pounds: Boolean): String {
+    val v = kgTo(kg, pounds); val unit = if (pounds) "lb" else "kg"
+    return when { v >= 999_950 -> "${fmt((v / 100_000).roundToInt() / 10.0)}M $unit"; v >= 100_000 -> "${(v / 1000).roundToInt()}k $unit"; else -> "${fmtInt(v)} $unit" }
+}
+
+/** Pinned badges first, then the latest. */
+private fun shownBadges(b: BadgeBook, me: Me): List<Badge> {
+    val pinned = me.pins.mapNotNull { id -> b.all.find { it.id == id && it.level > 0 } }
+    return (pinned + b.earned.filter { it !in pinned }).take(MAX_PINS)
+}
+
+@Composable
+private fun BadgesBlock(b: BadgeBook, me: Me, onAll: () -> Unit, onPick: (String) -> Unit) = BlockCard("Badges", "All", onAll) {
+    val shown = remember(b, me.pins) { shownBadges(b, me) }
+    val next = remember(b) { b.nearest.take(2) }
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    if (shown.isEmpty()) Text("Finish a workout to earn your first badge.", color = muted) else BadgeRows(shown, { onPick(it.id) })
+    if (next.isNotEmpty()) {
+        Text("Almost there", style = MaterialTheme.typography.labelLarge, color = muted)
+        next.forEach { n -> NextBadge(n) { onPick(n.id) } }
+    }
+}
+
+private const val CALENDAR_WEEKS = 20
+
+/** A column for every week, Monday at the top. */
+@Composable
+private fun CalendarBlock(workouts: List<Workout>, today: LocalDate) = BlockCard("Training calendar") {
+    val start = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).minusWeeks(CALENDAR_WEEKS - 1L)
+    val days = remember(workouts, start) { workouts.filter { it.session.endedAt != null && it.session.date in start..today }.map { it.session.date }.toSet() }
+    val on = Hue.training; val off = Hue.inset; val line = Hue.outline
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val text = "${count(days.size, "day")} trained in the last $CALENDAR_WEEKS weeks"
+    Text(text, style = MaterialTheme.typography.bodyMedium)
+    Canvas(Modifier.fillMaxWidth().aspectRatio(CALENDAR_WEEKS / 7f)) {
+        val cell = size.width / CALENDAR_WEEKS; val gap = 3.dp.toPx(); val side = cell - gap
+        for (w in 0 until CALENDAR_WEEKS) for (d in 0..6) {
+            val date = start.plusDays(w * 7L + d)
+            if (date > today) continue
+            val at = Offset(w * cell + gap / 2, d * cell + gap / 2)
+            drawRoundRect(if (date in days) on else off, at, Size(side, side), CornerRadius(3.dp.toPx()))
+            if (line != null && date in days) drawRoundRect(line, at, Size(side, side), CornerRadius(3.dp.toPx()), style = Stroke(1.dp.toPx()))
         }
     }
+    Row {
+        Text(start.format(SHORT), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = muted)
+        Text("This week", style = MaterialTheme.typography.bodySmall, color = muted)
+    }
+}
+
+@Composable
+private fun MusclesBlock(b: BadgeBook, onAll: () -> Unit) = BlockCard("Top muscles", "All", onAll) {
+    val top = remember(b) { b.byMuscle.take(5) }
+    if (top.isEmpty()) Text("The muscles that moved the most weight show up here.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+    top.forEach { m ->
+        Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(Modifier.size(40.dp).clip(MaterialTheme.shapes.small).background(MaterialTheme.colorScheme.surfaceContainerHigh)) { MuscleIcon(m.muscle!!, Hue.training) }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(m.name, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                    Text(m.amount(m.value), style = MaterialTheme.typography.bodyMedium)
+                }
+                Bar(m.value / top.first().value, Hue.training)
+            }
+        }
+    }
+}
+
+@Composable
+private fun InfoBlock(prefs: Prefs, kg: Double?, today: LocalDate, onEdit: () -> Unit) = BlockCard("Personal info", "Edit", onEdit) {
+    val p = prefs.profile
+    val facts = listOfNotNull(
+        p.birthYear?.let { "Age" to "${today.year - it}" }, p.sex?.let { "Sex" to it.label },
+        p.heightCm?.let { "Height" to heightText(it, prefs.measures.feet) }, kg?.let { "Weight" to prefs.measures.weighText(it) },
+        p.activity?.let { "Activity" to it.label }, p.aim?.let { "Aim" to it.label },
+    )
+    if (facts.isEmpty()) Text("Add your age, height and weight to get suggested goals, your BMI and body fat from a scale.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+    else StatGrid(facts)
+}
+
+@Composable
+private fun WeightBlock(weighIns: List<WeighIn>, kg: Double?, prefs: Prefs, act: ProfileActions, today: LocalDate) = BlockCard("Weight", if (weighIns.isEmpty()) null else "All weigh-ins", act.onWeight) {
+    val m = prefs.measures
+    if (kg == null) Text("Weigh yourself now and then to see where it is going.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+    else {
+        val month = weighIns.filter { it.date >= today.minusDays(30) }
+        StatGrid(listOfNotNull(
+            "Now" to m.weighText(kg),
+            if (month.size > 1) "Last 30 days" to m.changeSigned(month.first().kg - month.last().kg) else null,
+            prefs.profile.heightCm?.let { "BMI" to fmt((bmi(kg, it) * 10).roundToInt() / 10.0) },
+            weighIns.firstOrNull { it.fat != null }?.let { "Body fat" to "${fmt(it.fat!!)}%" },
+        ))
+        WeightChart(weighIns.filter { it.date >= today.minusDays(90) }, m)
+    }
+    WeighButtons(act.onAddWeight, act.onScale)
+}
+
+@Composable
+private fun TrainingBlock(workouts: List<Workout>, pounds: Boolean, today: LocalDate, onOpen: (Long) -> Unit) = BlockCard("Training statistics") {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    var period by rememberSaveable { mutableStateOf(Period.MONTH) }
+    var bar by rememberSaveable(period) { mutableStateOf<Int?>(null) }
+    val since = today.minusDays(period.days - 1)
+    val done = remember(workouts, period, today) { workouts.filter { it.session.endedAt != null && it.session.date >= since } }
+    val sum = remember(done) { lifted(done) }
+    val all = remember(workouts) { lifted(workouts) }
+    Segments(Period.entries, period, { it.label }, { period = it }, Modifier.fillMaxWidth())
+    val bars = remember(done, period, today) { volumeBars(done, period, today, pounds) }
+    if (sum.kg > 0) {
+        Column {
+            Text("Total weight lifted", style = MaterialTheme.typography.bodySmall, color = muted)
+            Text(liftedText(sum.kg, pounds), style = MaterialTheme.typography.headlineSmall)
+            val unit = if (pounds) "lb" else "kg"
+            Text(
+                bar?.let(bars::getOrNull)?.let { "${if (period == Period.YEAR) it.label else "Week from ${it.label}"}: ${fmtInt(it.value ?: 0.0)} $unit" } ?: if (period == Period.YEAR) "Per month" else "Per week",
+                style = MaterialTheme.typography.bodySmall, color = muted,
+            )
+        }
+        BarChart(bars, Hue.training, null, bar, "Weight lifted ${if (period == Period.YEAR) "per month" else "per week"}: " + bars.joinToString { "${it.label} ${fmtInt(it.value ?: 0.0)}" }, { bar = if (bar == it) null else it }, Modifier.height(150.dp))
+    }
+    StatGrid(listOfNotNull(
+        "Workouts" to fmtInt(sum.workouts.toDouble()), "Sets" to fmtInt(sum.sets.toDouble()),
+        "Time trained" to durationText(sum.minutes),
+        if (sum.workouts > 0 && sum.kg > 0) "Lifted per workout" to liftedText(sum.kg / sum.workouts, pounds) else null,
+    ))
+    sum.heaviest?.let { w ->
+        Column(Modifier.fillMaxWidth().clickable { onOpen(w.session.id) }) {
+            Text("Heaviest workout", style = MaterialTheme.typography.bodySmall, color = muted)
+            Text(liftedText(w.volumeKg, pounds), style = MaterialTheme.typography.titleMedium)
+            Text("${w.session.name}, ${dayName(w.session.date, today)}", style = MaterialTheme.typography.bodySmall, color = muted)
+        }
+    }
+    if (all.workouts > sum.workouts) Text("All time: ${count(all.workouts, "workout")}, ${liftedText(all.kg, pounds)} lifted in ${durationText(all.minutes)}.", style = MaterialTheme.typography.bodyMedium, color = muted)
+}
+
+@Composable
+private fun FoodBlock(year: List<Entry>, m: Measures, today: LocalDate) = BlockCard("Food statistics") {
+    val days = remember(year, today) { year.filter { it.date in today.minusDays(29)..today }.groupBy { it.date }.mapValues { (_, e) -> e.fold(Nutrients()) { a, x -> a + x.nutrients } } }
+    val row = remember(year, today) { streak(year.map { it.date }.toSet(), today) }
+    Text("Last 30 days", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    StatGrid(listOfNotNull(
+        "Days with food logged" to "${days.size}", "Days in a row" to "$row",
+        if (days.isEmpty()) null else "${m.energyName} per day" to m.energyText(days.values.sumOf { it.kcal } / days.size),
+        if (days.isEmpty()) null else "Protein per day" to "${fmtInt(days.values.sumOf { it.protein } / days.size)} g",
+    ))
 }
 
 @Composable
@@ -293,7 +424,7 @@ private fun volumeBars(done: List<Workout>, period: Period, today: LocalDate, po
 }
 
 @Composable
-private fun RecordRow(b: ExerciseBests, pounds: Boolean, today: LocalDate) = Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 9.dp).semantics(mergeDescendants = true) {}) {
+private fun RecordRow(b: ExerciseBests, pounds: Boolean, today: LocalDate, modifier: Modifier = Modifier) = Column(modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Text(b.name, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
     Text(recordText(b.top.set, pounds), style = MaterialTheme.typography.titleMedium)
@@ -307,7 +438,7 @@ private fun RecordRow(b: ExerciseBests, pounds: Boolean, today: LocalDate) = Col
 fun RecordsScreen(records: RecordBook?, pounds: Boolean, onBack: () -> Unit, today: LocalDate = LocalDate.now()) = Column(Modifier.fillMaxSize()) {
     BackBar("Personal records", onBack)
     LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        items(records?.bests.orEmpty().sortedBy { it.name.lowercase() }, key = { it.key }) { Panel { RecordRow(it, pounds, today) } }
+        items(records?.bests.orEmpty().sortedBy { it.name.lowercase() }, key = { it.key }) { Panel { RecordRow(it, pounds, today, Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) } }
         item {
             Text(
                 "Shown is the heaviest set of each exercise, or the most reps without weight. The one-rep max is estimated with Epley's formula from sets of up to 12 reps. Warm-up sets don't count. Changing or deleting a workout also corrects its records.",
@@ -329,7 +460,7 @@ fun RecordLine(r: NewRecord, pounds: Boolean, modifier: Modifier = Modifier, wit
 
 /** What a finished workout amounted to. */
 @Composable
-fun WorkoutSummary(w: Workout, records: List<NewRecord>, pounds: Boolean, modifier: Modifier = Modifier) = Panel(modifier) {
+fun WorkoutSummary(w: Workout, records: List<NewRecord>, badges: List<Pair<Badge, Int>>, pounds: Boolean, modifier: Modifier = Modifier) = Panel(modifier) {
     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (w.volumeKg > 0) Column {
             Text("Total weight lifted", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -340,6 +471,21 @@ fun WorkoutSummary(w: Workout, records: List<NewRecord>, pounds: Boolean, modifi
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Text(count(records.size, "new record"), style = MaterialTheme.typography.titleMedium)
             records.forEach { RecordLine(it, pounds, withName = true) }
+        }
+        if (badges.isNotEmpty()) {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Text(count(badges.size, "new badge"), style = MaterialTheme.typography.titleMedium)
+            badges.take(3).forEach { (b, level) ->
+                Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Medal(b, 44.dp, level = level)
+                    Column {
+                        Text(b.name, style = MaterialTheme.typography.titleSmall)
+                        Text(listOfNotNull(b.amount(b.steps[level - 1]), b.names.getOrNull(level - 1)).joinToString("   "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+            // The first workout earns a handful at once.
+            if (badges.size > 3) Text("And ${badges.size - 3} more: ${badges.drop(3).joinToString { it.first.name }}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

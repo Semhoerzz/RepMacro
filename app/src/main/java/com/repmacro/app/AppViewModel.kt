@@ -1,7 +1,7 @@
 package com.repmacro.app
 
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.mapLatest
 import com.repmacro.app.data.RecordBook
 import com.repmacro.app.data.WeighIn
 import com.repmacro.app.scale.Person
@@ -73,6 +73,10 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
+import com.repmacro.app.data.BadgeBook
+import com.repmacro.app.data.Me
+import com.repmacro.app.data.Picture
+import com.repmacro.app.data.ProfilePictures
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -100,6 +104,8 @@ sealed interface Screen {
     data class EditWeight(val weighIn: WeighIn? = null) : Screen
     data object Scale : Screen
     data object Records : Screen
+    data class Badges(val group: com.repmacro.app.data.BadgeGroup? = null) : Screen
+    data object EditProfile : Screen
     data class Search(val meal: Meal) : Screen
     /** Logging a food (entry == null) or editing something already logged. */
     data class Amount(val food: Food, val meal: Meal, val entry: Entry? = null) : Screen
@@ -334,7 +340,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // --- training ---
     /** Null while loading. */
     val workouts: StateFlow<List<Workout>?> = repo.training.workouts().state(null)
-    val records: StateFlow<RecordBook?> = repo.training.workouts().map<List<Workout>, RecordBook?>(::RecordBook).flowOn(Dispatchers.Default).state(null)
+    // Worked out in the background, but handed over on the main thread.
+    val records: StateFlow<RecordBook?> = repo.training.workouts().mapLatest<List<Workout>, RecordBook?> { withContext(Dispatchers.Default) { RecordBook(it) } }.state(null)
+    val badges: StateFlow<BadgeBook?> = combine(repo.training.workouts(), repo.dao.foodDays(), repo.dao.newFoods(), repo.settings.prefs.map { it.pounds }.distinctUntilChanged(), today) { w, days, foods, pounds, now ->
+        suspend { withContext(Dispatchers.Default) { BadgeBook(w, RecordBook(w).broken, days, foods, pounds, now) } }
+    }.mapLatest<suspend () -> BadgeBook, BadgeBook?> { it() }.state(null)
     var rest by mutableStateOf(live.rest.value)
         private set
     var exerciseQuery by mutableStateOf("")
@@ -618,6 +628,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         notifier.schedule(Reminder.WORKOUT, prefs.value)
     }
     fun setMeasures(m: Measures) = repo.settings.update { it.copy(measures = m) }
+    fun setMe(change: (Me) -> Me) {
+        repo.settings.update { it.copy(me = change(it.me)) }
+        act { withContext(Dispatchers.IO) { ProfilePictures.tidy(getApplication(), repo.settings.prefs.value.me) } }
+    }
+    fun setPicture(p: Picture, uri: Uri) = act {
+        val name = withContext(Dispatchers.IO) { ProfilePictures.save(getApplication(), uri, p) }
+        if (name == null) notify(Notice("That file couldn't be opened as a picture")) else setMe { it.with(p, name) }
+    }
     fun setLook(l: Look) = repo.settings.update { it.copy(look = l) }
     fun addFont(uri: Uri) {
         viewModelScope.launch {

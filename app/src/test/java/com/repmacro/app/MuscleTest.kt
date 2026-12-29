@@ -67,7 +67,7 @@ class MuscleScreenTest : Driver() {
             app.repo.training.deleteExercise(app.repo.training.workout(id)!!.exercises.last().exercise.id)
         }
         tab("Workout"); see("Arms"); tap("Last 7 days"); tap("Last session")
-        see("Inner forearms"); see("Triceps, lateral head"); shot("muscles-parts")
+        scrollTo("Inner forearms"); scrollTo("Triceps, lateral head"); shot("muscles-parts")
         scrollTo("Lower calves"); rule.waitForIdle(); rule.onAllNodes(hasText("Outer forearms")).assertCountEquals(0)
         scrollTo("Triceps, long head"); shot("muscles-parts-2")
         tap("Last 7 days"); tap("Arms"); scrollTo("Outer forearms"); shot("muscles-parts-week")

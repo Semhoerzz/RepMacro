@@ -158,7 +158,7 @@ class WorkoutFlowTest : Driver() {
         cell("Weight, set 3 of $bench").performTextInput("57,5"); cell("Reps, set 3 of $bench").performTextInput("6")
         add("face pull", "Face Pull")
         rule.onNodeWithText("Finish").performClick()
-        see("Last session"); see("Front delts"); see("1.5"); shot("muscles-session")
+        see("Last session"); scrollTo("Front delts"); see("1.5"); shot("muscles-session")
         tap("Last 7 days"); see("of 16 weekly sets"); shot("muscles-first")
         rule.onNodeWithContentDescription("Back").performClick()
         see("3 × $bench"); see("1,305 kg")

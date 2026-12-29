@@ -1,5 +1,13 @@
 package com.repmacro.app
 
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.compose.foundation.lazy.rememberLazyListState
+import com.repmacro.app.data.Picture
+import com.repmacro.app.ui.BadgesScreen
+import com.repmacro.app.ui.EditProfileScreen
+import com.repmacro.app.ui.ProfileActions
+import com.repmacro.app.ui.ProfileBackground
+import com.repmacro.app.ui.ProfileData
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.Surface
@@ -221,6 +229,11 @@ fun MacroApp(vm: AppViewModel) {
     var saving by remember { mutableStateOf<TrainingFile?>(null) }
     val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri -> saving?.let { f -> uri?.let { vm.exportTo(it, f) } }; saving = null }
     val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { it?.let(vm::openImport) }
+    var picking by rememberSaveable { mutableStateOf(Picture.PHOTO) }
+    // Android's own picker only hands over the picture that was chosen, so it needs no permission.
+    val picturePicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { it?.let { uri -> vm.setPicture(picking, uri) } }
+    // Kept here so that coming back to the profile doesn't start at the top.
+    val youList = rememberLazyListState()
     val askNotify = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { vm.checkNotifications() }
     fun allowNotifications() { if (Build.VERSION.SDK_INT >= 33 && !vm.notificationsAllowed) askNotify.launch(Manifest.permission.POST_NOTIFICATIONS) }
     // On the very first page, back leaves the app; the setup is still there next time.
@@ -238,7 +251,9 @@ fun MacroApp(vm: AppViewModel) {
     // Five labels only fit side by side if they don't grow without limit.
     val tabDensity = LocalDensity.current.let { Density(it.density, it.fontScale.coerceAtMost(1f)) }
 
+    if (screen == Screen.You) ProfileBackground(vm.prefs.collectAsStateWithLifecycle().value.me)
     Scaffold(
+        containerColor = if (screen == Screen.You) Color.Transparent else MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground,
         snackbarHost = { SnackbarHost(snackbar, Modifier.padding(bottom = if (bottomButton) 80.dp else 0.dp)) },
         bottomBar = {
             if (screen == Screen.Dashboard || screen == Screen.Diary || screen == Screen.Workout || screen == Screen.You || screen == Screen.Settings) CompositionLocalProvider(LocalDensity provides tabDensity) { TabBar {
@@ -259,6 +274,8 @@ fun MacroApp(vm: AppViewModel) {
         val routines by vm.routines.collectAsStateWithLifecycle()
         val records by vm.records.collectAsStateWithLifecycle()
         val weighIns by vm.weighIns.collectAsStateWithLifecycle()
+        val badges by vm.badges.collectAsStateWithLifecycle()
+        val editInfo = { vm.open(Screen.Setup(listOf(SetupStep.ABOUT, SetupStep.AIM, SetupStep.GOALS))) }
         val update by vm.update.collectAsStateWithLifecycle()
         Box(Modifier.fillMaxSize().padding(pad).consumeWindowInsets(pad)) {
             // Fresh form state for every screen that gets opened.
@@ -343,10 +360,10 @@ fun MacroApp(vm: AppViewModel) {
                         onStart = { if (prefs.restSeconds > 0 || prefs.liveWorkout) allowNotifications(); vm.startWorkout() },
                         onOpen = { vm.open(Screen.Session(it.session.id)) }, onRepeat = vm::startWorkout, onTransfer = vm::openTransfer, onMuscles = { vm.open(Screen.Muscles()) },
                     )
-                    is Screen.Muscles -> MusclesScreen(workouts, screen.lastSession, records, prefs.pounds, vm::back)
+                    is Screen.Muscles -> MusclesScreen(workouts, screen.lastSession, records, badges, prefs.pounds, vm::back)
                     is Screen.Session -> workouts?.find { it.session.id == screen.id }?.let { w ->
                         SessionScreen(
-                            w, workouts!!, records, prefs.pounds, vm.rest, vm::saveSet, vm::addSet, vm::addWarmUp, vm::removeSet,
+                            w, workouts!!, records, badges, prefs.pounds, vm.rest, vm::saveSet, vm::addSet, vm::addWarmUp, vm::removeSet,
                             onAddExercise = { vm.openPicker(screen.id) }, onMove = { e, by -> vm.moveExercise(w, e, by) }, onRemoveExercise = vm::removeExercise,
                             onEdit = { vm.open(Screen.EditSession(w.session)) }, onFinish = { vm.finishWorkout(w) }, onDelete = { vm.deleteWorkout(w) }, onRest = vm::changeRest, onBack = vm::back,
                         )
@@ -358,10 +375,15 @@ fun MacroApp(vm: AppViewModel) {
                         )
                     }
                     Screen.You -> YouScreen(
-                        prefs, weighIns, workouts, records, year,
-                        onEdit = { vm.open(Screen.Setup(listOf(SetupStep.ABOUT, SetupStep.AIM, SetupStep.GOALS))) }, onWeight = { vm.open(Screen.Weight) }, onAddWeight = { vm.open(Screen.EditWeight()) },
-                        onScale = { vm.open(Screen.Scale) }, onRecords = { vm.open(Screen.Records) }, onOpen = { vm.open(Screen.Session(it)) },
+                        prefs, remember(weighIns, workouts, records, badges, year) { ProfileData(weighIns ?: return@remember null, workouts ?: return@remember null, records ?: return@remember null, badges ?: return@remember null, year ?: return@remember null) },
+                        ProfileActions(
+                            onEditProfile = { vm.open(Screen.EditProfile) }, onInfo = editInfo, onWeight = { vm.open(Screen.Weight) }, onAddWeight = { vm.open(Screen.EditWeight()) },
+                            onScale = { vm.open(Screen.Scale) }, onRecords = { vm.open(Screen.Records) }, onBadges = { vm.open(Screen.Badges(it)) }, onPin = { id -> vm.setMe { it.togglePin(id) } }, onOpen = { vm.open(Screen.Session(it)) },
+                        ),
+                        youList,
                     )
+                    Screen.EditProfile -> EditProfileScreen(prefs.me, vm::setMe, { picking = it; try { picturePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) } catch (_: ActivityNotFoundException) { vm.noFilePicker() } }, { vm.open(Screen.Badges()) }, editInfo, vm::back)
+                    is Screen.Badges -> BadgesScreen(badges, prefs.me, screen.group, { id -> vm.setMe { it.togglePin(id) } }, vm::back)
                     Screen.Weight -> WeightScreen(weighIns, prefs.measures, { vm.open(Screen.EditWeight()) }, { vm.open(Screen.Scale) }, { vm.open(Screen.EditWeight(it)) }, vm::back)
                     is Screen.EditWeight -> WeighInScreen(screen.weighIn, weighIns?.firstOrNull()?.kg, prefs.measures, vm::saveWeighIn, vm::removeWeighIn, vm::back)
                     Screen.Records -> RecordsScreen(records, prefs.pounds, vm::back)
