@@ -1,9 +1,9 @@
 {
   "versionCode": 11,
-  "version": "1.0.1",
-  "apk": "RepMacro-1.0.1.apk",
-  "size": 3450291,
-  "sha256": "3b20dd643a7f65998aa0c63d65c016b3ad15744174f47e8a34022ba48c88c055",
+  "version": "1.0",
+  "apk": "RepMacro-1.0.apk",
+  "size": 3450295,
+  "sha256": "ca88eb1f3e6e7804bbbe9630b3a37c1bc1675971decfc09ec788c800b90ad812",
   "notes": [
     "Fixed Protein and other words losing their last letters"
   ]
