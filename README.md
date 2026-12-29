@@ -66,5 +66,12 @@ reminders then still arrive, just less punctually. Health Connect access also ne
 - `tools/build_usda.py`: regenerates `assets/usda.tsv` from the USDA SR28 text files
 - `tools/build_exercises.py`, `tools/build_body.js`: regenerate `assets/exercises.tsv` and `assets/body.tsv`
 
+## License
+
+RepMacro, Copyright (C) 2026 Semhoerzz. Free software under the GNU General Public License, version 3 or (at your option) any later version;
+see [LICENSE](LICENSE). It comes with no warranty. You may use, change and share it, and what you share must come with its source code under the same license.
+
+This covers the app's own code. The parts below were made by others and keep their own licenses.
+
 Data: Open Food Facts (Open Database License); USDA National Nutrient Database for Standard Reference, release 28 (public domain). Exercises: Free Exercise DB (public domain).
 Body drawing: react-native-body-highlighter (MIT). Fonts: DM Sans, Atkinson Hyperlegible Next, Lexend, Nunito, Space Grotesk and Lora (SIL Open Font License); Alte Haas Grotesk by Yann Le Coroller (freeware, must be passed on with its text file), Walkway by Graham Meade (listed as 100% free on dafont.com, no license text) and Mayonice by Khurasan (free for personal and commercial use). The app lists all of this under Settings > Credits (`data/Credits.kt`). All licenses are in `assets/licenses`.
