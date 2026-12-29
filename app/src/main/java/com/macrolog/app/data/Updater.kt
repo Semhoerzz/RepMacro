@@ -20,7 +20,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
 
-/** What `latest.json` in the download repository says; `tools/release.py` writes it. */
+/** What `latest.json` in the `downloads` branch says; `tools/release.py` writes it. */
 data class Release(val code: Long, val version: String, val notes: List<String>, val apk: String, val sha256: String, val size: Long) {
     companion object {
         /** Throws when something is missing or wrong. */
@@ -55,7 +55,7 @@ data class UpdateState(
 )
 
 /**
- * Looks for new versions in a public repository that holds nothing but the downloads. Android itself refuses an update that
+ * Looks for new versions in the `downloads` branch of the app's public repository. Android itself refuses an update that
  * isn't signed with the same key as the installed app.
  */
 class Updater(private val context: Context) {
@@ -165,7 +165,11 @@ class Updater(private val context: Context) {
     }
 
     companion object {
-        const val BASE = "https://raw.githubusercontent.com/Semhoerzz/macrolog-releases/main/"
+        /**
+         * The branch with the downloads. GitHub sends the name the repository had here on to its current one, also after
+         * another rename, as long as nobody makes a new repository called macrosandgym on the same account.
+         */
+        const val BASE = "https://raw.githubusercontent.com/Semhoerzz/macrosandgym/downloads/"
         private const val DAY = 24 * 60 * 60 * 1000L
 
         private fun download(url: String): InputStream {

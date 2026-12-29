@@ -3,8 +3,9 @@
 Android app (8.0 and newer) for tracking calories, macros and strength training.
 
 It was called MacroLog up to version 3.4. The app id `com.macrolog.app`, the database `macrolog.db` and the signing key keep that name:
-with another one, phones would see a different app and people's data would stay behind. The download repository keeps its name
-because version 3.4 looks for updates there.
+with another one, phones would see a different app and people's data would stay behind.
+
+**Download:** the newest APK is in the [downloads branch](../../tree/downloads).
 
 - **Packaged food:** text search and barcode scan through Open Food Facts.
 - **Everyday food:** 8,789 USDA foods built into the app, with household portions, usable offline.
@@ -36,12 +37,14 @@ put them in its top folder to build a signed release. Without them the release b
 
 ## Releasing a version
 
-The app looks for updates in the public repository `Semhoerzz/macrolog-releases`, which holds only downloads, never code or keys.
-Raise `versionCode` and `versionName`, build a signed release, then, with a checkout of that repository next to this one:
+The app looks for updates in the `downloads` branch of this repository, which holds only the APKs and `latest.json`.
+Raise `versionCode` and `versionName`, build a signed release, then:
 
-    tools/release.py app/build/outputs/apk/release/app-release.apk ../macrolog-releases "What's new" "Something else new"
+    git worktree add ../downloads downloads     # once
+    tools/release.py app/build/outputs/apk/release/app-release.apk ../downloads "What's new" "Something else new"
 
-This copies the APK there and writes `latest.json`. Commit and push both, and phones find it within a day.
+This copies the APK there and writes `latest.json`. Commit and push that branch, and phones find it within a day.
+The app uses the repository's first name, `macrosandgym`. GitHub keeps that working after a rename, but not if a new repository gets that name.
 
 ## Database changes
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Puts a signed APK and its latest.json in a checkout of the download repository.
+"""Puts a signed APK and its latest.json in a checkout of the downloads branch.
 
     release.py APK DOWNLOADS_FOLDER "What's new" ["Something else new" ...]
 """
