@@ -89,7 +89,7 @@ fun SettingsScreen(
         }
         Text(
             "Packaged products come from Open Food Facts, which anyone can edit, so check anything that looks off against the label. Everyday foods come from the USDA and work offline.\n\n" +
-                "Your diary and workouts stay on this phone, unless you let the assistant show them to Google's Gemini. Search words and barcodes go to Open Food Facts, and what you allow the assistant to look up goes there or to Wikipedia; meals and workouts go to Health Connect only if you connect it. Looking for updates only reads a page on GitHub.",
+                "Your diary, workouts and weigh-ins stay on this phone, unless you let the assistant show them to Google's Gemini. Search words and barcodes go to Open Food Facts, and what you allow the assistant to look up goes there or to Wikipedia; meals, workouts and weigh-ins go to Health Connect only if you connect it. Scales are read directly over Bluetooth, only while you weigh in. Looking for updates only reads a page on GitHub.",
             Modifier.padding(start = 4.dp, end = 4.dp, top = 12.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         TextButton(onSetup, Modifier.padding(top = 12.dp)) { Text("Run the first-start setup again") }
@@ -144,21 +144,21 @@ private fun HealthSection(
             Button(onInstall) { Text("Get Health Connect") }
         }
         Health.WRITE !in granted -> {
-            Text("Your meals and workouts go to Health Connect, where Samsung Health and Google Health can pick them up. Your steps and active calories come back the same way.")
+            Text("Your meals, workouts and weigh-ins go to Health Connect, where Samsung Health and Google Health can pick them up. Your steps, active calories and weight from other apps, such as the one of your scale, come back the same way.")
             Button(onConnect) { Text("Connect") }
         }
         else -> {
-            Toggle("Send my meals and workouts", "Adds, edits and deletions are kept in step.", prefs.healthSync, onSync)
+            Toggle("Share my meals, workouts and weight", "Adds, edits and deletions are kept in step.", prefs.healthSync, onSync)
             if (Health.READ_ACTIVE in granted) {
                 Toggle("Add burned calories to my budget", "Uses active calories from your watch or phone.", prefs.addBurned, onAddBurned)
             }
             if (!granted.containsAll(Health.PERMISSIONS)) {
-                Text("Not everything is allowed yet: " + listOfNotNull("workouts".takeIf { Health.WRITE_WORKOUTS !in granted }, "steps".takeIf { Health.READ_STEPS !in granted }, "active calories".takeIf { Health.READ_ACTIVE !in granted }).joinToString() + ".", color = muted)
+                Text("Not everything is allowed yet: " + listOfNotNull("workouts".takeIf { Health.WRITE_WORKOUTS !in granted }, "steps".takeIf { Health.READ_STEPS !in granted }, "active calories".takeIf { Health.READ_ACTIVE !in granted }, "weight".takeIf { !granted.containsAll(setOf(Health.READ_WEIGHT, Health.WRITE_WEIGHT)) }, "body fat".takeIf { !granted.containsAll(setOf(Health.READ_FAT, Health.WRITE_FAT)) }).joinToString() + ".", color = muted)
                 OutlinedButton(onConnect) { Text("Allow the rest") }
             }
             if (syncProblem) Text("The last sync didn't go through. It will retry the next time you open the app.", color = MaterialTheme.colorScheme.error)
             Text(
-                "Last step, in the other app, allow Nutrition and Exercise:\nSamsung Health > Settings > Health Connect > App permissions > Samsung Health\nGoogle Health > Connections > Partner apps > Manage Health Connect\n\nGoogle Fit connects through Health Connect too, but may only share activity.",
+                "Last step, in the other app, allow Nutrition, Exercise and Weight:\nSamsung Health > Settings > Health Connect > App permissions > Samsung Health\nGoogle Health > Connections > Partner apps > Manage Health Connect\n\nGoogle Fit connects through Health Connect too, but may only share activity.",
                 style = MaterialTheme.typography.bodySmall, color = muted,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

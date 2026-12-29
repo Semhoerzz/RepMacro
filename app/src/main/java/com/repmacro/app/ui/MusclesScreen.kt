@@ -41,6 +41,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.repmacro.app.data.Muscle
 import com.repmacro.app.data.MuscleGroup
+import com.repmacro.app.data.RecordBook
 import com.repmacro.app.data.Volume
 import com.repmacro.app.data.Workout
 import com.repmacro.app.data.fmt
@@ -63,7 +64,7 @@ fun ZoneLegend(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun MusclesScreen(workouts: List<Workout>?, startWithLast: Boolean, onBack: () -> Unit, today: LocalDate = LocalDate.now()) {
+fun MusclesScreen(workouts: List<Workout>?, startWithLast: Boolean, records: RecordBook?, pounds: Boolean, onBack: () -> Unit, today: LocalDate = LocalDate.now()) {
     var lastOnly by rememberSaveable { mutableStateOf(startWithLast) }
     var group by rememberSaveable { mutableStateOf<MuscleGroup?>(null) }
     var picked by rememberSaveable { mutableStateOf<Muscle?>(null) }
@@ -85,6 +86,8 @@ fun MusclesScreen(workouts: List<Workout>?, startWithLast: Boolean, onBack: () -
         BackBar("Muscles", onBack)
         Segments(listOf(false, true), lastOnly, { if (it) "Last session" else "Last 7 days" }, { lastOnly = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp))
         LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
+            // Right after a workout, the first question is how it went.
+            if (lastOnly && last != null) item { WorkoutSummary(last, records?.broken?.get(last.session.id).orEmpty(), pounds, Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)) }
             item {
                 Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(28.dp, Alignment.CenterHorizontally)) {
                     val tap = { m: Muscle -> group = null; picked = if (picked == m) null else m }

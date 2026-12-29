@@ -3,6 +3,7 @@ package com.repmacro.app.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -67,15 +68,18 @@ fun RoutineScreen(
                 DropdownMenu(menu, { menu = false }) { DropdownMenuItem({ Text("Remove workout") }, { menu = false; onDelete() }) }
             }
         }
-        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        val reorder = rememberReorder(list.map { it.id })
+        val move = { id: Long, by: Int -> list.find { it.id == id }?.let { onMove(it, by) }; Unit }
+        LazyColumn(Modifier.weight(1f), reorder.list, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
                 TextField(
                     name, { name = it.take(60); onName(name.trim()) }, Modifier.fillMaxWidth(), label = { Text("Name") }, placeholder = { Text("Push day, legs, ...") },
                     singleLine = true, shape = FieldShape, colors = fieldColors(),
                 )
             }
-            items(list, key = { it.id }) { e ->
-                RoutineRow(e, e == list.first(), e == list.last(), onSets, onWarmUps, onMove, onRemove)
+            items(reorder.order, key = { it }) { id ->
+                val e = list.find { it.id == id } ?: return@items
+                DragRow(reorder, id) { RoutineRow(e, id == reorder.order.first(), id == reorder.order.last(), onSets, onWarmUps, onMove, onRemove) { DragBar(reorder, id, e.name, move) } }
             }
             item {
                 if (list.isEmpty()) Text("Add the exercises you want to do. You fill in weight and reps when you start the workout.", Modifier.padding(horizontal = 4.dp, vertical = 12.dp), color = muted)
@@ -86,10 +90,11 @@ fun RoutineScreen(
 }
 
 @Composable
-private fun RoutineRow(e: RoutineExercise, first: Boolean, last: Boolean, onSets: (RoutineExercise, Int) -> Unit, onWarmUps: (RoutineExercise, Int) -> Unit, onMove: (RoutineExercise, Int) -> Unit, onRemove: (RoutineExercise) -> Unit) {
+private fun RoutineRow(e: RoutineExercise, first: Boolean, last: Boolean, onSets: (RoutineExercise, Int) -> Unit, onWarmUps: (RoutineExercise, Int) -> Unit, onMove: (RoutineExercise, Int) -> Unit, onRemove: (RoutineExercise) -> Unit, dragBar: @Composable BoxScope.() -> Unit) {
+    val movable = !first || !last
     var menu by remember { mutableStateOf(false) }
-    Panel {
-        Column(Modifier.padding(start = 14.dp, end = 6.dp, top = 12.dp, bottom = 10.dp)) {
+    Panel { Box {
+        Column(Modifier.padding(start = if (movable) DragBarWidth + 10.dp else 14.dp, end = 6.dp, top = 12.dp, bottom = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 e.primaryMuscles.firstOrNull()?.let {
                     MuscleIcon(it, Hue.training, Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(Hue.inset))
@@ -115,7 +120,8 @@ private fun RoutineRow(e: RoutineExercise, first: Boolean, last: Boolean, onSets
                 Stepper(count(e.sets, "set"), e.sets, 1..MAX_SETS, "One set less of ${e.name}", "One more set of ${e.name}") { onSets(e, it) }
             }
         }
-    }
+        if (movable) dragBar()
+    } }
 }
 
 @Composable

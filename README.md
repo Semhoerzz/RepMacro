@@ -8,7 +8,10 @@ Android app (8.0 and newer) for tracking calories, macros and strength training.
 - **Everyday food:** 8,789 basic foods and 5,022 meals, drinks and snacks from the USDA built into the app, with household portions, usable offline.
 - **Food pictures:** most everyday foods come with a photo; product photos load when you see them and stay in the cache (`data/Pictures.kt`).
 - **Amounts:** g, oz, lb, kg, ml, fl oz, cups, spoons, servings, whole packs and USDA portions. Decimals work with a dot or a comma.
-- **Training sessions:** warm-up sets, sets, reps and weights (kg or lb) for 1,045 built-in exercises or your own, last time's numbers next to each set, a rest timer, history and repeat.
+- **Training sessions:** warm-up sets, sets, reps and weights (kg or lb) for 1,045 built-in exercises or your own, last time's numbers next to each set, a rest timer, history and repeat. Drag exercises by the bar at their side to change the order (`ui/Reorder.kt`).
+- **Records and total weight:** every workout shows the total weight lifted, and which exercises went heavier, or stronger by estimated one-rep max, than ever before. Both follow from the saved sets, so correcting a workout corrects them (`data/Records.kt`).
+- **You:** personal info, weight and BMI over time, and statistics on training and food (`ui/YouScreen.kt`).
+- **Weigh-ins:** typed in, read from a Bluetooth scale, or fetched from Health Connect (`data/Body.kt`). Scales for the Fitdays app, and many from Renpho, Xiaomi, OKOK, Vitafit or that follow the Bluetooth standard, are read directly, without their own app. How they talk was worked out by [openScale](https://github.com/oliexdev/openScale); tested with messages recorded there, not with every scale (`scale/`).
 - **My workouts:** put together, named and edited in advance, then started with every set ready to fill in (`ui/RoutineScreen.kt`).
 - **Muscle map:** weekly sets per muscle on a front and back body. A set counts 1 for the main muscles and 0.5 for helpers, a warm-up set doesn't count; the zones start at 6 and 13 sets (`Volume` in `data/Training.kt`).
 - **First-start setup:** units, body data, activity and goal, then suggested daily goals (Mifflin-St Jeor, `data/Plan.kt`), look, reminders. Can be skipped and repeated.
@@ -20,7 +23,7 @@ Android app (8.0 and newer) for tracking calories, macros and strength training.
 - **Modular dashboard:** 15 kinds of cards in any order, most with several styles, a period and two widths (`data/Dashboard.kt`). To add one: a line in `Widget` and a branch in `ModuleCard`.
 - **Reminders:** meals not logged yet, an evening summary and training days. All off until switched on.
 - **App updates:** looks for a new version once a day (can be switched off), downloads it and opens Android's installer (`data/Updater.kt`).
-- **Samsung Health and Google Health:** meals and workouts are written to Health Connect, which both can read. Steps and active calories are read back.
+- **Samsung Health and Google Health:** meals, workouts and weigh-ins are written to Health Connect, which both can read. Steps, active calories and weigh-ins from other apps are read back.
 
 ## Build
 
@@ -66,6 +69,7 @@ reminders then still arrive, just less punctually. Health Connect access also ne
 
 - `data/`: food model and unit maths, Room database, Open Food Facts client, USDA search, repository
 - `health/`: Health Connect
+- `scale/`: Bluetooth scales: broadcasts (`Air.kt`), conversations after connecting (`Talk.kt`) and the Android side (`ScaleReader.kt`)
 - `ai/`: the assistant: what it knows and can prepare (`Assistant.kt`), Gemini, the model on the phone and its download
 - `notify/`: reminders and the rest timer
 - `ui/`: Compose screens
@@ -84,4 +88,5 @@ This covers the app's own code. The parts below were made by others and keep the
 Data: Open Food Facts (Open Database License, photos CC BY-SA 3.0); USDA National Nutrient Database for Standard Reference, release 28, and Food and Nutrient Database for Dietary Studies 2021-2023 (public domain). Exercises: Free Exercise DB (public domain) and RepMacro's own.
 Pictures of everyday foods: Flickr photos from Open Images (CC BY 2.0) and Wikimedia Commons, cropped and made smaller; each author and license is in `assets/licenses/food-pictures.txt`.
 Assistant on the phone: LiteRT-LM by Google (Apache License 2.0; the parts it includes are in `assets/licenses/litertlm-notices.txt`). The model isn't part of the app; people download Gemma 4 by Google DeepMind (Apache License 2.0) from Hugging Face.
+Scales: rewritten from openScale (Copyright (C) 2025 olie.xdev and contributors, GNU General Public License 3.0 or later), with a detail about Fitdays scales from ha-fitdays by s-bed (Apache License 2.0).
 Body drawing: react-native-body-highlighter (MIT). Fonts: DM Sans, Atkinson Hyperlegible Next, Lexend, Nunito, Space Grotesk and Lora (SIL Open Font License); Alte Haas Grotesk by Yann Le Coroller (freeware, must be passed on with its text file), Walkway by Graham Meade (listed as 100% free on dafont.com, no license text) and Mayonice by Khurasan (free for personal and commercial use). The app lists all of this under Settings > Credits (`data/Credits.kt`). All licenses are in `assets/licenses`.

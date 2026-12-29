@@ -1,6 +1,10 @@
 package com.repmacro.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.size
+import com.repmacro.app.data.RecordBook
+import com.repmacro.app.R
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -47,12 +51,12 @@ fun durationText(minutes: Long) = if (minutes < 60) "$minutes min" else "${minut
 fun workoutLine(w: Workout, pounds: Boolean) = listOfNotNull(
     w.minutes?.let(::durationText),
     count(w.setCount, "set"),
-    w.volumeKg.takeIf { it > 0 }?.let { "${fmtInt(kgTo(it, pounds))} ${if (pounds) "lb" else "kg"}" },
+    w.volumeKg.takeIf { it > 0 }?.let { "${liftedText(it, pounds)} lifted" },
 ).joinToString("   ")
 
 @Composable
 fun WorkoutScreen(
-    workouts: List<Workout>?, pounds: Boolean, routines: List<MyWorkout>?, onStartRoutine: (MyWorkout) -> Unit, onEditRoutine: (MyWorkout) -> Unit, onNewRoutine: () -> Unit,
+    workouts: List<Workout>?, records: RecordBook?, pounds: Boolean, routines: List<MyWorkout>?, onStartRoutine: (MyWorkout) -> Unit, onEditRoutine: (MyWorkout) -> Unit, onNewRoutine: () -> Unit,
     onStart: () -> Unit, onOpen: (Workout) -> Unit, onRepeat: (Workout) -> Unit, onMuscles: () -> Unit, onTransfer: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -123,6 +127,12 @@ fun WorkoutScreen(
                         Column(Modifier.weight(1f)) {
                             Text(w.session.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text("${dayName(w.session.date)}   ${workoutLine(w, pounds)}", style = MaterialTheme.typography.bodySmall, color = muted)
+                            records?.broken?.get(w.session.id)?.let { n ->
+                                Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Icon(painterResource(R.drawable.ic_trophy), null, Modifier.size(16.dp), tint = Hue.training)
+                                    Text(count(n.size, "new record"), style = MaterialTheme.typography.bodySmall)
+                                }
+                            }
                         }
                         TextButton({ onRepeat(w) }) { Text("Repeat") }
                     }

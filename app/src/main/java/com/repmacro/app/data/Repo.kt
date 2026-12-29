@@ -12,6 +12,7 @@ import java.time.ZoneId
 class Repo(
     val dao: MacroDao,
     val training: TrainingDao,
+    val body: BodyDao,
     private val usda: Usda,
     private val off: OpenFoodFacts,
     private val health: Health,
@@ -210,15 +211,22 @@ class Repo(
 
     // --- Health Connect ---
 
-    /** Sends every change that has not reached Health Connect yet. Safe to call often. */
+    /** Sends every change that has not reached Health Connect yet, and fetches weigh-ins. Safe to call often. */
     suspend fun sync() = syncLock.withLock {
         if (!settings.prefs.value.healthSync || health.status != HealthStatus.READY) return@withLock
         val granted = health.granted()
-        if (Health.WRITE !in granted) return@withLock
-        val (goneWorkouts, goneMeals) = dao.deletedUuids().partition { it.startsWith(WORKOUT_PREFIX) }
-        if (goneMeals.isNotEmpty()) {
-            health.delete(goneMeals)
-            dao.clearDeleted(goneMeals)
+        val gone = dao.deletedUuids()
+        // Each of these was added at some point, so people who connected earlier may not have allowed all of them.
+        if (Health.WRITE in granted) syncMeals(gone.filter { !it.startsWith(WORKOUT_PREFIX) && !it.startsWith(WEIGH_PREFIX) })
+        if (Health.WRITE_WORKOUTS in granted) syncWorkouts(gone.filter { it.startsWith(WORKOUT_PREFIX) })
+        if (Health.WRITE_WEIGHT in granted) syncWeighIns(gone.filter { it.startsWith(WEIGH_PREFIX) }, Health.WRITE_FAT in granted)
+        if (Health.READ_WEIGHT in granted) fetchWeighIns(granted)
+    }
+
+    private suspend fun syncMeals(gone: List<String>) {
+        if (gone.isNotEmpty()) {
+            health.delete(gone)
+            dao.clearDeleted(gone)
         }
         // Planned meals wait until their day arrives.
         val today = LocalDate.now()
@@ -230,11 +238,12 @@ class Repo(
             health.write(dirty)
             dirty.forEach { dao.markSynced(it.uuid, it.updatedAt) }
         }
-        // Added in 2.0, so people who connected earlier may not have allowed it yet.
-        if (Health.WRITE_WORKOUTS !in granted) return@withLock
-        if (goneWorkouts.isNotEmpty()) {
-            health.deleteWorkouts(goneWorkouts)
-            dao.clearDeleted(goneWorkouts)
+    }
+
+    private suspend fun syncWorkouts(gone: List<String>) {
+        if (gone.isNotEmpty()) {
+            health.deleteWorkouts(gone)
+            dao.clearDeleted(gone)
         }
         val sessions = training.dirtySessions()
         if (sessions.isNotEmpty()) {
@@ -242,8 +251,74 @@ class Repo(
             sessions.forEach { training.markSynced(it.uuid, it.updatedAt) }
         }
     }
+
+    private suspend fun syncWeighIns(gone: List<String>, fat: Boolean) {
+        if (gone.isNotEmpty()) {
+            health.deleteWeighIns(gone, fat)
+            dao.clearDeleted(gone)
+        }
+        val dirty = body.dirty()
+        if (dirty.isNotEmpty()) {
+            health.writeWeighIns(dirty, fat)
+            dirty.forEach { body.markSynced(it.uuid, it.updatedAt) }
+        }
+    }
+
+    /** What other apps know, such as the one that came with a scale. */
+    private suspend fun fetchWeighIns(granted: Set<String>) {
+        val to = System.currentTimeMillis()
+        // Health Connect only shares what is at most 30 days old when it was first allowed.
+        val from = to - 29 * 86_400_000L
+        if (takeWeighIns(health.weighIns(from, to, granted), from, to)) followWeight()
+    }
+
+    /** True when something changed. [found] is everything other apps have between the two times. */
+    internal suspend fun takeWeighIns(found: List<WeighIn>, from: Long, to: Long): Boolean {
+        val known = body.between(from, to)
+        var changed = false
+        val ids = found.map { it.uuid }.toSet()
+        // Deleted in the other app.
+        known.filter { it.imported && it.uuid !in ids }.forEach { body.delete(it.id); changed = true }
+        for (w in found) {
+            if (w.kg !in BODY_KG || known.any { it.uuid == w.uuid }) continue
+            // The same moment on the same scale, heard by this app and by the scale's own.
+            if (body.between(w.at - SAME_MOMENT, w.at + SAME_MOMENT).any { kotlin.math.abs(it.kg - w.kg) < .15 }) continue
+            if (body.insertNew(w) > 0) changed = true
+        }
+        return changed
+    }
+
+    // --- body ---
+
+    suspend fun saveWeighIn(w: WeighIn) {
+        val stamped = w.copy(updatedAt = maxOf(System.currentTimeMillis(), w.updatedAt + 1), dirty = true)
+        if (w.id == 0L) body.insert(stamped) else body.update(stamped)
+        followWeight()
+    }
+
+    suspend fun removeWeighIn(w: WeighIn) {
+        if (w.imported) body.hide(w.id, true)
+        else { body.delete(w.id); dao.insertDeleted(Deleted(w.uuid)) }
+        followWeight()
+    }
+
+    suspend fun restoreWeighIn(w: WeighIn) {
+        if (w.imported) body.hide(w.id, false)
+        else {
+            dao.clearDeleted(listOf(w.uuid))
+            body.insert(w.copy(updatedAt = maxOf(System.currentTimeMillis(), w.updatedAt + 1), dirty = true))
+        }
+        followWeight()
+    }
+
+    /** Suggested goals and the assistant go by the newest weight. */
+    private suspend fun followWeight() {
+        val kg = body.latest()?.kg ?: return
+        if (settings.prefs.value.profile.weightKg != kg) settings.update { it.copy(profile = it.profile.copy(weightKg = kg)) }
+    }
 }
 
+private const val SAME_MOMENT = 5 * 60_000L
 private const val FORGOTTEN_MS = 60 * 60_000L
 
 /** Now for today's current meal; otherwise the usual hour of that meal on that day. */

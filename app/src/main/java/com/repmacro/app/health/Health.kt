@@ -4,23 +4,32 @@ import android.content.Context
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
+import androidx.health.connect.client.records.BodyFatRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.MealType
 import androidx.health.connect.client.records.NutritionRecord
+import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.StepsRecord
+import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.records.metadata.Metadata
 import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
 import androidx.health.connect.client.request.AggregateRequest
+import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import androidx.health.connect.client.units.Energy
 import androidx.health.connect.client.units.Mass
+import androidx.health.connect.client.units.Percentage
 import com.repmacro.app.data.Entry
 import com.repmacro.app.data.Meal
+import com.repmacro.app.data.IMPORT_PREFIX
 import com.repmacro.app.data.Session
+import com.repmacro.app.data.WeighIn
 import java.time.Instant
 import java.time.LocalDate
 import java.time.Period
 import java.time.ZoneId
+import kotlin.math.abs
+import kotlin.reflect.KClass
 
 data class Activity(val steps: Long?, val activeKcal: Double?)
 
@@ -60,6 +69,43 @@ class Health(private val context: Context) {
         uuids.chunked(200).forEach { client.deleteRecords(ExerciseSessionRecord::class, emptyList(), it) }
     }
 
+    suspend fun writeWeighIns(all: List<WeighIn>, fat: Boolean) {
+        all.chunked(100).forEach { chunk -> client.insertRecords(chunk.map { it.toRecord() } + if (fat) chunk.mapNotNull { it.toFatRecord() } else emptyList()) }
+        // A share that was taken out again.
+        val without = all.filter { it.fat == null }.map { it.uuid }
+        if (fat && without.isNotEmpty()) without.chunked(200).forEach { client.deleteRecords(BodyFatRecord::class, emptyList(), it) }
+    }
+
+    suspend fun deleteWeighIns(uuids: List<String>, fat: Boolean) = uuids.chunked(200).forEach {
+        client.deleteRecords(WeightRecord::class, emptyList(), it)
+        if (fat) client.deleteRecords(BodyFatRecord::class, emptyList(), it)
+    }
+
+    /** What other apps wrote. */
+    suspend fun weighIns(from: Long, to: Long, granted: Set<String>): List<WeighIn> {
+        val range = TimeRangeFilter.between(Instant.ofEpochMilli(from), Instant.ofEpochMilli(to))
+        val fats = if (READ_FAT in granted) all(BodyFatRecord::class, range) else emptyList()
+        return all(WeightRecord::class, range).filter { it.metadata.dataOrigin.packageName != context.packageName }.map { r ->
+            val from = r.metadata.dataOrigin.packageName
+            val fat = fats.filter { it.metadata.dataOrigin.packageName == from }.minByOrNull { abs(it.time.toEpochMilli() - r.time.toEpochMilli()) }?.takeIf { abs(it.time.toEpochMilli() - r.time.toEpochMilli()) < 5 * 60_000 }
+            WeighIn(uuid = IMPORT_PREFIX + r.metadata.id, at = r.time.toEpochMilli(), kg = r.weight.inKilograms, fat = fat?.percentage?.value, source = appName(from), dirty = false)
+        }
+    }
+
+    private suspend fun <T : Record> all(type: KClass<T>, range: TimeRangeFilter): List<T> {
+        val out = mutableListOf<T>()
+        var page: String? = null
+        do {
+            val r = client.readRecords(ReadRecordsRequest(type, range, pageToken = page))
+            out += r.records
+            page = r.pageToken?.takeIf { it.isNotEmpty() }
+        } while (page != null)
+        return out
+    }
+
+    /** Android doesn't always let one app see the name of another. */
+    private fun appName(id: String) = runCatching { context.packageManager.run { getApplicationLabel(getApplicationInfo(id, 0)).toString() } }.getOrDefault("Health Connect")
+
     /** Steps for each day that has any. */
     suspend fun stepsByDay(from: LocalDate, to: LocalDate, granted: Set<String>): Map<LocalDate, Long> {
         if (READ_STEPS !in granted) return emptyMap()
@@ -91,9 +137,19 @@ class Health(private val context: Context) {
         val READ_STEPS = HealthPermission.getReadPermission(StepsRecord::class)
         val READ_ACTIVE = HealthPermission.getReadPermission(ActiveCaloriesBurnedRecord::class)
         val WRITE_WORKOUTS = HealthPermission.getWritePermission(ExerciseSessionRecord::class)
-        val PERMISSIONS = setOf(WRITE, WRITE_WORKOUTS, READ_STEPS, READ_ACTIVE)
+        val WRITE_WEIGHT = HealthPermission.getWritePermission(WeightRecord::class)
+        val WRITE_FAT = HealthPermission.getWritePermission(BodyFatRecord::class)
+        val READ_WEIGHT = HealthPermission.getReadPermission(WeightRecord::class)
+        val READ_FAT = HealthPermission.getReadPermission(BodyFatRecord::class)
+        val PERMISSIONS = setOf(WRITE, WRITE_WORKOUTS, READ_STEPS, READ_ACTIVE, WRITE_WEIGHT, WRITE_FAT, READ_WEIGHT, READ_FAT)
     }
 }
+
+private fun WeighIn.meta() = Metadata.manualEntry(clientRecordId = uuid, clientRecordVersion = updatedAt)
+
+fun WeighIn.toRecord(zone: ZoneId = ZoneId.systemDefault()) = Instant.ofEpochMilli(at).let { WeightRecord(it, zone.rules.getOffset(it), Mass.kilograms(kg), meta()) }
+
+fun WeighIn.toFatRecord(zone: ZoneId = ZoneId.systemDefault()) = fat?.let { f -> Instant.ofEpochMilli(at).let { BodyFatRecord(it, zone.rules.getOffset(it), Percentage(f.coerceIn(0.0, 100.0)), meta()) } }
 
 fun Session.toRecord(zone: ZoneId = ZoneId.systemDefault()): ExerciseSessionRecord {
     val start = Instant.ofEpochMilli(startedAt)

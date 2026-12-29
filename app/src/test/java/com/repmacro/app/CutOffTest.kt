@@ -47,6 +47,11 @@ class CutOffTest : Driver() {
         each("Settings, empty"); shot("cut-settings-empty")
         for ((f, v) in listOf("Protein" to "125", "Carbs" to "225", "Fat" to "67")) rule.onNode(hasSetTextAction() and hasText(f)).performTextInput(v)
         tab("Workout"); see("My workouts"); each("Workout")
+        app.repo.settings.update { it.copy(profile = Profile(Sex.UNSPECIFIED, 1996, 180.0, 82.0, ActivityLevel.entries[1], Aim.entries[0])) }
+        kotlinx.coroutines.runBlocking { for (d in 0..40 step 8) app.repo.saveWeighIn(WeighIn(at = System.currentTimeMillis() - d * 86_400_000L, kg = 82.0 + d / 10.0, fat = 21.5, source = "MY_SCALE")) }
+        tab("You"); see("All weigh-ins"); each("You"); shot("cut-you")
+        for (t in listOf("Time trained", "Personal records")) { scrollTo(t); each("You, $t") }; shot("cut-you-2")
+        scrollTo("All weigh-ins"); tap("All weigh-ins"); see("MY_SCALE"); each("Weight"); tap("Today"); see("Body fat (optional)"); each("Weigh-in"); repeat(2) { rule.onNodeWithContentDescription("Back").performClick() }
         tab("Food"); see("kcal left"); each("Food")
         rule.onAllNodes(hasScrollToNodeAction())[0].performScrollToNode(hasContentDescription("Add to breakfast")); rule.onNodeWithContentDescription("Add to breakfast").performClick()
         see("New food"); each("Search"); shot("cut-search"); tap("Quick add"); see("Protein"); each("Quick add"); rule.onNodeWithContentDescription("Back").performClick()

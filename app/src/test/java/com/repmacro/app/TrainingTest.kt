@@ -34,7 +34,7 @@ import java.time.LocalDateTime
 class TrainingTest {
     private val ctx = ApplicationProvider.getApplicationContext<android.app.Application>()
     private val db = Room.inMemoryDatabaseBuilder(ctx, MacroDb::class.java).build()
-    private val repo = Repo(db.dao(), db.training(), Usda(ctx), OpenFoodFacts(), Health(ctx), SettingsStore(ctx))
+    private val repo = Repo(db.dao(), db.training(), db.body(), Usda(ctx), OpenFoodFacts(), Health(ctx), SettingsStore(ctx))
     private val today = LocalDate.now()
     private val bench = Exercise("bench", "Bench press", "Barbell", listOf(Muscle.CHEST), listOf(Muscle.TRICEPS_LATERAL, Muscle.FRONT_DELTS))
     private suspend fun get(id: Long) = repo.training.workout(id)!!
@@ -134,13 +134,14 @@ class TrainingTest {
     @Test fun diarySurvivesTheUpdateFrom2() = diarySurvives(2)
     @Test fun diarySurvivesTheUpdateFrom3() = diarySurvives(3)
     @Test fun diarySurvivesTheUpdateFrom4() = diarySurvives(4)
+    @Test fun diarySurvivesTheUpdateFrom5() = diarySurvives(5)
     /** Phones out there hold these versions. Changing one, or leaving out the way up from it, would lose people's data. */
     @Test fun everyReleasedDatabaseCanBeUpdated() {
         val released = mapOf(3 to "46986af3c13c6b4f076e8010de874ba8", 4 to "99718d8c1de94d99d31161f6954262dc", 5 to "8bb459ba8cea90c2726fb618fc12ec31")
         fun schema(v: Int) = JSONObject(File("schemas/com.repmacro.app.data.MacroDb/$v.json").readText()).getJSONObject("database")
         released.forEach { (v, hash) -> assertEquals("version $v is on phones: add a new version instead of changing it", hash, schema(v).getString("identityHash")) }
         val now = db.openHelper.readableDatabase.version
-        assertEquals("each older version needs a diarySurvivesTheUpdate test, then goes here", 5, now)
+        assertEquals("each older version needs a diarySurvivesTheUpdate test, then goes here", 6, now)
         assertEquals((1..now).toList(), File("schemas/com.repmacro.app.data.MacroDb").list()!!.map { it.removeSuffix(".json").toInt() }.sorted())
     }
     private fun diarySurvives(version: Int) {

@@ -47,6 +47,14 @@ data class Measures(
         BodyUnit.STONE -> (kg / LB).roundToInt().let { "${it / 14} st ${it % 14} lb" }
     }
 
+    /** One decimal in every unit, as on a bathroom scale. Stone is counted in pounds here. */
+    fun bodyNumber(kg: Double) = ((if (body == BodyUnit.KG) kg else kg / LB) * 10).roundToInt() / 10.0
+    fun bodyKg(shown: Double) = if (body == BodyUnit.KG) shown else shown * LB
+    fun weighText(kg: Double) = bodyNumber(kg).let { v -> if (body == BodyUnit.STONE) "${(v / 14).toInt()} st ${fmt((v % 14 * 10).roundToInt() / 10.0)} lb" else "${fmt(v)} ${body.symbol}" }
+    fun changeSigned(kg: Double) = ((if (body == BodyUnit.KG) kg else kg / LB) * 10).roundToInt().let { v ->
+        (if (v > 0) "+" else if (v < 0) "\u2212" else "") + fmt(kotlin.math.abs(v) / 10.0) + if (body == BodyUnit.KG) " kg" else " lb"
+    }
+
     /** A weekly change is small, so it keeps two decimals. Stone users count changes in pounds. */
     fun changeText(kg: Double) = if (body == BodyUnit.KG) "${fmt(kg)} kg" else "${fmt((kg / LB * 10).roundToInt() / 10.0)} lb"
 

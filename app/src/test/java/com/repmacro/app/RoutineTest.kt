@@ -17,7 +17,9 @@ class RoutineTest : Driver() {
     private fun desc(d: String) { rule.waitUntilAtLeastOneExists(hasContentDescription(d), 10_000); rule.onNodeWithContentDescription(d).performClick() }
     private fun add(query: String, name: String) {
         scrollTo("Add exercise"); tap("Add exercise"); see("Barbell Bench Press")
-        rule.onNode(hasSetTextAction()).performTextInput(query); tap(name); see("Done"); scrollTo(name)
+        rule.onNode(hasSetTextAction()).performTextInput(query); tap(name); see("Done")
+        // It is saved first and only then shows up.
+        rule.waitUntil(10_000) { runCatching { scrollTo(name) }.isSuccess }
     }
     private fun mineIs(vararg want: Pair<String, Int>) {
         try { rule.waitUntil(5000) { rule.waitForIdle(); mine().singleOrNull()?.exercises?.map { it.name to it.sets } == want.toList() } }

@@ -1,6 +1,11 @@
 package com.repmacro.app
 
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.flowOn
+import com.repmacro.app.data.RecordBook
+import com.repmacro.app.data.WeighIn
+import com.repmacro.app.scale.Person
+import com.repmacro.app.scale.ScaleState
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.combine
@@ -89,6 +94,12 @@ sealed interface Screen {
     data object Dashboard : Screen
     data object Workout : Screen
     data object Settings : Screen
+    data object You : Screen
+    data object Weight : Screen
+    /** Typing in a weigh-in, or one from before. */
+    data class EditWeight(val weighIn: WeighIn? = null) : Screen
+    data object Scale : Screen
+    data object Records : Screen
     data class Search(val meal: Meal) : Screen
     /** Logging a food (entry == null) or editing something already logged. */
     data class Amount(val food: Food, val meal: Meal, val entry: Entry? = null) : Screen
@@ -146,6 +157,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val left = screen
         if (stack.size > 1) stack.removeAt(stack.lastIndex) else openTab(Screen.Dashboard)
         if (left == Screen.Assistant) chat.leave()
+        if (left is Screen.Setup) logTypedWeight()
         if (left is Screen.EditRoutine) train { repo.training.deleteBlankRoutines() }
     }
     fun openTab(s: Screen) { if (Screen.Assistant in stack) chat.leave(); stack.clear(); stack.add(s); refreshHealth() }
@@ -322,6 +334,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // --- training ---
     /** Null while loading. */
     val workouts: StateFlow<List<Workout>?> = repo.training.workouts().state(null)
+    val records: StateFlow<RecordBook?> = repo.training.workouts().map<List<Workout>, RecordBook?>(::RecordBook).flowOn(Dispatchers.Default).state(null)
     var rest by mutableStateOf(live.rest.value)
         private set
     var exerciseQuery by mutableStateOf("")
@@ -468,6 +481,27 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         notify(Notice("Removed ${x.name}. Past workouts keep it.", "Undo") { act { repo.training.insert(c); findExercises() } })
     }
 
+    // --- body ---
+    /** Newest first. Null while loading. */
+    val weighIns: StateFlow<List<WeighIn>?> = repo.body.weighIns().state(null)
+    private val scales = (app as App).scale
+    val scale: StateFlow<ScaleState> = scales.state
+
+    fun startScale() = scales.start(Person(prefs.value.profile, LocalDate.now().year, prefs.value.measures.body))
+    fun stopScale() = scales.stop()
+    fun saveWeighIn(w: WeighIn) = act {
+        repo.saveWeighIn(w)
+        back()
+        notify(Notice("Saved ${prefs.value.measures.weighText(w.kg)}"))
+    }
+    /** One that the scale had kept, while the screen stays open. */
+    fun keepWeighIn(w: WeighIn) = act { repo.saveWeighIn(w) }
+    fun removeWeighIn(w: WeighIn) = act {
+        repo.removeWeighIn(w)
+        back()
+        notify(Notice("Removed ${prefs.value.measures.weighText(w.kg)}", "Undo") { act { repo.restoreWeighIn(w) } })
+    }
+
     // --- assistant ---
     val chat = AssistantChat(app, viewModelScope, repo, library, KeyVault(app), Models(app))
 
@@ -603,10 +637,21 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         Fonts.file(getApplication(), f.file).delete()
         notify(Notice("Removed ${f.name}"))
     }
-    fun setProfile(p: Profile) = repo.settings.update { it.copy(profile = p) }
+    /** A weight typed in with the personal info counts as a weigh-in once that page is left. */
+    private var typedWeight = false
+    fun setProfile(p: Profile) {
+        if (p.weightKg != null && p.weightKg != prefs.value.profile.weightKg) typedWeight = true
+        repo.settings.update { it.copy(profile = p) }
+    }
+    private fun logTypedWeight() {
+        val kg = prefs.value.profile.weightKg
+        if (typedWeight && kg != null) act { if (repo.body.latest()?.kg != kg) repo.saveWeighIn(WeighIn(at = System.currentTimeMillis(), kg = kg)) }
+        typedWeight = false
+    }
     fun finishSetup() {
         val first = !prefs.value.setupDone
         repo.settings.update { it.copy(setupDone = true) }
+        logTypedWeight()
         if (first) openTab(Screen.Dashboard) else back()
     }
     fun setRestSeconds(s: Int) = repo.settings.update { it.copy(restSeconds = s) }
@@ -652,6 +697,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun resendAll() = act {
         repo.dao.markAllDirty()
         repo.training.markAllDirty()
+        repo.body.markAllDirty()
         repo.sync()
         notify(Notice("Everything sent to Health Connect"))
     }

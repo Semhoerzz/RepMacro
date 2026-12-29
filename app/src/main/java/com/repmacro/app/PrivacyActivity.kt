@@ -20,8 +20,8 @@ class PrivacyActivity : ComponentActivity() {
                 Column(Modifier.padding(pad)) {
                     BackBar("How RepMacro uses health data", ::finish)
                     Text(
-                        "RepMacro writes the meals and workouts you log to Health Connect so other apps you choose can show them. " +
-                            "It reads steps and active calories only to show them in the app.\n\n" +
+                        "RepMacro writes the meals, workouts and weigh-ins you log to Health Connect so other apps you choose can show them. " +
+                            "It reads steps, active calories, weight and body fat only to show them in the app and to keep your suggested goals up to date.\n\n" +
                             "What it reads from Health Connect is never uploaded, shared or used for ads. " +
                             "Only if you set up the assistant with Google's Gemini and let it see your diary, the food, workouts and goals you entered in RepMacro itself go to Google along with your questions.\n\n" +
                             "You can withdraw access at any time in Health Connect.",

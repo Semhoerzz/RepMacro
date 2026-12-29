@@ -19,7 +19,7 @@ import java.time.LocalDate
 class DiaryTest {
     private val ctx = ApplicationProvider.getApplicationContext<android.app.Application>()
     private val db = Room.inMemoryDatabaseBuilder(ctx, MacroDb::class.java).build()
-    private val repo = Repo(db.dao(), db.training(), Usda(ctx), OpenFoodFacts(), Health(ctx), SettingsStore(ctx))
+    private val repo = Repo(db.dao(), db.training(), db.body(), Usda(ctx), OpenFoodFacts(), Health(ctx), SettingsStore(ctx))
     private val today = LocalDate.now()
     private val oats = Food(info = FoodInfo("Oats", source = Source.USDA, code = "1", per100 = Nutrients(380.0, 13.0, 67.0, 7.0), portions = listOf(Portion("1 cup", 80.0))))
     private suspend fun day(d: LocalDate = today) = repo.dao.entriesOn(d).first()

@@ -277,14 +277,15 @@ interface TrainingDao {
     entities = [
         Food::class, Entry::class, Deleted::class,
         Session::class, SessionExercise::class, WorkSet::class, CustomExercise::class,
-        Routine::class, RoutineExercise::class,
+        Routine::class, RoutineExercise::class, WeighIn::class,
     ],
-    version = 5, exportSchema = true, autoMigrations = [AutoMigration(1, 2), AutoMigration(2, 3), AutoMigration(3, 4), AutoMigration(4, 5)],
+    version = 6, exportSchema = true, autoMigrations = [AutoMigration(1, 2), AutoMigration(2, 3), AutoMigration(3, 4), AutoMigration(4, 5), AutoMigration(5, 6)],
 )
 @TypeConverters(Converters::class)
 abstract class MacroDb : RoomDatabase() {
     abstract fun dao(): MacroDao
     abstract fun training(): TrainingDao
+    abstract fun body(): BodyDao
 
     companion object {
         /** The file keeps its first name, because people's data is in it. */

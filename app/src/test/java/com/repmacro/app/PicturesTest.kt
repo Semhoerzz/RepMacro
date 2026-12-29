@@ -98,7 +98,7 @@ class PicturesTest {
 
     @Test fun olderFoodsGetTheirPicture() = runTest {
         val db = Room.inMemoryDatabaseBuilder(ctx, MacroDb::class.java).build()
-        val repo = Repo(db.dao(), db.training(), Usda(ctx), OpenFoodFacts(), Health(ctx), SettingsStore(ctx))
+        val repo = Repo(db.dao(), db.training(), db.body(), Usda(ctx), OpenFoodFacts(), Health(ctx), SettingsStore(ctx))
         fun old(code: String, source: Source) = Food(info = FoodInfo(code, source = source, code = code, per100 = Nutrients(90.0)))
         for (f in listOf(old("09040", Source.USDA), old("99999", Source.USDA), old("", Source.CUSTOM))) repo.log(f, 1.0, Portion("g", 1.0), Meal.LUNCH, LocalDate.now())
         val before = db.dao().allOn(LocalDate.now())

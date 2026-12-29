@@ -32,7 +32,17 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import android.bluetooth.BluetoothAdapter
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
+import com.repmacro.app.scale.ScaleProblem
+import com.repmacro.app.scale.ScaleReader
+import com.repmacro.app.ui.FitText
+import com.repmacro.app.ui.RecordsScreen
+import com.repmacro.app.ui.ScaleScreen
+import com.repmacro.app.ui.WeighInScreen
+import com.repmacro.app.ui.WeightScreen
+import com.repmacro.app.ui.YouScreen
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -181,7 +191,7 @@ private fun TabBar(tabs: @Composable RowScope.() -> Unit) {
     Surface(
         Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 10.dp),
         shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainer, shadowElevation = 3.dp,
-    ) { NavigationBar(Modifier.padding(horizontal = 2.dp), containerColor = Color.Transparent, windowInsets = WindowInsets(0), content = tabs) }
+    ) { NavigationBar(Modifier.padding(horizontal = 12.dp), containerColor = Color.Transparent, windowInsets = WindowInsets(0), content = tabs) }
 }
 
 @Composable
@@ -217,19 +227,26 @@ fun MacroApp(vm: AppViewModel) {
     BackHandler(enabled = screen != Screen.Dashboard && !(screen is Screen.Setup && vm.stack.size == 1)) { vm.back() }
 
     // These screens keep their main button at the bottom; messages must not cover it.
-    val bottomButton = screen is Screen.Amount || screen is Screen.EditFood || screen is Screen.QuickAdd || screen is Screen.NewExercise || screen is Screen.EditSession || screen is Screen.EditCard || screen == Screen.Customize || screen is Screen.Setup || (screen is Screen.Session && vm.rest != null)
+    val bottomButton = screen is Screen.Amount || screen is Screen.EditFood || screen is Screen.QuickAdd || screen is Screen.NewExercise || screen is Screen.EditSession || screen is Screen.EditCard || screen == Screen.Customize || screen is Screen.Setup || screen is Screen.EditWeight || screen == Screen.Scale || (screen is Screen.Session && vm.rest != null)
 
-    // Four labels only fit side by side if they don't grow without limit.
-    val tabDensity = LocalDensity.current.let { Density(it.density, it.fontScale.coerceAtMost(1.15f)) }
+    val askScale = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
+        // After two refusals Android no longer asks, but its settings still work.
+        if (r.values.all { it }) vm.startScale() else launch(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))
+    }
+    val turnOn = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { vm.startScale() }
+
+    // Five labels only fit side by side if they don't grow without limit.
+    val tabDensity = LocalDensity.current.let { Density(it.density, it.fontScale.coerceAtMost(1f)) }
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar, Modifier.padding(bottom = if (bottomButton) 80.dp else 0.dp)) },
         bottomBar = {
-            if (screen == Screen.Dashboard || screen == Screen.Diary || screen == Screen.Workout || screen == Screen.Settings) CompositionLocalProvider(LocalDensity provides tabDensity) { TabBar {
-                NavigationBarItem(screen == Screen.Dashboard, { vm.openTab(Screen.Dashboard) }, { Icon(painterResource(R.drawable.ic_dashboard), null) }, label = { Text("Dashboard") })
-                NavigationBarItem(screen == Screen.Diary, { vm.openTab(Screen.Diary) }, { Icon(painterResource(R.drawable.ic_food), null) }, label = { Text("Food") })
-                NavigationBarItem(screen == Screen.Workout, { vm.openTab(Screen.Workout) }, { Icon(painterResource(R.drawable.ic_dumbbell), null) }, label = { Text("Workout") })
-                NavigationBarItem(screen == Screen.Settings, { vm.openTab(Screen.Settings) }, { Icon(Icons.Filled.Settings, null) }, label = { Text("Settings") })
+            if (screen == Screen.Dashboard || screen == Screen.Diary || screen == Screen.Workout || screen == Screen.You || screen == Screen.Settings) CompositionLocalProvider(LocalDensity provides tabDensity) { TabBar {
+                NavigationBarItem(screen == Screen.Dashboard, { vm.openTab(Screen.Dashboard) }, { Icon(painterResource(R.drawable.ic_dashboard), null) }, label = { FitText("Dashboard") })
+                NavigationBarItem(screen == Screen.Diary, { vm.openTab(Screen.Diary) }, { Icon(painterResource(R.drawable.ic_food), null) }, label = { FitText("Food") })
+                NavigationBarItem(screen == Screen.Workout, { vm.openTab(Screen.Workout) }, { Icon(painterResource(R.drawable.ic_dumbbell), null) }, label = { FitText("Workout") })
+                NavigationBarItem(screen == Screen.You, { vm.openTab(Screen.You) }, { Icon(Icons.Filled.Person, null) }, label = { FitText("You") })
+                NavigationBarItem(screen == Screen.Settings, { vm.openTab(Screen.Settings) }, { Icon(Icons.Filled.Settings, null) }, label = { FitText("Settings") })
             }
             }
         },
@@ -240,6 +257,8 @@ fun MacroApp(vm: AppViewModel) {
         val year by vm.year.collectAsStateWithLifecycle()
         val workouts by vm.workouts.collectAsStateWithLifecycle()
         val routines by vm.routines.collectAsStateWithLifecycle()
+        val records by vm.records.collectAsStateWithLifecycle()
+        val weighIns by vm.weighIns.collectAsStateWithLifecycle()
         val update by vm.update.collectAsStateWithLifecycle()
         Box(Modifier.fillMaxSize().padding(pad).consumeWindowInsets(pad)) {
             // Fresh form state for every screen that gets opened.
@@ -318,16 +337,16 @@ fun MacroApp(vm: AppViewModel) {
                         onBack = vm::back,
                     )
                     Screen.Workout -> WorkoutScreen(
-                        workouts, prefs.pounds,
+                        workouts, records, prefs.pounds,
                         routines, onStartRoutine = { if (prefs.restSeconds > 0 || prefs.liveWorkout) allowNotifications(); vm.startRoutine(it) },
                         onEditRoutine = { vm.open(Screen.EditRoutine(it.routine.id)) }, onNewRoutine = { vm.newRoutine() },
                         onStart = { if (prefs.restSeconds > 0 || prefs.liveWorkout) allowNotifications(); vm.startWorkout() },
                         onOpen = { vm.open(Screen.Session(it.session.id)) }, onRepeat = vm::startWorkout, onTransfer = vm::openTransfer, onMuscles = { vm.open(Screen.Muscles()) },
                     )
-                    is Screen.Muscles -> MusclesScreen(workouts, screen.lastSession, vm::back)
+                    is Screen.Muscles -> MusclesScreen(workouts, screen.lastSession, records, prefs.pounds, vm::back)
                     is Screen.Session -> workouts?.find { it.session.id == screen.id }?.let { w ->
                         SessionScreen(
-                            w, workouts!!, prefs.pounds, vm.rest, vm::saveSet, vm::addSet, vm::addWarmUp, vm::removeSet,
+                            w, workouts!!, records, prefs.pounds, vm.rest, vm::saveSet, vm::addSet, vm::addWarmUp, vm::removeSet,
                             onAddExercise = { vm.openPicker(screen.id) }, onMove = { e, by -> vm.moveExercise(w, e, by) }, onRemoveExercise = vm::removeExercise,
                             onEdit = { vm.open(Screen.EditSession(w.session)) }, onFinish = { vm.finishWorkout(w) }, onDelete = { vm.deleteWorkout(w) }, onRest = vm::changeRest, onBack = vm::back,
                         )
@@ -336,6 +355,25 @@ fun MacroApp(vm: AppViewModel) {
                         RoutineScreen(
                             r, { vm.nameRoutine(screen.id, it) }, onAdd = { vm.openPicker(screen.id, routine = true) }, vm::changeSets, vm::changeWarmUps, vm::moveInRoutine, vm::removeFromRoutine,
                             onDelete = { vm.removeRoutine(screen.id) }, onBack = vm::back,
+                        )
+                    }
+                    Screen.You -> YouScreen(
+                        prefs, weighIns, workouts, records, year,
+                        onEdit = { vm.open(Screen.Setup(listOf(SetupStep.ABOUT, SetupStep.AIM, SetupStep.GOALS))) }, onWeight = { vm.open(Screen.Weight) }, onAddWeight = { vm.open(Screen.EditWeight()) },
+                        onScale = { vm.open(Screen.Scale) }, onRecords = { vm.open(Screen.Records) }, onOpen = { vm.open(Screen.Session(it)) },
+                    )
+                    Screen.Weight -> WeightScreen(weighIns, prefs.measures, { vm.open(Screen.EditWeight()) }, { vm.open(Screen.Scale) }, { vm.open(Screen.EditWeight(it)) }, vm::back)
+                    is Screen.EditWeight -> WeighInScreen(screen.weighIn, weighIns?.firstOrNull()?.kg, prefs.measures, vm::saveWeighIn, vm::removeWeighIn, vm::back)
+                    Screen.Records -> RecordsScreen(records, prefs.pounds, vm::back)
+                    Screen.Scale -> {
+                        val scale by vm.scale.collectAsStateWithLifecycle()
+                        ScaleScreen(
+                            scale, prefs.profile, prefs.measures, vm::startScale, vm::stopScale, onAllow = { askScale.launch(ScaleReader.NEEDED.toTypedArray()) },
+                            onSettings = { p ->
+                                val i = Intent(if (p == ScaleProblem.OFF) BluetoothAdapter.ACTION_REQUEST_ENABLE else Settings.ACTION_LOCATION_SOURCE_SETTINGS)
+                                try { turnOn.launch(i) } catch (_: ActivityNotFoundException) { launch(Intent(Settings.ACTION_SETTINGS)) }
+                            },
+                            vm::saveWeighIn, vm::keepWeighIn, onProfile = { vm.open(Screen.Setup(listOf(SetupStep.ABOUT))) }, onBack = vm::back,
                         )
                     }
                     Screen.Updates -> UpdatesScreen(vm.appVersion, update, prefs.autoUpdate, vm::setAutoUpdate, { vm.checkForUpdate(asked = true) }, vm::getUpdate, vm::back)

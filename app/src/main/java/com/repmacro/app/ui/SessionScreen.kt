@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -73,6 +74,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import com.repmacro.app.data.NewRecord
+import com.repmacro.app.data.RecordBook
 import com.repmacro.app.data.ExerciseWithSets
 import com.repmacro.app.data.Session
 import com.repmacro.app.data.WorkSet
@@ -101,7 +104,7 @@ fun clock(seconds: Long) = if (seconds >= 3600) "%d:%02d:%02d".format(seconds / 
 
 @Composable
 fun SessionScreen(
-    w: Workout, all: List<Workout>, pounds: Boolean, rest: Rest?,
+    w: Workout, all: List<Workout>, records: RecordBook?, pounds: Boolean, rest: Rest?,
     onSet: (WorkSet, Boolean) -> Unit, onAddSet: (ExerciseWithSets) -> Unit, onAddWarmUp: (ExerciseWithSets) -> Unit, onRemoveSet: (WorkSet) -> Unit,
     onAddExercise: () -> Unit, onMove: (ExerciseWithSets, Int) -> Unit, onRemoveExercise: (ExerciseWithSets) -> Unit,
     onEdit: () -> Unit, onFinish: () -> Unit, onDelete: () -> Unit, onRest: (Int?) -> Unit, onBack: () -> Unit,
@@ -124,16 +127,24 @@ fun SessionScreen(
             }
         }
         Text(
-            if (active) "${clock(maxOf(0, now - w.session.startedAt) / 1000)}   ${count(w.setCount, "set")} done" else "${dayName(w.session.date)}   ${workoutLine(w, pounds)}",
+            if (active) "${clock(maxOf(0, now - w.session.startedAt) / 1000)}   ${count(w.setCount, "set")} done" + if (w.volumeKg > 0) "   ${liftedText(w.volumeKg, pounds)}" else "" else dayName(w.session.date),
             Modifier.padding(start = 20.dp, bottom = 10.dp), color = muted,
         )
-        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            items(w.exercises, key = { it.exercise.id }) { e ->
+        val exercises = w.exercises
+        val broken = remember(w, records) { (if (active) records?.compare(w) else records?.broken?.get(w.session.id)).orEmpty().associateBy { it.key } }
+        val reorder = rememberReorder(exercises.map { it.exercise.id })
+        val move = { id: Long, by: Int -> exercises.find { it.exercise.id == id }?.let { onMove(it, by) }; Unit }
+        LazyColumn(Modifier.weight(1f), reorder.list, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (!active) item { WorkoutSummary(w, broken.values.toList(), pounds) }
+            items(reorder.order, key = { it }) { id ->
+                val e = exercises.find { it.exercise.id == id } ?: return@items
                 val previous = remember(e.exercise.exerciseKey, all.size) { all.previousSets(e.exercise.exerciseKey, w.session) }
-                ExercisePanel(e, previous, pounds, active, e == w.exercises.first(), e == w.exercises.last(), onSet, onAddSet, onAddWarmUp, onRemoveSet, onMove, onRemoveExercise)
+                DragRow(reorder, id) {
+                    ExercisePanel(e, previous, broken[e.exercise.exerciseKey], pounds, active, id == reorder.order.first(), id == reorder.order.last(), onSet, onAddSet, onAddWarmUp, onRemoveSet, onMove, onRemoveExercise) { DragBar(reorder, id, e.exercise.name, move) }
+                }
             }
             item {
-                if (w.exercises.isEmpty()) Text("Add your first exercise, then fill in weight and reps for each set.", Modifier.padding(horizontal = 4.dp, vertical = 12.dp), color = muted)
+                if (exercises.isEmpty()) Text("Add your first exercise, then fill in weight and reps for each set.", Modifier.padding(horizontal = 4.dp, vertical = 12.dp), color = muted)
                 OutlinedButton(onAddExercise, Modifier.fillMaxWidth().height(50.dp)) { Text("Add exercise") }
             }
         }
@@ -169,14 +180,16 @@ private fun RestBar(rest: Rest, now: Long, onRest: (Int?) -> Unit) {
 
 @Composable
 private fun ExercisePanel(
-    e: ExerciseWithSets, previous: List<WorkSet>, pounds: Boolean, active: Boolean, first: Boolean, last: Boolean,
+    e: ExerciseWithSets, previous: List<WorkSet>, record: NewRecord?, pounds: Boolean, active: Boolean, first: Boolean, last: Boolean,
     onSet: (WorkSet, Boolean) -> Unit, onAddSet: (ExerciseWithSets) -> Unit, onAddWarmUp: (ExerciseWithSets) -> Unit, onRemoveSet: (WorkSet) -> Unit,
-    onMove: (ExerciseWithSets, Int) -> Unit, onRemove: (ExerciseWithSets) -> Unit,
+    onMove: (ExerciseWithSets, Int) -> Unit, onRemove: (ExerciseWithSets) -> Unit, dragBar: @Composable BoxScope.() -> Unit,
 ) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     var menu by remember { mutableStateOf(false) }
-    Panel {
-        Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 10.dp)) {
+    // One exercise has nowhere to go.
+    val movable = !first || !last
+    Panel { Box {
+        Column(Modifier.padding(start = if (movable) DragBarWidth + 10.dp else 14.dp, end = if (movable) 10.dp else 14.dp, top = 12.dp, bottom = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 e.exercise.primaryMuscles.firstOrNull()?.let {
                     MuscleIcon(it, Hue.training, Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(Hue.inset))
@@ -218,12 +231,14 @@ private fun ExercisePanel(
                     }
                 }
             }
+            if (record != null) RecordLine(record, pounds, Modifier.padding(top = 8.dp, start = 4.dp))
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                 TextButton({ onAddWarmUp(e) }) { Text("Add warm-up") }
                 TextButton({ onAddSet(e) }) { Text("Add set") }
             }
         }
-    }
+        if (movable) dragBar()
+    } }
 }
 
 @Composable

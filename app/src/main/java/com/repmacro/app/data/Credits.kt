@@ -23,6 +23,8 @@ val OTHER_CREDITS = listOf(
     Credit("Pictures of everyday foods", "Photographers who share their work on Flickr (found through Open Images) and Wikimedia Commons, all named in the list", "CC BY 2.0 and other free licenses, named with each picture", "https://storage.googleapis.com/openimages/web/index.html", "food-pictures.txt"),
     Credit("Exercises", "Free Exercise DB by yuhonas, with additions for RepMacro", "Public domain", "https://github.com/yuhonas/free-exercise-db"),
     Credit("Body drawing", "react-native-body-highlighter by Hicham Elabbassi", "MIT License", "https://github.com/HichamELBSI/react-native-body-highlighter", "body-highlighter-LICENSE.txt"),
+    Credit("How scales talk, and the body fat formulas", "openScale by olie.xdev and contributors", "GNU General Public License 3.0 or later", "https://github.com/oliexdev/openScale", "openScale-COPYING.txt"),
+    Credit("Impedance from Fitdays scales", "ha-fitdays by s-bed", "Apache License 2.0", "https://github.com/s-bed/ha-fitdays", "Apache-2.0.txt"),
     Credit("Barcode scanner", "ZXing and ZXing Android Embedded by their authors", "Apache License 2.0", "https://github.com/journeyapps/zxing-android-embedded", "Apache-2.0.txt"),
     Credit("Assistant on your phone", "Gemma 4 by Google DeepMind, prepared for phones by the LiteRT community on Hugging Face", "Apache License 2.0", "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm", "Apache-2.0.txt"),
     Credit("Engine for that model", "LiteRT-LM by Google, with parts by others", "Apache License 2.0 and the licenses in this text", "https://github.com/google-ai-edge/LiteRT-LM", "litertlm-notices.txt"),
