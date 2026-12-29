@@ -2,17 +2,14 @@
 
 Android app (8.0 and newer) for tracking calories, macros and strength training.
 
-It was called MacroLog up to version 3.4. The app id `com.macrolog.app`, the database `macrolog.db` and the signing key keep that name:
-with another one, phones would see a different app and people's data would stay behind.
-
 **Download:** the newest APK is in the [downloads branch](../../tree/downloads).
 
 - **Packaged food:** text search and barcode scan through Open Food Facts.
 - **Everyday food:** 8,789 USDA foods built into the app, with household portions, usable offline.
 - **Amounts:** g, oz, lb, kg, ml, fl oz, cups, spoons, servings, whole packs and USDA portions. Decimals work with a dot or a comma.
-- **Training sessions:** sets, reps and weights (kg or lb) for 736 built-in exercises or your own, last time's numbers next to each set, a rest timer, history and repeat.
+- **Training sessions:** warm-up sets, sets, reps and weights (kg or lb) for 736 built-in exercises or your own, last time's numbers next to each set, a rest timer, history and repeat.
 - **My workouts:** put together, named and edited in advance, then started with every set ready to fill in (`ui/RoutineScreen.kt`).
-- **Muscle map:** weekly sets per muscle on a front and back body. A set counts 1 for the main muscles and 0.5 for helpers; the zones start at 6 and 13 sets (`Volume` in `data/Training.kt`).
+- **Muscle map:** weekly sets per muscle on a front and back body. A set counts 1 for the main muscles and 0.5 for helpers, a warm-up set doesn't count; the zones start at 6 and 13 sets (`Volume` in `data/Training.kt`).
 - **First-start setup:** units, body data, activity and goal, then suggested daily goals (Mifflin-St Jeor, `data/Plan.kt`), look, reminders. Can be skipped and repeated.
 - **Units:** energy, food, drinks, gym weights, body weight and height each switch on their own (`data/Measures.kt`). Storage is always kcal, g, ml, kg and cm.
 - **Workout notification:** time, next set and rest countdown, with buttons for the rest; a Live Update on Android 16 (`notify/LiveWorkout.kt`). Samsung only shows it in the Now Bar for apps on its own list, or with Developer options > Live notifications for all apps.
@@ -31,7 +28,7 @@ Needs JDK 17+, Gradle 8.14 and the Android SDK (platform 36). Point `local.prope
 
 ## Signing key
 
-`macrolog-release.jks` and `keystore.properties` sign the app. Android only installs an update over an existing copy
+A `.jks` file and `keystore.properties` sign the app. Android only installs an update over an existing copy
 if both were signed with the same key, so keep these two files, and keep them private. They are not in this repository:
 put them in its top folder to build a signed release. Without them the release build is unsigned.
 
@@ -47,6 +44,8 @@ This copies the APK there and writes `latest.json`. Commit and push that branch,
 If the repository is renamed, change `BASE` in `data/Updater.kt`. GitHub forwards the old address for versions already on phones, unless a new repository takes the old name.
 
 ## Database changes
+
+The app id and the database file keep the names they started with. With other ones, phones would see a different app and people's data would stay behind.
 
 Room exports each schema to `app/schemas`. Raise the version in `data/Db.kt` and add a migration whenever a table changes;
 `TrainingTest.diarySurvivesTheUpdateFrom…` checks that older diaries open in this version, and `everyReleasedDatabaseCanBeUpdated` fails if a

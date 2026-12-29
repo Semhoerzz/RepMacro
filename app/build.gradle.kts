@@ -11,15 +11,16 @@ val signing = rootProject.file("keystore.properties").takeIf { it.exists() }
     ?.let { f -> Properties().apply { f.inputStream().use(::load) } }
 
 android {
-    namespace = "com.macrolog.app"
+    namespace = "com.repmacro.app"
     compileSdk = 36
 
     defaultConfig {
+        // Never change this: phones would see a different app, and people's data would stay behind in the old one.
         applicationId = "com.macrolog.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 9
-        versionName = "3.6"
+        versionCode = 10
+        versionName = "1.0"
     }
     signingConfigs {
         if (signing != null) create("release") {
