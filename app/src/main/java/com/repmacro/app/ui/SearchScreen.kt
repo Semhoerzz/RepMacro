@@ -27,6 +27,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -39,18 +43,21 @@ import com.repmacro.app.R
 import com.repmacro.app.data.Food
 import com.repmacro.app.data.FoodInfo
 import com.repmacro.app.data.Meal
+import com.repmacro.app.data.MyMeal
 import com.repmacro.app.data.Source
 
 @Composable
 fun SearchScreen(
-    meal: Meal, query: String, recent: List<Food>, mine: List<Food>, generic: List<FoodInfo>, online: Online, lookingUp: Boolean,
+    meal: Meal, intoMeal: Boolean, query: String, recent: List<Food>, mine: List<Food>, generic: List<FoodInfo>, online: Online, lookingUp: Boolean,
     onQuery: (String) -> Unit, onSearchOnline: () -> Unit, onScan: () -> Unit,
-    onFood: (Food) -> Unit, onInfo: (FoodInfo) -> Unit, onCreate: () -> Unit, onQuickAdd: () -> Unit, onBack: () -> Unit,
+    onFood: (Food) -> Unit, onInfo: (FoodInfo) -> Unit, onCreate: () -> Unit, onQuickAdd: () -> Unit,
+    meals: List<MyMeal>, onMeal: (MyMeal) -> Unit, onLogMeal: (MyMeal) -> Unit, onNewMeal: () -> Unit, onBack: () -> Unit,
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
+    var allMeals by rememberSaveable { mutableStateOf(false) }
     fun submit() { keyboard?.hide(); onSearchOnline() }
     Column(Modifier.fillMaxSize()) {
-        BackBar("Add to ${meal.label.lowercase()}", onBack)
+        BackBar(if (intoMeal) "Add to your meal" else "Add to ${meal.label.lowercase()}", onBack)
         TextField(
             value = query, onValueChange = onQuery,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
@@ -75,6 +82,18 @@ fun SearchScreen(
                         OutlinedButton(onCreate, Modifier.weight(1f), contentPadding = pad) { FitText("New food") }
                     }
                 }
+                if (!intoMeal) {
+                    item { SectionTitle("My meals", action = if (meals.isEmpty()) null else "New meal", onAction = onNewMeal) }
+                    if (meals.isEmpty()) item {
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Text("Put together a meal once, then log all of it in one tap.", Modifier.padding(horizontal = 4.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            OutlinedButton(onNewMeal, Modifier.fillMaxWidth()) { Text("Make your own meal") }
+                        }
+                    }
+                    val few = if (allMeals || meals.size <= FEW_MEALS + 1) meals else meals.take(FEW_MEALS)
+                    items(few, key = { "meal ${it.meal.id}" }) { m -> MealRow(m, meal, { onMeal(m) }, { onLogMeal(m) }) }
+                    if (few.size < meals.size) item { OutlinedButton({ allMeals = true }, Modifier.fillMaxWidth()) { Text("Show all ${meals.size} meals") } }
+                }
                 if (recent.isEmpty()) item {
                     Text(
                         "Foods you log will show up here so you can add them again in one tap.",
@@ -82,6 +101,11 @@ fun SearchScreen(
                     )
                 } else foods("Starred and recent", recent, onFood)
             } else {
+                val found = if (intoMeal) emptyList() else meals.filter { it.matches(query) }
+                if (found.isNotEmpty()) {
+                    item { SectionTitle("My meals") }
+                    items(found, key = { "meal ${it.meal.id}" }) { m -> MealRow(m, meal, { onMeal(m) }, { onLogMeal(m) }) }
+                }
                 if (mine.isNotEmpty()) foods("Your foods", mine, onFood)
                 item { SectionTitle("Packaged products") }
                 when (online) {
@@ -117,6 +141,8 @@ fun SearchScreen(
         }
     }
 }
+
+private const val FEW_MEALS = 4
 
 private fun LazyListScope.foods(title: String, foods: List<Food>, onFood: (Food) -> Unit) {
     item { SectionTitle(title) }

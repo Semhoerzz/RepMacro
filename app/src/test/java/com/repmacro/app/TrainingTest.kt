@@ -136,13 +136,14 @@ class TrainingTest {
     @Test fun diarySurvivesTheUpdateFrom4() = diarySurvives(4)
     @Test fun diarySurvivesTheUpdateFrom5() = diarySurvives(5)
     @Test fun diarySurvivesTheUpdateFrom6() = diarySurvives(6)
+    @Test fun diarySurvivesTheUpdateFrom7() = diarySurvives(7)
     /** Phones out there hold these versions. Changing one, or leaving out the way up from it, would lose people's data. */
     @Test fun everyReleasedDatabaseCanBeUpdated() {
         val released = mapOf(3 to "46986af3c13c6b4f076e8010de874ba8", 4 to "99718d8c1de94d99d31161f6954262dc", 5 to "8bb459ba8cea90c2726fb618fc12ec31", 7 to "63ec521e0f5194cc1ab451998b16b5d5")
         fun schema(v: Int) = JSONObject(File("schemas/com.repmacro.app.data.MacroDb/$v.json").readText()).getJSONObject("database")
         released.forEach { (v, hash) -> assertEquals("version $v is on phones: add a new version instead of changing it", hash, schema(v).getString("identityHash")) }
         val now = db.openHelper.readableDatabase.version
-        assertEquals("each older version needs a diarySurvivesTheUpdate test, then goes here", 7, now)
+        assertEquals("each older version needs a diarySurvivesTheUpdate test, then goes here", 8, now)
         assertEquals((1..now).toList(), File("schemas/com.repmacro.app.data.MacroDb").list()!!.map { it.removeSuffix(".json").toInt() }.sorted())
     }
     private fun diarySurvives(version: Int) {
@@ -175,7 +176,7 @@ class TrainingTest {
             }
             if (version >= 3) {
                 old.execSQL("INSERT INTO sessions VALUES (7, 'workout-a', 'Push', 1000, 2000, 2000, 1)")
-                old.execSQL("INSERT INTO session_exercises VALUES (8, 7, 0, 'bench', 'Bench', 'CHEST', 'TRICEPS')")
+                old.execSQL("INSERT INTO session_exercises (id, sessionId, position, exerciseKey, name, primaryMuscles, secondaryMuscles) VALUES (8, 7, 0, 'bench', 'Bench', 'CHEST', 'TRICEPS')")
                 old.execSQL("INSERT INTO sets (id, exerciseId, position, weightKg, reps, done) VALUES (9, 8, 0, 62.5, 8, 1)")
                 old.execSQL("INSERT INTO routines VALUES (3, 'Push day')")
                 old.execSQL("INSERT INTO routine_exercises (id, routineId, position, exerciseKey, name, primaryMuscles, secondaryMuscles, sets) VALUES (4, 3, 0, 'bench', 'Bench', 'CHEST', 'TRICEPS', 5)")
@@ -197,6 +198,9 @@ class TrainingTest {
                 assertTrue(updated.training().routines().first().isEmpty())
             }
             updated.training().insert(Session(name = "First", startedAt = 1, updatedAt = 1))
+            assertTrue(updated.dao().savedMeals().first().isEmpty())
+            updated.dao().addMeal(SavedMeal(name = "Bowl"), listOf(Ingredient(0, 0, 0, e.info, 50.0, "g", 50.0)))
+            assertEquals(190.0, updated.dao().savedMeals().first().single().total.kcal, 0.001)
         }
         updated.close()
     }

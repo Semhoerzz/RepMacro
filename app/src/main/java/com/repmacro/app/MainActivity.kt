@@ -142,6 +142,8 @@ import com.repmacro.app.ui.QuickAddScreen
 import com.repmacro.app.ui.Range
 import com.repmacro.app.ui.RemindersScreen
 import com.repmacro.app.ui.RoutineScreen
+import com.repmacro.app.ui.LogMealScreen
+import com.repmacro.app.ui.SavedMealScreen
 import com.repmacro.app.ui.SearchScreen
 import com.repmacro.app.ui.SessionScreen
 import com.repmacro.app.ui.SettingsScreen
@@ -266,7 +268,7 @@ fun MacroApp(vm: AppViewModel) {
     val permissions = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { vm.permissionsAnswered(it) }
     val scanner = rememberLauncherForActivityResult(ScanContract()) { r ->
         val s = vm.screen
-        if (r.contents != null && s is Screen.Search) vm.scanned(r.contents, s.meal)
+        if (r.contents != null && s is Screen.Search) vm.scanned(r.contents, s.meal, s.into)
     }
     val fontPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { it?.let(vm::addFont) }
     var saving by remember { mutableStateOf<TrainingFile?>(null) }
@@ -283,7 +285,7 @@ fun MacroApp(vm: AppViewModel) {
     BackHandler(enabled = screen != Screen.Dashboard && !(screen is Screen.Setup && vm.stack.size == 1)) { vm.back() }
 
     // These screens keep their main button at the bottom; messages must not cover it.
-    val bottomButton = screen is Screen.Amount || screen is Screen.EditFood || screen is Screen.QuickAdd || screen is Screen.NewExercise || screen is Screen.EditExercise || screen == Screen.MyExercises || screen is Screen.EditSession || screen is Screen.EditCard || screen == Screen.Customize || screen is Screen.Setup || screen is Screen.EditWeight || screen == Screen.Scale || (screen is Screen.Session && vm.rest != null)
+    val bottomButton = screen is Screen.Amount || screen is Screen.LogMeal || screen is Screen.EditFood || screen is Screen.QuickAdd || screen is Screen.NewExercise || screen is Screen.EditExercise || screen == Screen.MyExercises || screen is Screen.EditSession || screen is Screen.EditCard || screen == Screen.Customize || screen is Screen.Setup || screen is Screen.EditWeight || screen == Screen.Scale || (screen is Screen.Session && vm.rest != null)
 
     val askScale = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
         // After two refusals Android no longer asks, but its settings still work.
@@ -361,7 +363,7 @@ fun MacroApp(vm: AppViewModel) {
                 when (screen) {
                     Screen.Diary -> DiaryScreen(
                         date, entries, prefs, vm.activity, workouts.orEmpty().cardioKcal(date), vm::setDate, vm::startSearch,
-                        { vm.open(Screen.Amount(Food(info = it.info), it.meal, it)) }, vm::copyFromYesterday,
+                        { vm.open(Screen.Amount(Food(info = it.info), it.meal, it)) }, vm::copyFromYesterday, vm::saveAsMeal,
                     )
                     Screen.Dashboard -> {
                         // Wait for both, so the cards don't flash empty first.
@@ -528,29 +530,50 @@ fun MacroApp(vm: AppViewModel) {
                     )
                     is Screen.Search -> {
                         val recent by vm.recent.collectAsStateWithLifecycle()
+                        val meals by vm.myMeals.collectAsStateWithLifecycle()
+                        val into = screen.into
                         SearchScreen(
-                            screen.meal, vm.query, recent, vm.mine, vm.generic, vm.online, vm.lookingUp, vm::type, vm::searchOnline,
+                            screen.meal, into != null, vm.query, recent, vm.mine, vm.generic, vm.online, vm.lookingUp, vm::type, vm::searchOnline,
                             onScan = {
                                 scanner.launch(
                                     ScanOptions().setDesiredBarcodeFormats(ScanOptions.PRODUCT_CODE_TYPES)
                                         .setPrompt("Point the camera at the barcode").setBeepEnabled(false).setOrientationLocked(false)
                                 )
                             },
-                            onFood = { vm.pick(it, screen.meal) }, onInfo = { vm.pick(it, screen.meal) },
-                            onCreate = { vm.open(Screen.EditFood(null, screen.meal)) }, onQuickAdd = { vm.open(Screen.QuickAdd(screen.meal)) },
+                            onFood = { vm.pick(it, screen.meal, into) }, onInfo = { vm.pick(it, screen.meal, into) },
+                            onCreate = { vm.open(Screen.EditFood(null, screen.meal, into = into)) }, onQuickAdd = { vm.open(Screen.QuickAdd(screen.meal, into)) },
+                            meals = meals, onMeal = { vm.open(Screen.LogMeal(it.meal.id, screen.meal)) }, onLogMeal = { vm.logMeal(it, 1.0, screen.meal) }, onNewMeal = { vm.newMeal(screen.meal) },
                             onBack = vm::back,
                         )
                     }
+                    is Screen.EditMeal -> remember(screen.id) { vm.watchMeal(screen.id) }.collectAsStateWithLifecycle(null).value?.let { m ->
+                        SavedMealScreen(
+                            m, { vm.nameMeal(screen.id, it) }, { vm.startSearch(screen.meal, screen.id) },
+                            onItem = { vm.open(Screen.Amount(Food(info = it.info, lastAmount = it.amount, lastUnit = it.unit), screen.meal, into = screen.id, item = it)) },
+                            onRemoveItem = { vm.removeFromMeal(it) }, onServings = { vm.changeServings(screen.id, it) }, onDelete = { vm.removeMeal(screen.id) }, onBack = vm::back,
+                        )
+                    }
+                    is Screen.LogMeal -> remember(screen.id) { vm.watchMeal(screen.id) }.collectAsStateWithLifecycle(null).value?.let { m ->
+                        LogMealScreen(m, screen.meal, { now, n, meal -> vm.logMeal(now, n, meal) }, { vm.open(Screen.EditMeal(screen.id, screen.meal)) }, { vm.removeMeal(screen.id) }, vm::back)
+                    }
                     is Screen.Amount -> AmountScreen(
-                        screen.food, screen.meal, screen.entry,
+                        screen.food, screen.meal, screen.entry, screen.into != null, screen.item != null,
                         onSave = { food, amount, unit, meal ->
-                            if (screen.entry != null) vm.saveEntry(screen.entry, amount, unit, meal) else vm.log(food, amount, unit, meal)
+                            when {
+                                screen.entry != null -> vm.saveEntry(screen.entry, amount, unit, meal)
+                                screen.item != null -> vm.measure(screen.item, amount, unit)
+                                screen.into != null -> vm.addToMeal(screen.into, food, amount, unit)
+                                else -> vm.log(food, amount, unit, meal)
+                            }
                         },
-                        onDelete = { screen.entry?.let(vm::delete) },
-                        onStar = vm::toggleStar, onCorrect = { vm.open(Screen.EditFood(it, screen.meal)) }, onForget = vm::forget, onBack = vm::back,
+                        onDelete = { screen.entry?.let(vm::delete); screen.item?.let(vm::removeFromMeal) },
+                        onStar = vm::toggleStar, onCorrect = { vm.open(Screen.EditFood(it, screen.meal, into = screen.into)) }, onForget = vm::forget, onBack = vm::back,
                     )
-                    is Screen.EditFood -> EditFoodScreen(screen.food, screen.barcode, { vm.saveFood(it, screen.meal) }, vm::back)
-                    is Screen.QuickAdd -> QuickAddScreen(screen.meal, { food, unit, meal -> vm.log(food, 1.0, unit, meal) }, vm::back)
+                    is Screen.EditFood -> EditFoodScreen(screen.food, screen.barcode, { vm.saveFood(it, screen.meal, screen.into) }, vm::back)
+                    is Screen.QuickAdd -> QuickAddScreen(
+                        screen.meal, screen.into != null,
+                        { food, unit, meal -> if (screen.into != null) vm.addToMeal(screen.into, food, 1.0, unit) else vm.log(food, 1.0, unit, meal) }, vm::back,
+                    )
                 }
             }
         }

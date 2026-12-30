@@ -6,6 +6,7 @@ Android app (8.0 and newer) for tracking calories, macros and strength training.
 
 - **Packaged food:** text search and barcode scan through Open Food Facts, with product photos.
 - **Everyday food:** 8,789 basic foods and 5,022 meals, drinks and snacks from the USDA built into the app, with household portions, usable offline.
+- **My meals:** put a meal together from any foods, or keep one that was already logged, and log it in one tap or with other amounts just this once. A big pot can be split into servings (`data/SavedMeal.kt`, `ui/SavedMealScreen.kt`).
 - **Food pictures:** most everyday foods come with a photo; product photos load when you see them and stay in the cache (`data/Pictures.kt`).
 - **Amounts:** g, oz, lb, kg, ml, fl oz, cups, spoons, servings, whole packs and USDA portions. Decimals work with a dot or a comma.
 - **Training sessions:** warm-up sets, sets, reps and weights (kg or lb) for 1,051 built-in strength exercises or your own, last time's numbers next to each set, a rest timer, history and repeat. Drag exercises by the bar at their side to change the order (`ui/Reorder.kt`).

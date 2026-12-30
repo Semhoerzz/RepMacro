@@ -77,7 +77,7 @@ fun amountText(amount: Double, unit: String) =
 @Composable
 fun DiaryScreen(
     date: LocalDate, entries: List<Entry>?, prefs: Prefs, activity: Activity?, cardio: Double,
-    onDate: (LocalDate) -> Unit, onAdd: (Meal) -> Unit, onEntry: (Entry) -> Unit, onCopy: (Meal) -> Unit,
+    onDate: (LocalDate) -> Unit, onAdd: (Meal) -> Unit, onEntry: (Entry) -> Unit, onCopy: (Meal) -> Unit, onSaveMeal: (Meal) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.fillMaxSize()) {
@@ -89,7 +89,7 @@ fun DiaryScreen(
         ) {
             item { Summary(entries.map { it.nutrients }.total(), prefs, activity, cardio) }
             items(listOf(Meal.BREAKFAST, Meal.LUNCH, Meal.DINNER, Meal.SNACK), key = { it.name }) { meal ->
-                MealPanel(meal, entries.filter { it.meal == meal }, onAdd, onEntry, onCopy)
+                MealPanel(meal, entries.filter { it.meal == meal }, onAdd, onEntry, onCopy, onSaveMeal)
             }
         }
     }
@@ -186,7 +186,7 @@ private fun Summary(n: Nutrients, prefs: Prefs, activity: Activity?, cardio: Dou
 }
 
 @Composable
-private fun MealPanel(meal: Meal, entries: List<Entry>, onAdd: (Meal) -> Unit, onEntry: (Entry) -> Unit, onCopy: (Meal) -> Unit) {
+private fun MealPanel(meal: Meal, entries: List<Entry>, onAdd: (Meal) -> Unit, onEntry: (Entry) -> Unit, onCopy: (Meal) -> Unit, onSaveMeal: (Meal) -> Unit) {
     var menu by remember { mutableStateOf(false) }
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val sum = entries.map { it.nutrients }.total()
@@ -202,6 +202,7 @@ private fun MealPanel(meal: Meal, entries: List<Entry>, onAdd: (Meal) -> Unit, o
                 IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, "${meal.label} options", tint = muted) }
                 DropdownMenu(menu, { menu = false }) {
                     DropdownMenuItem({ Text("Copy from the day before") }, onClick = { menu = false; onCopy(meal) })
+                    if (entries.isNotEmpty()) DropdownMenuItem({ Text("Save to My meals") }, onClick = { menu = false; onSaveMeal(meal) })
                 }
             }
             IconButton(onClick = { onAdd(meal) }) { Icon(Icons.Filled.Add, "Add to ${meal.label.lowercase()}") }

@@ -168,7 +168,7 @@ fun Pair2(a: @Composable (Modifier) -> Unit, b: @Composable (Modifier) -> Unit) 
 
 /** Log bare numbers, for when there is no food to look up. */
 @Composable
-fun QuickAddScreen(startMeal: Meal, onSave: (Food, Portion, Meal) -> Unit, onBack: () -> Unit) {
+fun QuickAddScreen(startMeal: Meal, intoMeal: Boolean, onSave: (Food, Portion, Meal) -> Unit, onBack: () -> Unit) {
     var name by rememberSaveable { mutableStateOf("") }
     var kcal by rememberSaveable { mutableStateOf("") }
     var protein by rememberSaveable { mutableStateOf("") }
@@ -202,8 +202,8 @@ fun QuickAddScreen(startMeal: Meal, onSave: (Food, Portion, Meal) -> Unit, onBac
                 { m -> NumberField("Carbs", carbs, { carbs = it }, m, "g") },
                 { m -> NumberField("Fat", fat, { fat = it }, m, "g", last = true, onDone = ::save) },
             )
-            MealChips(meal, { meal = it })
+            if (!intoMeal) MealChips(meal, { meal = it })
         }
-        Button(::save, Modifier.fillMaxWidth().padding(16.dp), enabled = ready) { Text("Add to ${meal.label.lowercase()}") }
+        Button(::save, Modifier.fillMaxWidth().padding(16.dp), enabled = ready) { Text(if (intoMeal) "Add to your meal" else "Add to ${meal.label.lowercase()}") }
     }
 }

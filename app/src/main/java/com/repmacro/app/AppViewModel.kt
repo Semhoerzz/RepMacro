@@ -54,6 +54,8 @@ import com.repmacro.app.data.Prefs
 import com.repmacro.app.data.Profile
 import com.repmacro.app.data.Reminder
 import com.repmacro.app.data.ReminderPref
+import com.repmacro.app.data.Ingredient
+import com.repmacro.app.data.MyMeal
 import com.repmacro.app.data.Routine
 import com.repmacro.app.data.RoutineExercise
 import com.repmacro.app.data.Source
@@ -106,11 +108,15 @@ sealed interface Screen {
     data object Records : Screen
     data class Badges(val group: com.repmacro.app.data.BadgeGroup? = null) : Screen
     data object EditProfile : Screen
-    data class Search(val meal: Meal) : Screen
+    /** With [into], food goes into one of the user's own meals instead of the diary. The same goes for the pages after it. */
+    data class Search(val meal: Meal, val into: Long? = null) : Screen
+    /** Making or changing one of the user's own meals. */
+    data class EditMeal(val id: Long, val meal: Meal) : Screen
+    data class LogMeal(val id: Long, val meal: Meal) : Screen
     /** Logging a food (entry == null) or editing something already logged. */
-    data class Amount(val food: Food, val meal: Meal, val entry: Entry? = null) : Screen
-    data class EditFood(val food: Food?, val meal: Meal, val barcode: String = "") : Screen
-    data class QuickAdd(val meal: Meal) : Screen
+    data class Amount(val food: Food, val meal: Meal, val entry: Entry? = null, val into: Long? = null, val item: Ingredient? = null) : Screen
+    data class EditFood(val food: Food?, val meal: Meal, val barcode: String = "", val into: Long? = null) : Screen
+    data class QuickAdd(val meal: Meal, val into: Long? = null) : Screen
     data class Calories(val nutrient: Nutrient = Nutrient.CALORIES) : Screen
     data object Customize : Screen
     data object AddCard : Screen
@@ -167,6 +173,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (stack.size > 1) stack.removeAt(stack.lastIndex) else openTab(Screen.Dashboard)
         if (left == Screen.Assistant) chat.leave()
         if (left is Screen.Setup) logTypedWeight()
+        if (left is Screen.EditMeal) train { repo.dao.deleteBlankMeals() }
         if (left is Screen.EditRoutine) train { repo.training.deleteBlankRoutines() }
     }
     fun openTab(s: Screen) { if (Screen.Assistant in stack) chat.leave(); stack.clear(); stack.add(s); refreshHealth() }
@@ -241,6 +248,37 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         notify(Notice(if (n == 0) "Nothing logged for ${meal.label.lowercase()} the day before" else "Copied $n ${if (n == 1) "item" else "items"}"))
     }
 
+    // --- the user's own meals ---
+    val myMeals: StateFlow<List<MyMeal>> = repo.dao.savedMeals().state(emptyList())
+    fun watchMeal(id: Long): Flow<MyMeal?> = repo.dao.watchMeal(id)
+
+    fun newMeal(meal: Meal) = trainOnce { open(Screen.EditMeal(repo.newMeal(), meal)) }
+    fun saveAsMeal(meal: Meal) = trainOnce { repo.saveAsMeal(day.value, meal)?.let { open(Screen.EditMeal(it, meal)) } }
+    fun nameMeal(id: Long, name: String) = train { repo.dao.nameMeal(id, name) }
+    fun changeServings(id: Long, by: Int) = train { repo.dao.changeServings(id, by) }
+
+    fun addToMeal(id: Long, food: Food, amount: Double, unit: Portion) = trainOnce {
+        repo.addToMeal(id, food, amount, unit)
+        while (stack.size > 1 && screen !is Screen.EditMeal) stack.removeAt(stack.lastIndex)
+    }
+    fun measure(i: Ingredient, amount: Double, unit: Portion) = trainOnce { repo.dao.measure(i.id, amount, unit.label, amount * unit.size); back() }
+    fun removeFromMeal(i: Ingredient) = trainOnce {
+        repo.dao.deleteIngredient(i.id)
+        if (screen is Screen.Amount) back()
+        notify(Notice("Removed ${i.info.name}", "Undo") { train { if (repo.dao.savedMeal(i.mealId) != null) repo.dao.insert(i) } })
+    }
+    fun removeMeal(id: Long) = trainOnce {
+        val now = repo.dao.savedMeal(id) ?: return@trainOnce
+        repo.dao.deleteMeal(id)
+        while (stack.size > 1 && (screen is Screen.EditMeal || screen is Screen.LogMeal)) stack.removeAt(stack.lastIndex)
+        notify(Notice("Removed ${now.meal.title}. Your diary is unchanged.", "Undo") { train { repo.dao.restoreMeal(now) } })
+    }
+    /** [m] can hold other amounts than the saved meal, for this one time. */
+    fun logMeal(m: MyMeal, servings: Double, meal: Meal) = once {
+        repo.logMeal(m, servings, meal, day.value)
+        stack.clear(); stack.add(Screen.Diary)
+    }
+
     // --- finding foods ---
     var query by mutableStateOf("")
         private set
@@ -255,9 +293,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private var localJob: Job? = null
     private var onlineJob: Job? = null
 
-    fun startSearch(meal: Meal) {
+    fun startSearch(meal: Meal, into: Long? = null) {
         type("")
-        open(Screen.Search(meal))
+        open(Screen.Search(meal, into))
         viewModelScope.launch { repo.prepareSearch() }
     }
 
@@ -279,7 +317,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val q = query.trim()
         if (q.length < 2) return
         if (q.length in 8..14 && q.all(Char::isDigit)) {
-            (screen as? Screen.Search)?.let { return scanned(q, it.meal) }
+            (screen as? Screen.Search)?.let { return scanned(q, it.meal, it.into) }
         }
         onlineJob?.cancel()
         online = Online.Loading
@@ -296,24 +334,24 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun pick(info: FoodInfo, meal: Meal) = act { open(Screen.Amount(repo.asFood(info), meal)) }
-    fun pick(food: Food, meal: Meal) = open(Screen.Amount(food, meal))
+    fun pick(info: FoodInfo, meal: Meal, into: Long? = null) = act { open(Screen.Amount(repo.asFood(info), meal, into = into)) }
+    fun pick(food: Food, meal: Meal, into: Long? = null) = open(Screen.Amount(food, meal, into = into))
 
-    fun scanned(code: String, meal: Meal) {
+    fun scanned(code: String, meal: Meal, into: Long? = null) {
         if (lookingUp) return
         lookingUp = true
         viewModelScope.launch {
             try {
                 val food = repo.lookupBarcode(code)
-                if (food != null) open(Screen.Amount(food, meal))
+                if (food != null) open(Screen.Amount(food, meal, into = into))
                 else {
-                    open(Screen.EditFood(null, meal, code))
+                    open(Screen.EditFood(null, meal, code, into))
                     notify(Notice("No nutrition facts for that barcode yet. Add them from the label."))
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: FoodLookupException) {
-                notify(Notice(e.message!!, "Retry") { scanned(code, meal) })
+                notify(Notice(e.message!!, "Retry") { scanned(code, meal, into) })
             } catch (e: Exception) {
                 notify(Notice("Couldn't look up that barcode. Try again."))
             } finally {
@@ -325,10 +363,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // --- the user's own foods ---
 
     /** Saves the food, then goes on to choosing the amount. */
-    fun saveFood(food: Food, meal: Meal) = once {
+    fun saveFood(food: Food, meal: Meal, into: Long? = null) = once {
         val saved = repo.saveFood(food.copy(info = food.info.copy(source = Source.CUSTOM), lastUsed = System.currentTimeMillis()))
         while (screen is Screen.EditFood || screen is Screen.Amount) stack.removeAt(stack.lastIndex)
-        open(Screen.Amount(saved, meal))
+        open(Screen.Amount(saved, meal, into = into))
     }
 
     fun toggleStar(food: Food, onSaved: (Food) -> Unit) = act { onSaved(repo.saveFood(food.copy(favorite = !food.favorite))) }

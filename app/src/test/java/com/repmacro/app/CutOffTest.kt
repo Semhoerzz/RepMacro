@@ -63,6 +63,9 @@ class CutOffTest : Driver() {
         rule.onNode(hasText("Appearance") and hasClickAction()).performScrollTo().performClick(); see("Menu button"); each("Appearance"); rule.onNodeWithContentDescription("Back").performClick(); see("Daily goals")
         tab("Food"); see("kcal left"); each("Food")
         rule.onAllNodes(hasScrollToNodeAction())[0].performScrollToNode(hasContentDescription("Add to breakfast")); rule.onNodeWithContentDescription("Add to breakfast").performClick()
+        see("Make your own meal"); each("Search, no meals")
+        kotlinx.coroutines.runBlocking { app.repo.dao.addMeal(SavedMeal(name = "Chicken bowl with rice and sauce", servings = 12), app.repo.dao.allFoods().mapIndexed { i, f -> Ingredient(0, 0, i, f.info, 1250.5, "g", 1250.5) }) }
+        tap("Chicken bowl"); see("What's in all 12"); each("Add meal"); shot("cut-meal"); rule.onNodeWithContentDescription("Meal options").performClick(); tap("Edit meal"); see("All of this makes"); each("Edit meal"); shot("cut-meal-edit"); repeat(2) { rule.onNodeWithContentDescription("Back").performClick() }
         see("New food"); each("Search"); shot("cut-search"); tap("Quick add"); see("Protein"); each("Quick add"); rule.onNodeWithContentDescription("Back").performClick()
         tap("New food"); see("Protein"); each("New food"); rule.onNodeWithContentDescription("Back").performClick()
         tap("Porridge"); see("Protein"); each("Amount")

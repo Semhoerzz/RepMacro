@@ -77,7 +77,7 @@ class Repo(
                 amount = amount, unit = unit.label, quantity = amount * unit.size,
             )
         )
-        if (food.info.source != Source.QUICK) {
+        if (food.info.source != Source.QUICK && food.info.source != Source.MEAL) {
             saveFood(food.copy(lastUsed = now, lastAmount = amount, lastUnit = unit.label))
         }
     }
@@ -108,6 +108,27 @@ class Repo(
         }
         dao.insertAll(copies)
         return copies.size
+    }
+
+    // --- the user's own meals ---
+
+    suspend fun newMeal(): Long = dao.insert(SavedMeal(lastUsed = System.currentTimeMillis()))
+
+    /** Keeps what was eaten at [meal] as a meal to log again. Null when nothing was. */
+    suspend fun saveAsMeal(date: LocalDate, meal: Meal): Long? {
+        val items = dao.entriesOn(date, meal).mapIndexed { i, e -> Ingredient(0, 0, i, e.info, e.amount, e.unit, e.quantity) }
+        return if (items.isEmpty()) null else dao.addMeal(SavedMeal(lastUsed = System.currentTimeMillis()), items)
+    }
+
+    suspend fun addToMeal(id: Long, food: Food, amount: Double, unit: Portion) {
+        val m = dao.savedMeal(id) ?: return
+        dao.insert(Ingredient(0, id, (m.rawItems.maxOfOrNull { it.position } ?: -1) + 1, food.info, amount, unit.label, amount * unit.size))
+        if (food.info.source != Source.QUICK) saveFood(food.copy(lastUsed = System.currentTimeMillis(), lastAmount = amount, lastUnit = unit.label))
+    }
+
+    suspend fun logMeal(m: MyMeal, servings: Double, meal: Meal, date: LocalDate) {
+        log(Food(info = m.toFood()), servings, Units.optionsFor(Base.SERVING, emptyList()).first(), meal, date)
+        dao.useMeal(m.meal.id, System.currentTimeMillis())
     }
 
     // --- training ---

@@ -124,7 +124,7 @@ private fun RoutineRow(e: RoutineExercise, first: Boolean, last: Boolean, onSets
 }
 
 @Composable
-private fun Stepper(text: String, value: Int, range: IntRange, less: String, more: String, onChange: (Int) -> Unit) = Row(verticalAlignment = Alignment.CenterVertically) {
+fun Stepper(text: String, value: Int, range: IntRange, less: String, more: String, onChange: (Int) -> Unit) = Row(verticalAlignment = Alignment.CenterVertically) {
     FilledTonalIconButton({ onChange(-1) }, enabled = value > range.first) {
         Text("−", Modifier.clearAndSetSemantics { contentDescription = less }, style = MaterialTheme.typography.titleLarge)
     }

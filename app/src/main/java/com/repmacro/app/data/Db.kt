@@ -148,11 +148,32 @@ interface MacroDao {
     suspend fun withoutPicture(): List<FoodCode>
     @Query("UPDATE foods SET image = :image WHERE code = :code AND source = :source AND image IS NULL") suspend fun setFoodPicture(code: String, source: Source, image: String)
     @Query("UPDATE entries SET image = :image WHERE code = :code AND source = :source AND image IS NULL") suspend fun setEntryPicture(code: String, source: Source, image: String)
+    @Query("UPDATE ingredients SET image = :image WHERE code = :code AND source = :source AND image IS NULL") suspend fun setIngredientPicture(code: String, source: Source, image: String)
     @Transaction
     suspend fun setPicture(food: FoodCode, image: String) {
         setFoodPicture(food.code, food.source, image)
         setEntryPicture(food.code, food.source, image)
+        setIngredientPicture(food.code, food.source, image)
     }
+
+    @Transaction @Query("SELECT * FROM saved_meals WHERE name != '' OR id IN (SELECT mealId FROM ingredients) ORDER BY lastUsed DESC, id DESC") fun savedMeals(): Flow<List<MyMeal>>
+    @Transaction @Query("SELECT * FROM saved_meals WHERE id = :id") fun watchMeal(id: Long): Flow<MyMeal?>
+    @Transaction @Query("SELECT * FROM saved_meals WHERE id = :id") suspend fun savedMeal(id: Long): MyMeal?
+    @Insert suspend fun insert(m: SavedMeal): Long
+    @Query("UPDATE saved_meals SET name = :name WHERE id = :id") suspend fun nameMeal(id: Long, name: String)
+    @Query("UPDATE saved_meals SET servings = MIN($MAX_SERVINGS, MAX(1, servings + :by)) WHERE id = :id") suspend fun changeServings(id: Long, by: Int)
+    @Query("UPDATE saved_meals SET lastUsed = :now WHERE id = :id") suspend fun useMeal(id: Long, now: Long)
+    @Query("DELETE FROM saved_meals WHERE id = :id") suspend fun deleteMeal(id: Long)
+    /** Opened, but nothing was ever entered. */
+    @Query("DELETE FROM saved_meals WHERE name = '' AND id NOT IN (SELECT mealId FROM ingredients)") suspend fun deleteBlankMeals()
+    @Insert suspend fun insert(i: Ingredient): Long
+    @Insert suspend fun insertIngredients(i: List<Ingredient>)
+    @Query("UPDATE ingredients SET amount = :amount, unit = :unit, quantity = :quantity WHERE id = :id") suspend fun measure(id: Long, amount: Double, unit: String, quantity: Double)
+    @Query("DELETE FROM ingredients WHERE id = :id") suspend fun deleteIngredient(id: Long)
+    @Transaction
+    suspend fun addMeal(m: SavedMeal, items: List<Ingredient>): Long { val id = insert(m); insertIngredients(items.map { it.copy(mealId = id) }); return id }
+    @Transaction
+    suspend fun restoreMeal(m: MyMeal) { insert(m.meal); insertIngredients(m.rawItems) }
 
     @Query("SELECT * FROM foods") suspend fun allFoods(): List<Food>
 
@@ -306,9 +327,9 @@ interface TrainingDao {
     entities = [
         Food::class, Entry::class, Deleted::class,
         Session::class, SessionExercise::class, WorkSet::class, CustomExercise::class,
-        Routine::class, RoutineExercise::class, WeighIn::class, DaySteps::class,
+        Routine::class, RoutineExercise::class, WeighIn::class, DaySteps::class, SavedMeal::class, Ingredient::class,
     ],
-    version = 7, exportSchema = true, autoMigrations = [AutoMigration(1, 2), AutoMigration(2, 3), AutoMigration(3, 4), AutoMigration(4, 5), AutoMigration(5, 6), AutoMigration(6, 7)],
+    version = 8, exportSchema = true, autoMigrations = [AutoMigration(1, 2), AutoMigration(2, 3), AutoMigration(3, 4), AutoMigration(4, 5), AutoMigration(5, 6), AutoMigration(6, 7), AutoMigration(7, 8)],
 )
 @TypeConverters(Converters::class)
 abstract class MacroDb : RoomDatabase() {

@@ -40,7 +40,7 @@ data class Portion(val label: String, val size: Double)
 enum class Base(val symbol: String) { GRAM("g"), ML("ml"), SERVING("serving") }
 
 enum class Source(val label: String) {
-    OFF("Open Food Facts"), USDA("USDA"), CUSTOM("My food"), QUICK("Quick add")
+    OFF("Open Food Facts"), USDA("USDA"), CUSTOM("My food"), QUICK("Quick add"), MEAL("My meal")
 }
 
 enum class Meal(val label: String, val hour: Int) {

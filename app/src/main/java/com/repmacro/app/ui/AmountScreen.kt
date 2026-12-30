@@ -42,6 +42,7 @@ import com.repmacro.app.data.Base
 import com.repmacro.app.data.Entry
 import com.repmacro.app.data.Food
 import com.repmacro.app.data.Meal
+import com.repmacro.app.data.Nutrients
 import com.repmacro.app.data.PictureCredit
 import com.repmacro.app.data.Pictures
 import com.repmacro.app.data.Portion
@@ -55,6 +56,8 @@ import com.repmacro.app.data.parseAmount
 @Composable
 fun AmountScreen(
     food: Food, startMeal: Meal, entry: Entry?,
+    /** Goes into, or is already [inMeal], one of the user's own meals. */
+    intoMeal: Boolean, inMeal: Boolean,
     onSave: (Food, Double, Portion, Meal) -> Unit, onDelete: () -> Unit,
     onStar: (Food, (Food) -> Unit) -> Unit, onCorrect: (Food) -> Unit, onForget: (Food) -> Unit, onBack: () -> Unit,
 ) {
@@ -78,8 +81,8 @@ fun AmountScreen(
     fun save() { amount?.let { onSave(current, it, unit, meal) } }
 
     Column(Modifier.fillMaxSize().imePadding()) {
-        BackBar(if (entry == null) "Add food" else "Edit entry", onBack) {
-            if (entry == null) {
+        BackBar(if (inMeal) "Change amount" else if (entry == null) "Add food" else "Edit entry", onBack) {
+            if (entry == null && !inMeal) {
                 IconButton(onClick = { onStar(current) { current = it } }) {
                     if (current.favorite) Icon(Icons.Filled.Star, "Remove star")
                     else Icon(Icons.Filled.Star, "Star this food", tint = MaterialTheme.colorScheme.outline)
@@ -143,27 +146,34 @@ fun AmountScreen(
             }
             val quantity = (amount ?: 0.0) * unit.size
             val n = info.per100 * (quantity / 100)
-            Panel {
-                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(fmtInt(measures.energy(n.kcal)), Modifier.alignByBaseline(), style = MaterialTheme.typography.displayMedium)
-                        val weight = if (info.base == Base.SERVING) "" else " in ${measures.quantityText(quantity, info.base)}"
-                        Text("${measures.energyUnit}$weight", Modifier.alignByBaseline(), style = MaterialTheme.typography.titleMedium, color = muted)
-                    }
-                    MacroRow(n)
-                    val minor = minorLine(n)
-                    if (minor.isNotEmpty()) Text(minor, style = MaterialTheme.typography.bodySmall, color = muted)
-                }
-            }
-            MealChips(meal, { meal = it })
+            NutritionPanel(n, if (info.base == Base.SERVING) "" else "in ${measures.quantityText(quantity, info.base)}")
+            if (!intoMeal) MealChips(meal, { meal = it })
             val credit by produceState<PictureCredit?>(null, info.image) { value = pictures.credit(info.image) }
             credit?.let { Text("Photo: ${it.author}, ${it.terms}", Modifier.padding(start = 4.dp, end = 4.dp, bottom = 4.dp), style = MaterialTheme.typography.bodySmall, color = muted) }
         }
         Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (entry != null) TextButton(onDelete) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+            if (entry != null || inMeal) TextButton(onDelete) { Text(if (inMeal) "Remove" else "Delete", color = MaterialTheme.colorScheme.error) }
             Button(::save, Modifier.weight(1f), enabled = amount != null) {
-                Text(if (entry == null) "Add to ${meal.label.lowercase()}" else "Save changes")
+                Text(if (entry != null || inMeal) "Save changes" else if (intoMeal) "Add to your meal" else "Add to ${meal.label.lowercase()}")
             }
+        }
+    }
+}
+
+/** Energy in big, the macros and what else is known. [behind] follows the unit, like "in 150 g". */
+@Composable
+fun NutritionPanel(n: Nutrients, behind: String) {
+    val measures = LocalMeasures.current
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    Panel {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(fmtInt(measures.energy(n.kcal)), Modifier.alignByBaseline(), style = MaterialTheme.typography.displayMedium)
+                Text("${measures.energyUnit} $behind".trim(), Modifier.alignByBaseline(), style = MaterialTheme.typography.titleMedium, color = muted)
+            }
+            MacroRow(n)
+            val minor = minorLine(n)
+            if (minor.isNotEmpty()) Text(minor, style = MaterialTheme.typography.bodySmall, color = muted)
         }
     }
 }
