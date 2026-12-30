@@ -70,22 +70,23 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @Composable
-private fun isDark() = MaterialTheme.colorScheme.background.luminance() < .5f
+internal fun isDark() = MaterialTheme.colorScheme.background.luminance() < .5f
 @Composable
-private fun Swatch.color() = Color(if (isDark()) dark else light)
+internal fun Swatch.color() = Color(if (isDark()) dark else light)
 
 /** A picture from the profile, or null while it loads and when there is none. */
 @Composable
-private fun rememberPicture(name: String?): Bitmap? {
+internal fun rememberPicture(name: String?, shrink: Int = 1): Bitmap? {
     val context = LocalContext.current.applicationContext
     var shown by remember(name) { mutableStateOf<Bitmap?>(null) }
-    LaunchedEffect(name) { if (name != null) shown = withContext(Dispatchers.IO) { ProfilePictures.load(context, name) } }
+    LaunchedEffect(name) { if (name != null) shown = withContext(Dispatchers.IO) { ProfilePictures.load(context, name, shrink) } }
     return shown
 }
 
-/** Behind the whole page, status bar included. The page keeps its words on cards, so any picture works. */
+/** Behind the whole You tab, status bar included. The page keeps its words on cards, so any picture works. Without one the app's own background shows. */
 @Composable
 fun ProfileBackground(me: Me) {
+    if (me.background == null && me.backgroundPicture == null) return
     val page = MaterialTheme.colorScheme.background
     val picture = rememberPicture(me.backgroundPicture)
     val color = me.background?.color()
@@ -157,7 +158,7 @@ fun ProfileHeader(me: Me, figures: List<Pair<String, String>>, since: String?, o
 }
 
 @Composable
-private fun PictureButtons(what: String, has: Boolean, onPick: () -> Unit, onRemove: () -> Unit) = Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+internal fun PictureButtons(what: String, has: Boolean, onPick: () -> Unit, onRemove: () -> Unit) = Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
     OutlinedButton(onPick) { Text(if (has) "Change $what" else "Choose $what") }
     if (has) TextButton(onRemove) { Text("Remove") }
 }

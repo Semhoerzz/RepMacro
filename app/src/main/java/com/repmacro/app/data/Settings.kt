@@ -95,6 +95,8 @@ class SettingsStore(private val context: Context, private val fresh: Boolean = f
             p.look.let {
                 putString("theme", it.theme.name)
                 putString("background", it.background.name)
+                putString("wall", it.wall.name)
+                putString("wallPicture", it.wallPicture)
                 putString("accent", it.accent?.name)
                 putBoolean("wallpaper", it.wallpaper)
                 putString("corners", it.corners.name)
@@ -162,6 +164,7 @@ class SettingsStore(private val context: Context, private val fresh: Boolean = f
                 Role.entries.associateWith { pick("color_${it.name}", Swatch.entries) ?: d.look.colors.getValue(it) },
                 sp.getBoolean("outlines", false), font, own, pick("theme", Theme.entries) ?: d.look.theme,
                 pick("tabs", TabPlace.entries) ?: d.look.tabs,
+                pick("wall", Wall.entries) ?: d.look.wall, sp.getString("wallPicture", null)?.takeIf { ProfilePictures.file(context, it).isFile },
             ),
             Profile(
                 pick("sex", Sex.entries), sp.getInt("birthYear", 0).takeIf { it > 0 }, size("heightCm"), size("weightKg"),

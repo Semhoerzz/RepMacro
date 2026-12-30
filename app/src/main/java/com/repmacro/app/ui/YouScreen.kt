@@ -225,7 +225,7 @@ class ProfileActions(
 fun YouScreen(prefs: Prefs, d: ProfileData?, act: ProfileActions, list: LazyListState = rememberLazyListState(), today: LocalDate = LocalDate.now()) {
     val me = prefs.me
     var badge by remember { mutableStateOf<String?>(null) }
-    CompositionLocalProvider(LocalPanelAlpha provides if (me.backgroundPicture != null) .9f else 1f) { LazyColumn(Modifier.fillMaxSize(), list, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    CompositionLocalProvider(LocalPanelAlpha provides if (me.backgroundPicture != null) .9f else LocalPanelAlpha.current) { LazyColumn(Modifier.fillMaxSize(), list, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         // Waiting for everything keeps the page from jumping.
         if (d == null) return@LazyColumn
         val kg = d.weighIns.firstOrNull()?.kg ?: prefs.profile.weightKg

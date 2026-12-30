@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -63,6 +64,7 @@ import com.repmacro.app.data.Background
 import com.repmacro.app.data.BodyUnit
 import com.repmacro.app.data.Corners
 import com.repmacro.app.data.Look
+import com.repmacro.app.data.Me
 import com.repmacro.app.data.Measures
 import com.repmacro.app.data.Nutrients
 import com.repmacro.app.data.OwnFont
@@ -177,7 +179,7 @@ fun LookBasics(look: Look, onChange: (Look) -> Unit) {
         StyleChoices(look, onChange)
         // OLED Black is always black, and One UI's dark is black already.
         if (look.theme != Theme.OLED) {
-            Text("Background", Modifier.padding(top = 10.dp), style = MaterialTheme.typography.titleMedium)
+            Text("Light or dark", Modifier.padding(top = 10.dp), style = MaterialTheme.typography.titleMedium)
             val one = look.theme == Theme.ONE_UI
             WrapPills(
                 if (one) Background.entries - Background.BLACK else Background.entries, if (one && look.background == Background.BLACK) Background.DARK else look.background,
@@ -277,7 +279,7 @@ private fun LookPreview() = Panel {
 }
 
 @Composable
-fun AppearanceScreen(look: Look, onChange: (Look) -> Unit, onAddFont: () -> Unit, onRemoveFont: (OwnFont) -> Unit, onBack: () -> Unit) {
+fun AppearanceScreen(look: Look, me: Me, onChange: (Look) -> Unit, onPickWall: () -> Unit, onAddFont: () -> Unit, onRemoveFont: (OwnFont) -> Unit, onBack: () -> Unit) {
     var open by rememberSaveable { mutableStateOf<Role?>(null) }
     val dark = MaterialTheme.colorScheme.background.luminance() < .5f
     Column(Modifier.fillMaxSize()) {
@@ -285,6 +287,9 @@ fun AppearanceScreen(look: Look, onChange: (Look) -> Unit, onAddFont: () -> Unit
         Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("Tabs", style = MaterialTheme.typography.titleMedium)
             TabChoices(look, onChange)
+            Text("Background", Modifier.padding(top = 10.dp), style = MaterialTheme.typography.titleMedium)
+            WallChoices(look, me, onChange, onPickWall)
+            Spacer(Modifier.height(10.dp))
             LookBasics(look, onChange)
             Panel {
                 Role.entries.forEach { r ->

@@ -42,6 +42,7 @@ import com.repmacro.app.data.Role
 import com.repmacro.app.data.Swatch
 import com.repmacro.app.data.Theme
 import com.repmacro.app.data.Volume
+import com.repmacro.app.data.Wall
 import java.io.File
 
 /** Everything that changes with the chosen look but has no place in Material's color scheme. */
@@ -177,7 +178,10 @@ fun schemeFor(look: Look, dark: Boolean, accent: Color): ColorScheme {
             surfaceContainerHigh = Color(0xFF141414), surfaceContainerHighest = Color(0xFF1C1C1C), outlineVariant = Color(0xFF303030),
         )
     }
-    return styled.copy(primary = accent, onPrimary = on(accent), primaryContainer = accent, onPrimaryContainer = on(accent), tertiary = accent, onTertiary = on(accent), surfaceTint = accent)
+    // Small grey words and thin lines get a little stronger when there is something behind them.
+    val grey = if (look.wall == Wall.NONE) styled.onSurfaceVariant else if (dark) Color(0xFFC8C8C8) else Color(0xFF424246)
+    val line = if (look.wall == Wall.NONE) styled.outlineVariant else if (dark) Color(0x52FFFFFF) else Color(0x47000000)
+    return styled.copy(onSurfaceVariant = grey, outlineVariant = line, primary = accent, onPrimary = on(accent), primaryContainer = accent, onPrimaryContainer = on(accent), tertiary = accent, onTertiary = on(accent), surfaceTint = accent)
 }
 
 @OptIn(ExperimentalTextApi::class)
@@ -238,6 +242,6 @@ fun MacroTheme(look: Look = Look(), content: @Composable () -> Unit) {
     val accent = remember(look, dark, context) { accentFor(look, dark, context) }
     Hue.use(remember(look, dark) { paletteFor(look, dark) })
     MaterialTheme(remember(look, dark, accent) { schemeFor(look, dark, accent) }, typography = remember(look.font) { typeFor(familyFor(context, look.font)) }, shapes = remember(look.corners) { shapesFor(look.corners) }) {
-        CompositionLocalProvider(LocalTheme provides look.theme, content = content)
+        CompositionLocalProvider(LocalTheme provides look.theme, LocalPanelAlpha provides if (look.wall == Wall.NONE) 1f else .92f, content = content)
     }
 }

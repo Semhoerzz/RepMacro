@@ -50,8 +50,8 @@ data class Me(
 ) {
     val initials get() = name.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }.let { w -> if (w.size > 1) listOf(w.first(), w.last()) else w }
         .joinToString("") { String(Character.toChars(it.codePointAt(0))) }.uppercase()
-    fun picture(p: Picture) = when (p) { Picture.PHOTO -> photo; Picture.BANNER -> bannerPicture; Picture.BACKGROUND -> backgroundPicture }
-    fun with(p: Picture, file: String?) = when (p) { Picture.PHOTO -> copy(photo = file); Picture.BANNER -> copy(bannerPicture = file); Picture.BACKGROUND -> copy(backgroundPicture = file) }
+    fun picture(p: Picture) = when (p) { Picture.PHOTO -> photo; Picture.BANNER -> bannerPicture; Picture.BACKGROUND -> backgroundPicture; Picture.WALL -> null }
+    fun with(p: Picture, file: String?) = when (p) { Picture.PHOTO -> copy(photo = file); Picture.BANNER -> copy(bannerPicture = file); Picture.BACKGROUND -> copy(backgroundPicture = file); Picture.WALL -> this }
     fun toggle(f: Figure) = copy(figures = if (f in figures) figures - f else (figures + f).takeLast(MAX_FIGURES))
     fun togglePin(id: String) = copy(pins = if (id in pins) pins - id else (pins + id).takeLast(MAX_PINS))
     fun move(b: Block, by: Int): Me {
@@ -86,14 +86,15 @@ fun readMe(json: String?): Me = runCatching {
     )
 }.getOrDefault(Me())
 
-/** What a picture is for, and how large its copy gets. Without [crop] it only gets smaller. */
-enum class Picture(val width: Int, val height: Int, val crop: Boolean) { PHOTO(512, 512, true), BANNER(1280, 512, true), BACKGROUND(1440, 2560, false) }
+/** What a picture is for, and how large its copy gets. Without [crop] it only gets smaller. All are on the profile, except [WALL], which goes behind the app: [Look.wallPicture]. */
+enum class Picture(val width: Int, val height: Int, val crop: Boolean) { PHOTO(512, 512, true), BANNER(1280, 512, true), BACKGROUND(1440, 2560, false), WALL(1440, 2560, false) }
 
 /** Copies of the pictures on the profile, so the originals can move or go. */
 object ProfilePictures {
     private fun folder(context: Context) = File(context.filesDir, "profile")
     fun file(context: Context, name: String) = File(folder(context), name)
-    fun load(context: Context, name: String): Bitmap? = BitmapFactory.decodeFile(file(context, name).path)
+    /** [shrink] by a whole number, for a small preview. */
+    fun load(context: Context, name: String, shrink: Int = 1): Bitmap? = BitmapFactory.decodeFile(file(context, name).path, BitmapFactory.Options().apply { inSampleSize = shrink })
 
     /** Null when the file isn't a picture. */
     fun save(context: Context, uri: Uri, p: Picture): String? = try {
@@ -128,5 +129,5 @@ object ProfilePictures {
     } catch (_: IOException) { null } catch (_: SecurityException) { null } catch (_: OutOfMemoryError) { null }
 
     /** Clears every picture that is no longer in use. */
-    fun tidy(context: Context, me: Me) { val used = Picture.entries.mapNotNull(me::picture); folder(context).listFiles()?.filter { it.name !in used }?.forEach { it.delete() } }
+    fun tidy(context: Context, me: Me, wall: String? = null) { val used = Picture.entries.mapNotNull(me::picture) + listOfNotNull(wall); folder(context).listFiles()?.filter { it.name !in used }?.forEach { it.delete() } }
 }

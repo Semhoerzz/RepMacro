@@ -133,6 +133,7 @@ import com.repmacro.app.ui.EditFoodScreen
 import com.repmacro.app.ui.EditSessionScreen
 import com.repmacro.app.ui.ExercisePicker
 import com.repmacro.app.ui.LocalMeasures
+import com.repmacro.app.ui.AppBackground
 import com.repmacro.app.ui.MacroTheme
 import com.repmacro.app.ui.MusclesScreen
 import com.repmacro.app.ui.MyExercisesScreen
@@ -277,6 +278,7 @@ fun MacroApp(vm: AppViewModel) {
     var picking by rememberSaveable { mutableStateOf(Picture.PHOTO) }
     // Android's own picker only hands over the picture that was chosen, so it needs no permission.
     val picturePicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { it?.let { uri -> vm.setPicture(picking, uri) } }
+    val pickPicture = { p: Picture -> picking = p; try { picturePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) } catch (_: ActivityNotFoundException) { vm.noFilePicker() } }
     // Kept here so that coming back to the profile doesn't start at the top.
     val youList = rememberLazyListState()
     val askNotify = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { vm.checkNotifications() }
@@ -310,7 +312,7 @@ fun MacroApp(vm: AppViewModel) {
         }
     }
 
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
+    vm.prefs.collectAsStateWithLifecycle().value.let { AppBackground(it.look, it.me) }
     AnimatedVisibility(screen == Screen.You, enter = fadeIn(), exit = fadeOut()) { ProfileBackground(vm.prefs.collectAsStateWithLifecycle().value.me) }
     ModalNavigationDrawer(
         // The page stays the same one when the tabs move, so nothing on it is lost.
@@ -412,7 +414,7 @@ fun MacroApp(vm: AppViewModel) {
                     }
                     Screen.Units -> UnitsScreen(prefs.measures, vm::setMeasures, vm::back)
                     Screen.Appearance -> AppearanceScreen(
-                        prefs.look, vm::setLook,
+                        prefs.look, prefs.me, vm::setLook, { pickPicture(Picture.WALL) },
                         // Many file managers don't know what a font is, so every file can be picked and is checked afterwards.
                         onAddFont = { try { fontPicker.launch(arrayOf("*/*")) } catch (_: ActivityNotFoundException) { vm.noFilePicker() } }, vm::removeFont, vm::back,
                     )
@@ -464,7 +466,7 @@ fun MacroApp(vm: AppViewModel) {
                         ),
                         youList,
                     )
-                    Screen.EditProfile -> EditProfileScreen(prefs.me, vm::setMe, { picking = it; try { picturePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) } catch (_: ActivityNotFoundException) { vm.noFilePicker() } }, { vm.open(Screen.Badges()) }, editInfo, vm::back)
+                    Screen.EditProfile -> EditProfileScreen(prefs.me, vm::setMe, pickPicture, { vm.open(Screen.Badges()) }, editInfo, vm::back)
                     is Screen.Badges -> BadgesScreen(badges, prefs.me, screen.group, { id -> vm.setMe { it.togglePin(id) } }, vm::back)
                     Screen.Weight -> WeightScreen(weighIns, prefs, { vm.open(Screen.EditWeight()) }, { vm.open(Screen.Scale) }, { vm.open(Screen.EditWeight(it)) }, editInfo, remindWeekly, vm::back)
                     is Screen.EditWeight -> WeighInScreen(screen.weighIn, weighIns?.firstOrNull()?.kg, prefs.measures, vm::saveWeighIn, vm::removeWeighIn, vm::back)

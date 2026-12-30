@@ -60,7 +60,7 @@ class CutOffTest : Driver() {
         scrollTo("All weigh-ins"); tap("All weigh-ins"); see("Goal weight"); each("Weight"); shot("cut-weight"); scrollTo("MY_SCALE"); each("Weight, list"); tap("Today"); see("Body fat (optional)"); each("Weigh-in"); repeat(2) { rule.onNodeWithContentDescription("Back").performClick() }
         tab("Settings"); see("Daily goals"); rule.onNodeWithText("Work out my goals for me").performScrollTo().performClick(); see("About you"); rule.onNodeWithText("Next").performClick(); see("What matters more?"); app.repo.settings.update { it.copy(reminders = it.reminders.mapValues { (_, r) -> r.copy(on = true) }) }; each("Goal"); shot("cut-goal")
         tap("Cancel"); see("Daily goals"); rule.onNode(hasText("Notifications") and hasClickAction()).performScrollTo().performClick(); see("Weekly weigh-in"); each("Notifications"); rule.onNodeWithContentDescription("Back").performClick()
-        rule.onNode(hasText("Appearance") and hasClickAction()).performScrollTo().performClick(); see("Menu button"); each("Appearance"); rule.onNodeWithContentDescription("Back").performClick(); see("Daily goals")
+        rule.onNode(hasText("Appearance") and hasClickAction()).performScrollTo().performClick(); see("Menu button"); each("Appearance"); for (t in listOf("Same as You tab", "Weight plates")) { rule.onNodeWithText(t).performScrollTo(); each("Appearance, $t") }; rule.onNodeWithContentDescription("Back").performClick(); see("Daily goals")
         tab("Food"); see("kcal left"); each("Food")
         rule.onAllNodes(hasScrollToNodeAction())[0].performScrollToNode(hasContentDescription("Add to breakfast")); rule.onNodeWithContentDescription("Add to breakfast").performClick()
         see("Make your own meal"); each("Search, no meals")

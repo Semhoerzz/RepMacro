@@ -92,6 +92,7 @@ class ProfileTest : Driver() {
         size(Picture.BACKGROUND, picture(1200, 800, 6, ::halves)).let { assertEquals(800 to 1200, it.width to it.height); assertTrue(Color.red(it.getPixel(400, 100)) > 200); assertTrue(Color.red(it.getPixel(400, 1100)) < 80) }
         val text = File(app.cacheDir, "no.jpg").apply { writeText("not a picture") }
         assertNull(ProfilePictures.save(app, Uri.fromFile(text), Picture.PHOTO)); assertNull(ProfilePictures.save(app, Uri.fromFile(File("gone")), Picture.PHOTO))
+        val wall = ProfilePictures.save(app, picture(500, 900, paint = ::halves), Picture.WALL)!!; ProfilePictures.tidy(app, Me(), wall); assertEquals(listOf(wall), File(app.filesDir, "profile").list()!!.toList())
         ProfilePictures.tidy(app, Me()); assertEquals(0, File(app.filesDir, "profile").list()!!.size)
     }
 

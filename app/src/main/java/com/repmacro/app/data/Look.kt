@@ -10,6 +10,12 @@ enum class Corners(val label: String, val dp: Int) { ROUND("Round", 24), SOFT("S
 /** Where the tabs are. [MENU] hides them behind a button with three lines. */
 enum class TabPlace(val label: String) { BOTTOM("Bottom"), TOP("Top"), MENU("Menu button") }
 
+/** Behind every page. The ones from [AURORA] on are drawn by the app (`ui/Wall.kt`). */
+enum class Wall(val label: String) {
+    NONE("None"), OWN("Your picture"), PROFILE("Same as You tab"),
+    AURORA("Aurora"), SUNSET("Sunset"), MOUNTAINS("Mountains"), FOREST("Forest"), WAVES("Waves"), DUNES("Dunes"), STARS("Night sky"), PLATES("Weight plates"),
+}
+
 /** One color in two strengths: bright for dark cards, deep for white ones. */
 enum class Swatch(val label: String, val dark: Long, val light: Long) {
     BLUE("Blue", 0xFF6C9EF8, 0xFF2F6FDE), SKY("Sky", 0xFF7CC7FF, 0xFF0A7FC2), TEAL("Teal", 0xFF4FC7C7, 0xFF0E8C8C),
@@ -30,13 +36,16 @@ data class Look(
     val wallpaper: Boolean = false,
     val corners: Corners = Corners.ROUND,
     val colors: Map<Role, Swatch> = CLASSIC,
-    /** A line around switches and choices, for people who find the soft shapes hard to see. */
+    /** A line around checkboxes and choices, for people who find the soft shapes hard to see. */
     val outlines: Boolean = false,
     /** The name of an [AppFont], the file of one of [ownFonts], or the id of a [PhoneFont]. */
     val font: String = AppFont.DM_SANS.name,
     val ownFonts: List<OwnFont> = emptyList(),
     val theme: Theme = Theme.STANDARD,
     val tabs: TabPlace = TabPlace.BOTTOM,
+    val wall: Wall = Wall.NONE,
+    /** For [Wall.OWN], a file in [ProfilePictures]. */
+    val wallPicture: String? = null,
 ) {
     /** One UI starts out in the phone's own font, the other styles in this app's. A font someone picked stays. */
     fun with(t: Theme): Look = copy(

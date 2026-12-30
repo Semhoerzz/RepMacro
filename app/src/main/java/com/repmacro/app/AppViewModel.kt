@@ -59,6 +59,7 @@ import com.repmacro.app.data.MyMeal
 import com.repmacro.app.data.Routine
 import com.repmacro.app.data.RoutineExercise
 import com.repmacro.app.data.Source
+import com.repmacro.app.data.Wall
 import com.repmacro.app.data.Widget
 import com.repmacro.app.data.WorkSet
 import com.repmacro.app.data.Workout
@@ -696,13 +697,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun setMeasures(m: Measures) = repo.settings.update { it.copy(measures = m) }
     fun setMe(change: (Me) -> Me) {
         repo.settings.update { it.copy(me = change(it.me)) }
-        act { withContext(Dispatchers.IO) { ProfilePictures.tidy(getApplication(), repo.settings.prefs.value.me) } }
+        tidyPictures()
     }
+    private fun tidyPictures() = act { withContext(Dispatchers.IO) { repo.settings.prefs.value.let { ProfilePictures.tidy(getApplication(), it.me, it.look.wallPicture) } } }
     fun setPicture(p: Picture, uri: Uri) = act {
         val name = withContext(Dispatchers.IO) { ProfilePictures.save(getApplication(), uri, p) }
-        if (name == null) notify(Notice("That file couldn't be opened as a picture")) else setMe { it.with(p, name) }
+        if (name == null) notify(Notice("That file couldn't be opened as a picture")) else if (p == Picture.WALL) setLook(prefs.value.look.copy(wall = Wall.OWN, wallPicture = name)) else setMe { it.with(p, name) }
     }
-    fun setLook(l: Look) = repo.settings.update { it.copy(look = l) }
+    fun setLook(l: Look) {
+        val before = prefs.value.look.wallPicture
+        repo.settings.update { it.copy(look = l) }
+        if (before != null && before != l.wallPicture) tidyPictures()
+    }
     fun addFont(uri: Uri) {
         viewModelScope.launch {
             try {
