@@ -1,17 +1,18 @@
 {
-  "versionCode": 16,
+  "versionCode": 17,
   "version": "1.05",
-  "apk": "RepMacro-1.05.apk",
-  "size": 17393174,
-  "sha256": "5c59f18b9bfd96429f55d6a603dd5245d3005a32b0e18fc8a33ce2e20bc8f50a",
+  "apk": "RepMacro-1.05-17.apk",
+  "size": 17413950,
+  "sha256": "a64f8e949f61dbd12d3bb0da75fbaf318b01cc6bf2bfbe88708eb72786ea0d00",
   "notes": [
+    "New in this 1.05 update: My meals. Put a meal together once, then log it in one tap",
+    "Split a big pot into servings, or save what you already logged as a meal",
     "New goal: build muscle and lose fat, with a slider between the two",
     "Set a goal weight and see how long it takes, by your plan and by your real pace",
     "A weekly reminder to weigh in, on the day and time you pick",
     "Put the tabs at the bottom, at the top or behind a menu button",
     "Animations throughout the app",
     "Add, change and remove your own strength and cardio exercises on the Workout tab",
-    "The muscle map shows separate heads and parts, such as upper, middle and lower chest",
-    "A quick double tap no longer saves something twice"
+    "The muscle map shows separate heads and parts, such as upper, middle and lower chest"
   ]
 }
