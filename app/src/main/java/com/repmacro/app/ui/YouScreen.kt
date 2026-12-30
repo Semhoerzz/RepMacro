@@ -1,5 +1,9 @@
 package com.repmacro.app.ui
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.drawscope.clipRect
+import kotlin.math.abs
 import com.repmacro.app.data.cardioKcal
 import com.repmacro.app.data.cardioSeconds
 import com.repmacro.app.data.minutesText
@@ -135,7 +139,7 @@ fun StatGrid(stats: List<Pair<String, String>>, modifier: Modifier = Modifier) =
 
 /** The body weight over time. The scale starts near the lowest value, because a body never weighs nothing. */
 @Composable
-fun WeightChart(all: List<WeighIn>, m: Measures, modifier: Modifier = Modifier) {
+fun WeightChart(all: List<WeighIn>, m: Measures, modifier: Modifier = Modifier, goalKg: Double? = null) {
     val points = remember(all) { all.sortedBy { it.at } }
     if (points.size < 2) return
     var picked by remember(points) { mutableStateOf<Int?>(null) }
@@ -145,7 +149,10 @@ fun WeightChart(all: List<WeighIn>, m: Measures, modifier: Modifier = Modifier) 
     val surface = MaterialTheme.colorScheme.surfaceContainerLowest
     val grid = MaterialTheme.colorScheme.outlineVariant
     fun shown(w: WeighIn) = m.bodyNumber(w.kg)
-    val low = points.minOf(::shown); val high = points.maxOf(::shown)
+    // A goal far away would press the line flat, so it only shows once it is near.
+    val goal = goalKg?.let(m::bodyNumber)?.takeIf { g -> points.any { abs(it.kg - goalKg) <= 10 } && g > 0 }
+    val low = minOf(points.minOf(::shown), goal ?: Double.MAX_VALUE); val high = maxOf(points.maxOf(::shown), goal ?: 0.0)
+    val t = filling(1f, tween(900, easing = FastOutSlowInEasing))
     // At least a few kilos high, so that a glass of water doesn't look like a drama.
     val pad = maxOf(0.0, (4.0 - (high - low)) / 2)
     val step = axisStep(high - low + 2 * pad, 3)
@@ -154,12 +161,12 @@ fun WeightChart(all: List<WeighIn>, m: Measures, modifier: Modifier = Modifier) 
     val from = points.first().at; val span = (points.last().at - from).coerceAtLeast(1)
     val p = points[picked ?: points.lastIndex]
     Column(modifier) {
-        Text("${dayName(p.date)}   ${m.weighText(p.kg)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("${dayName(p.date)}   ${m.weighText(p.kg)}" + (if (goal != null) "   Dashed: your goal" else ""), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         val density = LocalDensity.current
         val axis = remember(top, style, density) { measurer.measure(fmt(top), style).size.width + with(density) { 12.dp.toPx() } }
         Canvas(
             Modifier.fillMaxWidth().height(170.dp).padding(top = 8.dp)
-                .semantics { contentDescription = "Weight from ${m.weighText(points.first().kg)} on ${dayName(points.first().date)} to ${m.weighText(points.last().kg)} on ${dayName(points.last().date)}" }
+                .semantics { contentDescription = "Weight from ${m.weighText(points.first().kg)} on ${dayName(points.first().date)} to ${m.weighText(points.last().kg)} on ${dayName(points.last().date)}" + (goal?.let { ". Goal: ${m.weighText(goalKg)}" } ?: "") }
                 .pointerInput(points, axis) {
                     detectTapGestures { t -> val at = from + (t.x / (size.width - axis)).coerceIn(0f, 1f) * span; picked = points.indices.minBy { kotlin.math.abs(points[it].at - at.toLong()) } }
                 },
@@ -178,9 +185,12 @@ fun WeightChart(all: List<WeighIn>, m: Measures, modifier: Modifier = Modifier) 
             }
             val line = Path()
             points.forEachIndexed { i, w -> if (i == 0) line.moveTo(x(w), y(shown(w))) else line.lineTo(x(w), y(shown(w))) }
-            drawPath(line, color, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-            if (points.size <= 12) points.forEach { drawCircle(color, r * .7f, Offset(x(it), y(shown(it)))) }
-            Offset(x(p), y(shown(p))).let { drawCircle(surface, r * 1.5f, it); drawCircle(color, r, it) }
+            if (goal != null) goalLine(y(goal), size.width - axis)
+            clipRect(right = size.width * t.value) {
+                drawPath(line, color, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+                if (points.size <= 12) points.forEach { drawCircle(color, r * .7f, Offset(x(it), y(shown(it)))) }
+            }
+            if (t.value == 1f) Offset(x(p), y(shown(p))).let { drawCircle(surface, r * 1.5f, it); drawCircle(color, r, it) }
             val a = measurer.measure(points.first().date.format(SHORT), style); val b = measurer.measure(points.last().date.format(SHORT), style)
             drawText(a, topLeft = Offset(0f, size.height - a.size.height))
             if (points.first().date != points.last().date && a.size.width + b.size.width + 4 * r < size.width - axis) drawText(b, topLeft = Offset(size.width - axis - b.size.width, size.height - b.size.height))
@@ -208,6 +218,7 @@ class ProfileData(val weighIns: List<WeighIn>, val workouts: List<Workout>, val 
 class ProfileActions(
     val onEditProfile: () -> Unit = {}, val onInfo: () -> Unit = {}, val onWeight: () -> Unit = {}, val onAddWeight: () -> Unit = {}, val onScale: () -> Unit = {},
     val onRecords: () -> Unit = {}, val onBadges: (BadgeGroup?) -> Unit = {}, val onPin: (String) -> Unit = {}, val onOpen: (Long) -> Unit = {},
+    val onRemind: () -> Unit = {},
 )
 
 @Composable
@@ -350,7 +361,8 @@ private fun WeightBlock(weighIns: List<WeighIn>, kg: Double?, prefs: Prefs, act:
             prefs.profile.heightCm?.let { "BMI" to fmt((bmi(kg, it) * 10).roundToInt() / 10.0) },
             weighIns.firstOrNull { it.fat != null }?.let { "Body fat" to "${fmt(it.fat!!)}%" },
         ))
-        WeightChart(weighIns.filter { it.date >= today.minusDays(90) }, m)
+        WeightChart(weighIns.filter { it.date >= today.minusDays(90) }, m, goalKg = prefs.profile.target)
+        GoalStatus(prefs, weighIns, act.onInfo, act.onRemind, today)
     }
     WeighButtons(act.onAddWeight, act.onScale)
 }
@@ -487,7 +499,7 @@ fun WorkoutSummary(w: Workout, records: List<NewRecord>, badges: List<Pair<Badge
             Text(count(badges.size, "new badge"), style = MaterialTheme.typography.titleMedium)
             badges.take(3).forEach { (b, level) ->
                 Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Medal(b, 44.dp, level = level)
+                    Medal(b, 44.dp, Modifier.pop(), level)
                     Column {
                         Text(b.name, style = MaterialTheme.typography.titleSmall)
                         Text(listOfNotNull(b.amount(b.steps[level - 1]), b.names.getOrNull(level - 1)).joinToString("   "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

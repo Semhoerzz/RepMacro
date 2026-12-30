@@ -1,5 +1,7 @@
 package com.repmacro.app.ui
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
 import com.repmacro.app.data.earned
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -112,8 +114,9 @@ private fun DateBar(date: LocalDate, onDate: (LocalDate) -> Unit) {
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             (6 downTo 0).map { last.minusDays(it.toLong()) }.forEach { d ->
                 val on = d == date
+                val back by animateColorAsState(if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerLowest, label = "day")
                 Column(
-                    Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerLowest)
+                    Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(back)
                         .selectable(on) { onDate(d) }.padding(vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
@@ -149,7 +152,7 @@ private fun Summary(n: Nutrients, prefs: Prefs, activity: Activity?, cardio: Dou
     Panel {
         Column(Modifier.padding(20.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(fmtInt(units.energy(kotlin.math.abs(left))), Modifier.alignByBaseline(), style = MaterialTheme.typography.displayMedium)
+                RollingText(fmtInt(units.energy(kotlin.math.abs(left))), Modifier.alignByBaseline(), MaterialTheme.typography.displayMedium)
                 Text(units.energyUnit + if (left >= 0) " left" else " over", Modifier.alignByBaseline(), style = MaterialTheme.typography.titleMedium, color = muted)
             }
             Spacer(Modifier.height(16.dp))
@@ -187,7 +190,7 @@ private fun MealPanel(meal: Meal, entries: List<Entry>, onAdd: (Meal) -> Unit, o
     var menu by remember { mutableStateOf(false) }
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val sum = entries.map { it.nutrients }.total()
-    Panel {
+    Panel(Modifier.animateContentSize()) {
         Row(Modifier.padding(start = 20.dp, end = 4.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
                 Text(meal.label, style = MaterialTheme.typography.titleMedium)

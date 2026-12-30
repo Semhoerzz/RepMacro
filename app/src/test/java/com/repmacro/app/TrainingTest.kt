@@ -268,8 +268,8 @@ class TrainingTest {
             Prefs(
                 Goals(1850.0, 140.0, 180.0, 60.0), true, true, false, 12_345, Measures(true, true, true, true, BodyUnit.STONE, true), 0,
                 listOf(Module(1, Widget.HEADING, title = "Mine, \"quoted\""), Module(2, Widget.PROTEIN, Style.LINE, true, 30), Module(3, Widget.TODAY)),
-                Look(Background.LIGHT, Swatch.TEAL, true, Corners.SQUARE, Look.CLEAR, theme = Theme.OLED), Profile(Sex.FEMALE, 1990, 165.5, 62.5, ActivityLevel.ACTIVE, Aim.GAIN, 2), true,
-                it.reminders + (Reminder.DINNER to ReminderPref(true, 1100)), liveWorkout = false, autoUpdate = false, trainingDays = emptySet(),
+                Look(Background.LIGHT, Swatch.TEAL, true, Corners.SQUARE, Look.CLEAR, theme = Theme.OLED, tabs = TabPlace.MENU), Profile(Sex.FEMALE, 1990, 165.5, 62.5, ActivityLevel.ACTIVE, Aim.RECOMP, 2, 8, 70.5, 62.5), true,
+                it.reminders + (Reminder.DINNER to ReminderPref(true, 1100)), liveWorkout = false, autoUpdate = false, trainingDays = emptySet(), weighDay = java.time.DayOfWeek.TUESDAY,
             )
         }
         assertEquals(a.prefs.value, SettingsStore(ctx).prefs.value)

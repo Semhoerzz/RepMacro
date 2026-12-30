@@ -1,5 +1,10 @@
 package com.repmacro.app.ui
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.ui.graphics.graphicsLayer
 import com.repmacro.app.data.SessionExercise
 import com.repmacro.app.data.TYPICAL_KG
 import com.repmacro.app.data.MAX_CARDIO_SECONDS
@@ -310,7 +315,12 @@ private fun Tick(done: Boolean, what: String, exercise: String, onTick: (Boolean
     Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).toggleable(done, role = Role.Checkbox, onValueChange = onTick).semantics { contentDescription = "${what.replaceFirstChar(Char::uppercase)} of $exercise done" },
     contentAlignment = Alignment.Center,
 ) {
-    Box(Modifier.size(30.dp).background(if (done) Hue.carbs else Hue.inset, RoundedCornerShape(9.dp)), contentAlignment = Alignment.Center) {
+    // Ticking something off should feel like something: a small jump, only when it is done just now.
+    val jump = remember { Animatable(1f) }
+    val before = remember { booleanArrayOf(done) }
+    LaunchedEffect(done) { if (done && !before[0]) { jump.snapTo(.7f); jump.animateTo(1f, spring(.35f, Spring.StiffnessMedium)) }; before[0] = done }
+    val back by animateColorAsState(if (done) Hue.carbs else Hue.inset, label = "tick")
+    Box(Modifier.size(30.dp).graphicsLayer { scaleX = jump.value; scaleY = jump.value }.background(back, RoundedCornerShape(9.dp)), contentAlignment = Alignment.Center) {
         Icon(Icons.Filled.Check, null, Modifier.size(20.dp), tint = if (done) (if (Hue.carbs.luminance() > .35f) Color.Black else Color.White) else MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

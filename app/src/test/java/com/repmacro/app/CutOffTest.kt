@@ -52,12 +52,15 @@ class CutOffTest : Driver() {
         tap("Start"); tap("Add exercise"); see("Search exercises"); each("Exercises"); rule.onNode(hasSetTextAction()).performTextInput("steep incline"); tap("Steep Incline"); see("Minutes")
         rule.onNode(hasContentDescription("Minutes, round 1", substring = true)).performTextInput("1000.5"); rule.onNode(hasContentDescription("Distance, round 1", substring = true)).performTextInput("100.25"); each("Cardio"); shot("cut-cardio")
         tap("Finish"); see("Burned with cardio"); each("Cardio, finished"); rule.onNodeWithContentDescription("Back").performClick(); see("My workouts")
-        app.repo.settings.update { it.copy(profile = Profile(Sex.UNSPECIFIED, 1996, 180.0, 82.0, ActivityLevel.entries[1], Aim.entries[0])) }
+        app.repo.settings.update { it.copy(profile = Profile(Sex.UNSPECIFIED, 1996, 180.0, 82.0, ActivityLevel.entries[1], Aim.RECOMP, balance = 2, goalKg = 75.0, goalFromKg = 90.0)) }
         kotlinx.coroutines.runBlocking { for (d in 0..40 step 8) app.repo.saveWeighIn(WeighIn(at = System.currentTimeMillis() - d * 86_400_000L, kg = 82.0 + d / 10.0, fat = 21.5, source = "MY_SCALE")) }
         tab("You"); see("Edit profile"); each("You"); shot("cut-you")
         for (t in listOf("Top muscles", "Personal records", "Time trained", "Food statistics")) { scrollTo(t); each("You, $t") }; shot("cut-you-2")
         scrollTo("Edit profile"); tap("Edit profile"); see("Choose photo"); each("Edit profile"); scrollTo("On your profile"); each("Edit profile, blocks"); scrollTo("Pin badges"); tap("Pin badges"); see("earned"); each("Badges"); shot("cut-badges"); repeat(2) { rule.onNodeWithContentDescription("Back").performClick() }; see("Edit profile")
-        scrollTo("All weigh-ins"); tap("All weigh-ins"); see("MY_SCALE"); each("Weight"); tap("Today"); see("Body fat (optional)"); each("Weigh-in"); repeat(2) { rule.onNodeWithContentDescription("Back").performClick() }
+        scrollTo("All weigh-ins"); tap("All weigh-ins"); see("Goal weight"); each("Weight"); shot("cut-weight"); scrollTo("MY_SCALE"); each("Weight, list"); tap("Today"); see("Body fat (optional)"); each("Weigh-in"); repeat(2) { rule.onNodeWithContentDescription("Back").performClick() }
+        tab("Settings"); see("Daily goals"); rule.onNodeWithText("Work out my goals for me").performScrollTo().performClick(); see("About you"); rule.onNodeWithText("Next").performClick(); see("What matters more?"); app.repo.settings.update { it.copy(reminders = it.reminders.mapValues { (_, r) -> r.copy(on = true) }) }; each("Goal"); shot("cut-goal")
+        tap("Cancel"); see("Daily goals"); rule.onNode(hasText("Notifications") and hasClickAction()).performScrollTo().performClick(); see("Weekly weigh-in"); each("Notifications"); rule.onNodeWithContentDescription("Back").performClick()
+        rule.onNode(hasText("Appearance") and hasClickAction()).performScrollTo().performClick(); see("Menu button"); each("Appearance"); rule.onNodeWithContentDescription("Back").performClick(); see("Daily goals")
         tab("Food"); see("kcal left"); each("Food")
         rule.onAllNodes(hasScrollToNodeAction())[0].performScrollToNode(hasContentDescription("Add to breakfast")); rule.onNodeWithContentDescription("Add to breakfast").performClick()
         see("New food"); each("Search"); shot("cut-search"); tap("Quick add"); see("Protein"); each("Quick add"); rule.onNodeWithContentDescription("Back").performClick()

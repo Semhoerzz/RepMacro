@@ -23,6 +23,7 @@ enum class Reminder(val label: String, val detail: String, val defaultMinute: In
     DINNER("Dinner", "Only if dinner isn't logged yet", 20 * 60, Meal.DINNER),
     SUMMARY("Evening summary", "How the day compares with your goals", 21 * 60),
     WORKOUT("Workout", "On your training days, if you haven't trained", 17 * 60 + 30),
+    WEIGH_IN("Weekly weigh-in", "Same day and time every week, so your weights compare", 8 * 60),
 }
 
 data class ReminderPref(val on: Boolean = false, val minute: Int)
@@ -54,6 +55,8 @@ data class Prefs(
     /** Look for a new version of the app once a day. */
     val autoUpdate: Boolean = true,
     val trainingDays: Set<DayOfWeek> = setOf(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY),
+    /** The day of [Reminder.WEIGH_IN]. */
+    val weighDay: DayOfWeek = DayOfWeek.SUNDAY,
     /** Null until one was set up. */
     val helper: Helper? = null,
     /** Send goals, diary and workouts along with questions to Gemini. */
@@ -98,6 +101,7 @@ class SettingsStore(private val context: Context, private val fresh: Boolean = f
                 putBoolean("outlines", it.outlines)
                 putString("font", it.font)
                 putString("ownFonts", JSONArray(it.ownFonts.map { f -> JSONObject().put("file", f.file).put("name", f.name) }).toString())
+                putString("tabs", it.tabs.name)
                 it.colors.forEach { (role, c) -> putString("color_${role.name}", c.name) }
             }
             p.profile.let {
@@ -108,6 +112,9 @@ class SettingsStore(private val context: Context, private val fresh: Boolean = f
                 putString("activity", it.activity?.name)
                 putString("aim", it.aim?.name)
                 putInt("pace", it.pace)
+                putInt("balance", it.balance)
+                putFloat("goalKg", it.goalKg?.toFloat() ?: 0f)
+                putFloat("goalFromKg", it.goalFromKg?.toFloat() ?: 0f)
             }
             putBoolean("setupDone", p.setupDone)
             p.reminders.forEach { (r, v) ->
@@ -119,6 +126,7 @@ class SettingsStore(private val context: Context, private val fresh: Boolean = f
             putString("helper", p.helper?.name)
             putBoolean("shareWithGemini", p.shareWithGemini)
             putString("me", p.me.toJson().toString())
+            putString("weighDay", p.weighDay.name)
             putString("trainingDays", p.trainingDays.joinToString(",") { it.name })
         }
         state.value = p
@@ -153,10 +161,12 @@ class SettingsStore(private val context: Context, private val fresh: Boolean = f
                 pick("corners", Corners.entries) ?: d.look.corners,
                 Role.entries.associateWith { pick("color_${it.name}", Swatch.entries) ?: d.look.colors.getValue(it) },
                 sp.getBoolean("outlines", false), font, own, pick("theme", Theme.entries) ?: d.look.theme,
+                pick("tabs", TabPlace.entries) ?: d.look.tabs,
             ),
             Profile(
                 pick("sex", Sex.entries), sp.getInt("birthYear", 0).takeIf { it > 0 }, size("heightCm"), size("weightKg"),
                 pick("activity", ActivityLevel.entries), pick("aim", Aim.entries), sp.getInt("pace", 1),
+                sp.getInt("balance", d.profile.balance), size("goalKg"), size("goalFromKg"),
             ),
             sp.getBoolean("setupDone", false),
             Reminder.entries.associateWith {
@@ -165,6 +175,7 @@ class SettingsStore(private val context: Context, private val fresh: Boolean = f
             sp.getBoolean("liveWorkout", true),
             sp.getBoolean("autoUpdate", true),
             sp.getString("trainingDays", null)?.split(',')?.mapNotNull { n -> DayOfWeek.entries.find { it.name == n } }?.toSet() ?: d.trainingDays,
+            pick("weighDay", DayOfWeek.entries) ?: d.weighDay,
             pick("helper", Helper.entries),
             sp.getBoolean("shareWithGemini", false),
             readMe(sp.getString("me", null)),

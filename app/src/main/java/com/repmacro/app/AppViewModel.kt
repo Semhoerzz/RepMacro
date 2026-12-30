@@ -220,17 +220,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         today.value = now
     }
 
-    fun log(food: Food, amount: Double, unit: Portion, meal: Meal) = act {
+    fun log(food: Food, amount: Double, unit: Portion, meal: Meal) = once {
         repo.log(food, amount, unit, meal, day.value)
         stack.clear(); stack.add(Screen.Diary)
     }
 
-    fun saveEntry(entry: Entry, amount: Double, unit: Portion, meal: Meal) = act {
+    fun saveEntry(entry: Entry, amount: Double, unit: Portion, meal: Meal) = once {
         repo.edit(entry, amount, unit, meal)
         back()
     }
 
-    fun delete(entry: Entry) = act {
+    fun delete(entry: Entry) = once {
         repo.remove(entry)
         back()
         notify(Notice("Removed ${entry.info.name}", "Undo") { act { repo.restore(entry) } })
@@ -325,7 +325,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // --- the user's own foods ---
 
     /** Saves the food, then goes on to choosing the amount. */
-    fun saveFood(food: Food, meal: Meal) = act {
+    fun saveFood(food: Food, meal: Meal) = once {
         val saved = repo.saveFood(food.copy(info = food.info.copy(source = Source.CUSTOM), lastUsed = System.currentTimeMillis()))
         while (screen is Screen.EditFood || screen is Screen.Amount) stack.removeAt(stack.lastIndex)
         open(Screen.Amount(saved, meal))
@@ -333,7 +333,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun toggleStar(food: Food, onSaved: (Food) -> Unit) = act { onSaved(repo.saveFood(food.copy(favorite = !food.favorite))) }
 
-    fun forget(food: Food) = act {
+    fun forget(food: Food) = once {
         repo.dao.deleteFood(food.id)
         type(query)
         back()
@@ -363,7 +363,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Fair, so typed numbers are stored in the order they were typed, and before Finish reads them. */
     private val setLock = Mutex()
 
-    fun startWorkout(copyOf: Workout? = null) = act {
+    fun startWorkout(copyOf: Workout? = null) = once {
         val running = repo.training.active()
         if (running != null && copyOf != null) notify(Notice("Finish or discard the workout in progress first."))
         else open(Screen.Session(repo.startWorkout(copyOf)))
@@ -372,12 +372,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // --- workouts made in advance ---
     val routines: StateFlow<List<MyWorkout>?> = repo.training.routines().state(null)
 
-    fun startRoutine(r: MyWorkout) = act {
+    fun startRoutine(r: MyWorkout) = once {
         if (repo.training.active() != null) notify(Notice("Finish or discard the workout in progress first."))
         // Typing a name saves in the background, so take the latest version.
         else setLock.withLock { repo.training.routine(r.routine.id) }?.let { open(Screen.Session(repo.startWorkout(it))) }
     }
-    fun newRoutine() = train { open(Screen.EditRoutine(repo.training.insert(Routine()))) }
+    fun newRoutine() = trainOnce { open(Screen.EditRoutine(repo.training.insert(Routine()))) }
     fun nameRoutine(id: Long, name: String) { viewModelScope.launch { setLock.withLock { repo.training.nameRoutine(id, name) } } }
     fun changeSets(e: RoutineExercise, by: Int) = train { repo.training.changeSets(e.id, by) }
     fun changeWarmUps(e: RoutineExercise, by: Int) = train { repo.training.changeWarmUps(e.id, by) }
@@ -387,8 +387,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         repo.training.deleteRoutineExercise(e.id)
         notify(Notice("Removed ${e.name}", "Undo") { train { if (repo.training.routine(e.routineId) != null) repo.training.insert(now) } })
     }
-    fun removeRoutine(id: Long) = train {
-        val now = repo.training.routine(id) ?: return@train
+    fun removeRoutine(id: Long) = trainOnce {
+        val now = repo.training.routine(id) ?: return@trainOnce
         repo.training.deleteRoutine(id)
         back()
         notify(Notice("Removed ${now.routine.title}. Finished workouts are kept.", "Undo") { train { repo.training.restoreRoutine(now) } })
@@ -410,6 +410,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun train(block: suspend () -> Unit) = act { setLock.withLock { block() } }
+    private fun trainOnce(block: suspend () -> Unit) = once { setLock.withLock { block() } }
 
     fun saveSet(s: WorkSet, ticked: Boolean) {
         viewModelScope.launch { setLock.withLock { repo.saveSet(s) } }
@@ -427,17 +428,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         repo.training.deleteExercise(e.exercise.id)
         notify(Notice("Removed ${e.exercise.name}", "Undo") { train { repo.training.insert(now.exercise); repo.training.insertSets(now.rawSets) } })
     }
-    fun editSession(s: com.repmacro.app.data.Session) = train {
+    fun editSession(s: com.repmacro.app.data.Session) = trainOnce {
         // Numbers may have changed while the form was open; only take over what the form edits.
         repo.training.workout(s.id)?.let { repo.updateSession(it.session.copy(name = s.name, startedAt = s.startedAt, endedAt = s.endedAt)) }
         back()
     }
 
-    fun finishWorkout(w: Workout) = train {
+    fun finishWorkout(w: Workout) = trainOnce {
         val wasActive = w.session.endedAt == null
         if (!repo.finishWorkout(w.session.id)) {
             notify(Notice(if (wasActive) "Fill in at least one set first, or discard the workout." else "Fill in at least one set, or delete the workout."))
-            return@train
+            return@trainOnce
         }
         if (wasActive) {
             live.startRest(null)
@@ -446,8 +447,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         } else back()
     }
 
-    fun deleteWorkout(w: Workout) = train {
-        val now = repo.training.workout(w.session.id) ?: return@train
+    fun deleteWorkout(w: Workout) = trainOnce {
+        val now = repo.training.workout(w.session.id) ?: return@trainOnce
         repo.removeWorkout(now.session)
         if (now.session.endedAt == null) live.startRest(null)
         back()
@@ -478,25 +479,26 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun addExercise(to: Long, routine: Boolean, x: Exercise) = train {
+    fun addExercise(to: Long, routine: Boolean, x: Exercise) = once { put(to, routine, x) }
+    private suspend fun put(to: Long, routine: Boolean, x: Exercise) = setLock.withLock {
         val sets = if (x.cardio == null) 3 else 1
         if (routine) repo.addToRoutine(to, x, sets)
         else {
-            val w = repo.training.workout(to) ?: return@train
+            val w = repo.training.workout(to) ?: return@withLock
             repo.addExercise(to, x, workouts.value.orEmpty().previousSets(x.key, w.session).size.takeIf { it > 0 } ?: sets)
         }
         while (screen is Screen.PickExercise || screen is Screen.NewExercise) stack.removeAt(stack.lastIndex)
     }
 
-    fun createExercise(to: Long, routine: Boolean, x: CustomExercise) = act {
+    fun createExercise(to: Long, routine: Boolean, x: CustomExercise) = once {
         val id = repo.training.insert(x)
-        addExercise(to, routine, x.copy(id = id).toExercise())
+        put(to, routine, x.copy(id = id).toExercise())
     }
 
     /** By name. Null while loading. */
     val ownExercises: StateFlow<List<CustomExercise>?> = repo.training.customExercises().state(null)
 
-    fun saveExercise(x: CustomExercise) = act {
+    fun saveExercise(x: CustomExercise) = once {
         if (x.id == 0L) repo.training.insert(x) else repo.training.correct(x)
         if (screen is Screen.EditExercise) back()
     }
@@ -516,14 +518,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun startScale() = scales.start(Person(prefs.value.profile, LocalDate.now().year, prefs.value.measures.body))
     fun stopScale() = scales.stop()
-    fun saveWeighIn(w: WeighIn) = act {
+    fun saveWeighIn(w: WeighIn) = once {
         repo.saveWeighIn(w)
         back()
         notify(Notice("Saved ${prefs.value.measures.weighText(w.kg)}"))
     }
     /** One that the scale had kept, while the screen stays open. */
     fun keepWeighIn(w: WeighIn) = act { repo.saveWeighIn(w) }
-    fun removeWeighIn(w: WeighIn) = act {
+    fun removeWeighIn(w: WeighIn) = once {
         repo.removeWeighIn(w)
         back()
         notify(Notice("Removed ${prefs.value.measures.weighText(w.kg)}", "Undo") { act { repo.restoreWeighIn(w) } })
@@ -644,6 +646,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         repo.settings.update { it.copy(trainingDays = d) }
         notifier.schedule(Reminder.WORKOUT, prefs.value)
     }
+    /** Switched on from the goal weight; the day and time are in the reminders. */
+    fun remindWeekly() {
+        setReminder(Reminder.WEIGH_IN, prefs.value.reminders.getValue(Reminder.WEIGH_IN).copy(on = true))
+        notify(Notice("You'll be reminded every week", "Change") { open(Screen.Reminders) })
+    }
+    fun setWeighDay(d: DayOfWeek) {
+        repo.settings.update { it.copy(weighDay = d) }
+        notifier.schedule(Reminder.WEIGH_IN, prefs.value)
+    }
     fun setMeasures(m: Measures) = repo.settings.update { it.copy(measures = m) }
     fun setMe(change: (Me) -> Me) {
         repo.settings.update { it.copy(me = change(it.me)) }
@@ -676,7 +687,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private var typedWeight = false
     fun setProfile(p: Profile) {
         if (p.weightKg != null && p.weightKg != prefs.value.profile.weightKg) typedWeight = true
-        repo.settings.update { it.copy(profile = p) }
+        // Progress counts from the weight at which a goal was set.
+        val old = prefs.value.profile
+        val from = if (p.goalKg != old.goalKg || p.aim != old.aim) p.weightKg.takeIf { p.goalKg != null } else p.goalFromKg
+        repo.settings.update { it.copy(profile = p.copy(goalFromKg = from)) }
     }
     private fun logTypedWeight() {
         val kg = prefs.value.profile.weightKg
@@ -695,6 +709,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun openFrom(target: String) {
         when {
             target == "workout" -> openWorkoutTab()
+            target == "weigh" -> { openTab(Screen.You); open(Screen.Weight) }
             else -> {
                 setDate(LocalDate.now())
                 openTab(Screen.Diary)
@@ -770,6 +785,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Runs a user action, then pushes the result to Health Connect. */
+    private var busy = false
+    /** The page that is really being shown, which runs a little behind [stack]. */
+    private var shown: Pair<Int, Screen>? = null
+    fun arrived() { shown = stack.size to screen }
+    /** For what saves or removes something and then leaves the page: a second tap before the next page is there does nothing. */
+    private fun once(block: suspend () -> Unit) {
+        if (busy || shown != null && shown != stack.size to screen) return
+        busy = true
+        act { try { block() } finally { busy = false } }
+    }
+
     private fun act(block: suspend () -> Unit) {
         viewModelScope.launch {
             try {

@@ -1,5 +1,7 @@
 package com.repmacro.app.ui
 
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -116,7 +118,8 @@ fun Medal(b: Badge, size: Dp, modifier: Modifier = Modifier, level: Int = b.leve
 
 @Composable
 fun Bar(share: Double, color: Color, modifier: Modifier = Modifier, height: Dp = 6.dp) = Box(modifier.fillMaxWidth().height(height).clip(CircleShape).background(Hue.inset)) {
-    Box(Modifier.fillMaxWidth(share.toFloat().coerceIn(0f, 1f)).fillMaxHeight().background(color, CircleShape))
+    val t = filling(share.toFloat().coerceIn(0f, 1f))
+    Canvas(Modifier.fillMaxSize()) { drawRoundRect(color, size = Size(size.width * t.value, size.height), cornerRadius = CornerRadius(size.height / 2)) }
 }
 
 /** Medal, name and level. Without a level yet, how far along it is. */

@@ -1,5 +1,12 @@
 package com.repmacro.app.ui
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.graphics.graphicsLayer
+import com.repmacro.app.data.ReminderPref
+import java.time.DayOfWeek
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -65,7 +72,7 @@ enum class SetupStep(val title: String, val text: String) {
 fun SetupScreen(
     prefs: Prefs, steps: List<SetupStep>, canSkip: Boolean, healthAvailable: Boolean, healthOn: Boolean,
     onMeasures: (Measures) -> Unit, onProfile: (Profile) -> Unit, onGoals: (Goals) -> Unit, onLook: (Look) -> Unit,
-    onReminder: (Reminder, Boolean) -> Unit, onConnect: () -> Unit, onDone: () -> Unit, onBack: () -> Unit, year: Int = LocalDate.now().year,
+    onReminder: (Reminder, ReminderPref) -> Unit, onWeighDay: (DayOfWeek) -> Unit, onConnect: () -> Unit, onDone: () -> Unit, onBack: () -> Unit, year: Int = LocalDate.now().year,
 ) {
     var at by rememberSaveable { mutableIntStateOf(0) }
     /** Something on this page can't be read; and whether Next was tapped anyway. */
@@ -75,20 +82,23 @@ fun SetupScreen(
     val step = steps[at]
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
 
-    fun go(by: Int) { at += by; wrong = false; tried = false }
+    /** Which way the last step went, for where the next one comes from. */
+    var way by rememberSaveable { mutableIntStateOf(1) }
+    fun go(by: Int) { way = by; at += by; wrong = false; tried = false }
     BackHandler(at > 0) { go(-1) }
     Column(Modifier.fillMaxSize().imePadding()) {
         Row(Modifier.fillMaxWidth().height(56.dp).padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.weight(1f).semantics(mergeDescendants = true) { contentDescription = "Step ${at + 1} of ${steps.size}" }, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 steps.indices.forEach { i ->
-                    Box(Modifier.weight(1f).height(4.dp).background(if (i <= at) MaterialTheme.colorScheme.primary else Hue.inset, CircleShape))
+                    Box(Modifier.weight(1f).height(4.dp).background(animateColorAsState(if (i <= at) MaterialTheme.colorScheme.primary else Hue.inset, label = "step").value, CircleShape))
                 }
             }
             TextButton(if (canSkip) onDone else onBack, Modifier.padding(start = 8.dp)) { Text(if (canSkip) "Skip setup" else "Cancel") }
         }
         // A new step starts at the top.
         key(step) {
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            val t = filling(1f, tween(280, easing = FastOutSlowInEasing))
+            Column(Modifier.weight(1f).graphicsLayer { alpha = t.value; translationX = way * (1 - t.value) * 48.dp.toPx() }.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(step.title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
                     if (step.text.isNotEmpty()) Text(step.text, color = muted)
@@ -96,7 +106,7 @@ fun SetupScreen(
                 when (step) {
                     SetupStep.UNITS -> UnitChoices(prefs.measures, onMeasures)
                     SetupStep.ABOUT -> AboutStep(prefs, year, tried, onProfile) { wrong = it }
-                    SetupStep.AIM -> AimStep(prefs, onProfile)
+                    SetupStep.AIM -> AimStep(prefs, year, tried, onProfile, onReminder, onWeighDay) { wrong = it }
                     SetupStep.GOALS -> GoalStep(prefs, year) { goals = it }
                     SetupStep.LOOK -> LookBasics(prefs.look, onLook)
                     SetupStep.EXTRAS -> ExtrasStep(prefs, healthAvailable, healthOn, onReminder, onConnect)
@@ -174,13 +184,20 @@ private fun AboutStep(prefs: Prefs, year: Int, showErrors: Boolean, onProfile: (
 }
 
 @Composable
-private fun AimStep(prefs: Prefs, onProfile: (Profile) -> Unit) {
+private fun AimStep(
+    prefs: Prefs, year: Int, showErrors: Boolean, onProfile: (Profile) -> Unit, onReminder: (Reminder, ReminderPref) -> Unit, onWeighDay: (DayOfWeek) -> Unit, onWrong: (Boolean) -> Unit,
+) {
     val p = prefs.profile
+    val m = prefs.measures
     Text("How active are you?", Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.titleMedium)
     ActivityLevel.entries.forEach { a -> Choice(a.label, a.detail, p.activity == a) { onProfile(p.copy(activity = a)) } }
     Text("What do you want to do?", Modifier.padding(start = 4.dp, top = 8.dp), style = MaterialTheme.typography.titleMedium)
-    Aim.entries.forEach { a -> Choice(a.label, null, p.aim == a) { onProfile(p.copy(aim = a)) } }
+    Aim.entries.forEach { a -> Choice(a.label, if (a == Aim.RECOMP) "Both at once: near your usual calories, with more protein" else null, p.aim == a) { onProfile(p.copy(aim = a)) } }
     val aim = p.aim
+    if (aim == Aim.RECOMP) {
+        Text("What matters more?", Modifier.padding(start = 4.dp, top = 8.dp), style = MaterialTheme.typography.titleMedium)
+        BalanceSlider(p, m, year, onProfile)
+    }
     if (aim != null && aim.paces.size > 1) {
         Text("How fast?", Modifier.padding(start = 4.dp, top = 8.dp), style = MaterialTheme.typography.titleMedium)
         Segments(aim.paces.indices.toList(), p.pace, { listOf("Slow", "Steady", "Fast")[it] }, { onProfile(p.copy(pace = it)) }, Modifier.fillMaxWidth())
@@ -189,6 +206,19 @@ private fun AimStep(prefs: Prefs, onProfile: (Profile) -> Unit) {
             Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+    // Someone still growing gets no weight to work towards.
+    if (aim == null || aim == Aim.MAINTAIN || p.birthYear?.let { year - it < 18 } == true) return LaunchedEffect(Unit) { onWrong(false) }
+    Text("What weight are you going for?", Modifier.padding(start = 4.dp, top = 8.dp), style = MaterialTheme.typography.titleMedium)
+    GoalWeightField(p, m, showErrors, onProfile, onWrong)
+    if (p.target == null) return
+    Panel(Modifier.appear()) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            val (time, why) = planTime(p, m, LocalDate.now())
+            Text(time, style = MaterialTheme.typography.titleMedium)
+            if (why != null) Text(why, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+    WeighReminder(prefs, { onReminder(Reminder.WEIGH_IN, it) }, onWeighDay)
 }
 
 @Composable
@@ -220,13 +250,14 @@ private fun GoalStep(prefs: Prefs, year: Int, onGoals: (Goals?) -> Unit) {
 private fun goalLine(g: Goals, m: Measures) = "${m.energyText(g.kcal)}, ${fmtG(g.protein)} P   ${fmtG(g.fat)} F   ${fmtG(g.carbs)} C"
 
 @Composable
-private fun ExtrasStep(prefs: Prefs, healthAvailable: Boolean, healthOn: Boolean, onReminder: (Reminder, Boolean) -> Unit, onConnect: () -> Unit) {
+private fun ExtrasStep(prefs: Prefs, healthAvailable: Boolean, healthOn: Boolean, onReminder: (Reminder, ReminderPref) -> Unit, onConnect: () -> Unit) {
     Panel {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text("Reminders", style = MaterialTheme.typography.titleMedium)
             Reminder.entries.forEachIndexed { i, r ->
                 if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Toggle(r.label, r.detail, prefs.reminders.getValue(r).on) { onReminder(r, it) }
+                val v = prefs.reminders.getValue(r)
+                Toggle(r.label, r.detail, v.on) { onReminder(r, v.copy(on = it)) }
             }
             Text("Times and training days are in Settings > Reminders.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }

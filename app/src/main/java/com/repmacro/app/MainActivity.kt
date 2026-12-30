@@ -1,5 +1,38 @@
 package com.repmacro.app
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material3.DrawerDefaults
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.rememberDrawerState
+import androidx.compose.runtime.rememberCoroutineScope
+import com.repmacro.app.data.TabPlace
+import com.repmacro.app.ui.Page
+import com.repmacro.app.ui.between
+import com.repmacro.app.ui.gone
+import com.repmacro.app.ui.isTab
+import com.repmacro.app.ui.untouchable
+import kotlinx.coroutines.launch
 import com.repmacro.app.data.cardioKcal
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -14,7 +47,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.Surface
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.RowScope
@@ -65,7 +97,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -194,12 +225,22 @@ fun ComponentActivity.setThemedContent(look: @Composable () -> Look, now: Look, 
     }
 }
 
+private class Tab(val screen: Screen, val label: String, val icon: @Composable () -> Unit)
+private val TABS = listOf(
+    Tab(Screen.Dashboard, "Dashboard") { Icon(painterResource(R.drawable.ic_dashboard), null) },
+    Tab(Screen.Diary, "Food") { Icon(painterResource(R.drawable.ic_food), null) },
+    Tab(Screen.Workout, "Workout") { Icon(painterResource(R.drawable.ic_dumbbell), null) },
+    Tab(Screen.You, "You") { Icon(Icons.Filled.Person, null) },
+    Tab(Screen.Settings, "Settings") { Icon(Icons.Filled.Settings, null) },
+)
+
 /** A bar along the edge, or One UI's floating one. */
 @Composable
-private fun TabBar(tabs: @Composable RowScope.() -> Unit) {
-    if (LocalTheme.current != Theme.ONE_UI) return NavigationBar(content = tabs)
+private fun TabBar(top: Boolean, tabs: @Composable RowScope.() -> Unit) {
+    val insets = WindowInsets.systemBars.only(WindowInsetsSides.Horizontal + if (top) WindowInsetsSides.Top else WindowInsetsSides.Bottom)
+    if (LocalTheme.current != Theme.ONE_UI) return NavigationBar(windowInsets = insets, content = tabs)
     Surface(
-        Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 10.dp),
+        Modifier.fillMaxWidth().windowInsetsPadding(insets).padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = if (top) 6.dp else 10.dp),
         shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainer, shadowElevation = 3.dp,
     ) { NavigationBar(Modifier.padding(horizontal = 12.dp), containerColor = Color.Transparent, windowInsets = WindowInsets(0), content = tabs) }
 }
@@ -253,20 +294,46 @@ fun MacroApp(vm: AppViewModel) {
     // Five labels only fit side by side if they don't grow without limit.
     val tabDensity = LocalDensity.current.let { Density(it.density, it.fontScale.coerceAtMost(1f)) }
 
-    if (screen == Screen.You) ProfileBackground(vm.prefs.collectAsStateWithLifecycle().value.me)
-    Scaffold(
-        containerColor = if (screen == Screen.You) Color.Transparent else MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground,
-        snackbarHost = { SnackbarHost(snackbar, Modifier.padding(bottom = if (bottomButton) 80.dp else 0.dp)) },
-        bottomBar = {
-            if (screen == Screen.Dashboard || screen == Screen.Diary || screen == Screen.Workout || screen == Screen.You || screen == Screen.Settings) CompositionLocalProvider(LocalDensity provides tabDensity) { TabBar {
-                NavigationBarItem(screen == Screen.Dashboard, { vm.openTab(Screen.Dashboard) }, { Icon(painterResource(R.drawable.ic_dashboard), null) }, label = { FitText("Dashboard") })
-                NavigationBarItem(screen == Screen.Diary, { vm.openTab(Screen.Diary) }, { Icon(painterResource(R.drawable.ic_food), null) }, label = { FitText("Food") })
-                NavigationBarItem(screen == Screen.Workout, { vm.openTab(Screen.Workout) }, { Icon(painterResource(R.drawable.ic_dumbbell), null) }, label = { FitText("Workout") })
-                NavigationBarItem(screen == Screen.You, { vm.openTab(Screen.You) }, { Icon(Icons.Filled.Person, null) }, label = { FitText("You") })
-                NavigationBarItem(screen == Screen.Settings, { vm.openTab(Screen.Settings) }, { Icon(Icons.Filled.Settings, null) }, label = { FitText("Settings") })
-            }
+    val tabs = vm.prefs.collectAsStateWithLifecycle().value.look.tabs
+    val drawer = rememberDrawerState(DrawerValue.Closed)
+    val scope = rememberCoroutineScope()
+    val bar: @Composable () -> Unit = {
+        // It slides in when coming back to a tab, and makes room at once when leaving one.
+        val side = if (tabs == TabPlace.TOP) -1 else 1
+        AnimatedVisibility(screen.isTab, enter = slideInVertically { side * it / 2 } + fadeIn(), exit = ExitTransition.None) {
+            // It comes in where the page before had its main button, so the second half of a double tap mustn't land on it.
+            Box(Modifier.untouchable(transition.isRunning)) { CompositionLocalProvider(LocalDensity provides tabDensity) { TabBar(tabs == TabPlace.TOP) {
+                TABS.forEach { t -> NavigationBarItem(screen == t.screen, { vm.openTab(t.screen) }, { t.icon() }, label = { FitText(t.label) }) }
+            } } }
+        }
+    }
+
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
+    AnimatedVisibility(screen == Screen.You, enter = fadeIn(), exit = fadeOut()) { ProfileBackground(vm.prefs.collectAsStateWithLifecycle().value.me) }
+    ModalNavigationDrawer(
+        // The page stays the same one when the tabs move, so nothing on it is lost.
+        drawerContent = {
+            if (tabs != TabPlace.MENU) return@ModalNavigationDrawer Spacer(Modifier.width(DrawerDefaults.MaximumDrawerWidth))
+            ModalDrawerSheet(Modifier.width(290.dp), drawerContainerColor = MaterialTheme.colorScheme.surfaceContainer) {
+                Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 16.dp)) {
+                    Text("RepMacro", Modifier.padding(start = 16.dp, bottom = 16.dp, top = 8.dp), style = MaterialTheme.typography.headlineSmall)
+                    TABS.forEach { t ->
+                        NavigationDrawerItem({ Text(t.label) }, screen == t.screen, { scope.launch { drawer.close() }; vm.openTab(t.screen) }, icon = { t.icon() })
+                    }
+                }
             }
         },
+        drawerState = drawer, gesturesEnabled = drawer.isOpen,
+    ) { Scaffold(
+        containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground,
+        snackbarHost = { SnackbarHost(snackbar, Modifier.padding(bottom = if (bottomButton) 80.dp else 0.dp)) },
+        topBar = {
+            if (tabs == TabPlace.TOP) bar()
+            else if (tabs == TabPlace.MENU && screen.isTab) Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)).padding(horizontal = 8.dp)) {
+                IconButton({ scope.launch { drawer.open() } }) { Icon(Icons.Filled.Menu, "Open menu") }
+            }
+        },
+        bottomBar = { if (tabs == TabPlace.BOTTOM) bar() },
     ) { pad ->
         val prefs by vm.prefs.collectAsStateWithLifecycle()
         val date by vm.date.collectAsStateWithLifecycle()
@@ -279,10 +346,18 @@ fun MacroApp(vm: AppViewModel) {
         val weighIns by vm.weighIns.collectAsStateWithLifecycle()
         val badges by vm.badges.collectAsStateWithLifecycle()
         val editInfo = { vm.open(Screen.Setup(listOf(SetupStep.ABOUT, SetupStep.AIM, SetupStep.GOALS))) }
+        val remindWeekly = { vm.remindWeekly(); allowNotifications() }
         val update by vm.update.collectAsStateWithLifecycle()
-        Box(Modifier.fillMaxSize().padding(pad).consumeWindowInsets(pad)) {
-            // Fresh form state for every screen that gets opened.
-            key(vm.stack.size, screen) {
+        // Fresh form state for every screen that gets opened.
+        LaunchedEffect(vm.stack.size, screen) { vm.arrived() }
+        AnimatedContent(Page(vm.stack.size, screen), Modifier.fillMaxSize(), { between(initialState, targetState) }, label = "page") { page ->
+            // Asked of the navigation itself, because the animation only finds out a frame later.
+            val leaving = page != Page(vm.stack.size, vm.screen)
+            val screen = page.screen
+            // The bars come and go with the page, which must not move the one on its way out.
+            val room = remember { arrayOf(pad) }
+            if (!leaving) room[0] = pad
+            Box(Modifier.fillMaxSize().padding(room[0]).consumeWindowInsets(room[0]).gone(leaving)) {
                 when (screen) {
                     Screen.Diary -> DiaryScreen(
                         date, entries, prefs, vm.activity, workouts.orEmpty().cardioKcal(date), vm::setDate, vm::startSearch,
@@ -339,13 +414,13 @@ fun MacroApp(vm: AppViewModel) {
                         onAddFont = { try { fontPicker.launch(arrayOf("*/*")) } catch (_: ActivityNotFoundException) { vm.noFilePicker() } }, vm::removeFont, vm::back,
                     )
                     is Screen.Setup -> SetupScreen(
-                        prefs, screen.steps, canSkip = !prefs.setupDone, healthAvailable = vm.healthStatus == HealthStatus.READY, healthOn = Health.WRITE in vm.granted,
+                        prefs, screen.steps, canSkip = remember { !prefs.setupDone }, healthAvailable = vm.healthStatus == HealthStatus.READY, healthOn = Health.WRITE in vm.granted,
                         vm::setMeasures, vm::setProfile, vm::setGoals, vm::setLook,
-                        onReminder = { r, on -> vm.setReminder(r, prefs.reminders.getValue(r).copy(on = on)); if (on) allowNotifications() },
+                        onReminder = { r, p -> vm.setReminder(r, p); if (p.on) allowNotifications() }, onWeighDay = vm::setWeighDay,
                         onConnect = { permissions.launch(Health.PERMISSIONS) }, onDone = vm::finishSetup, onBack = vm::back,
                     )
                     Screen.Reminders -> RemindersScreen(
-                        prefs, vm.notificationsAllowed, { vm.setLiveWorkout(it); if (it) allowNotifications() }, { r, p -> vm.setReminder(r, p); if (p.on) allowNotifications() }, vm::setTrainingDays,
+                        prefs, vm.notificationsAllowed, { vm.setLiveWorkout(it); if (it) allowNotifications() }, { r, p -> vm.setReminder(r, p); if (p.on) allowNotifications() }, vm::setTrainingDays, vm::setWeighDay,
                         // Settings work even after Android stops showing the permission question.
                         onAllow = { launch(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)) },
                         onLive = {
@@ -382,13 +457,13 @@ fun MacroApp(vm: AppViewModel) {
                         prefs, remember(weighIns, workouts, records, badges, year) { ProfileData(weighIns ?: return@remember null, workouts ?: return@remember null, records ?: return@remember null, badges ?: return@remember null, year ?: return@remember null) },
                         ProfileActions(
                             onEditProfile = { vm.open(Screen.EditProfile) }, onInfo = editInfo, onWeight = { vm.open(Screen.Weight) }, onAddWeight = { vm.open(Screen.EditWeight()) },
-                            onScale = { vm.open(Screen.Scale) }, onRecords = { vm.open(Screen.Records) }, onBadges = { vm.open(Screen.Badges(it)) }, onPin = { id -> vm.setMe { it.togglePin(id) } }, onOpen = { vm.open(Screen.Session(it)) },
+                            onScale = { vm.open(Screen.Scale) }, onRecords = { vm.open(Screen.Records) }, onBadges = { vm.open(Screen.Badges(it)) }, onPin = { id -> vm.setMe { it.togglePin(id) } }, onOpen = { vm.open(Screen.Session(it)) }, onRemind = remindWeekly,
                         ),
                         youList,
                     )
                     Screen.EditProfile -> EditProfileScreen(prefs.me, vm::setMe, { picking = it; try { picturePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) } catch (_: ActivityNotFoundException) { vm.noFilePicker() } }, { vm.open(Screen.Badges()) }, editInfo, vm::back)
                     is Screen.Badges -> BadgesScreen(badges, prefs.me, screen.group, { id -> vm.setMe { it.togglePin(id) } }, vm::back)
-                    Screen.Weight -> WeightScreen(weighIns, prefs.measures, { vm.open(Screen.EditWeight()) }, { vm.open(Screen.Scale) }, { vm.open(Screen.EditWeight(it)) }, vm::back)
+                    Screen.Weight -> WeightScreen(weighIns, prefs, { vm.open(Screen.EditWeight()) }, { vm.open(Screen.Scale) }, { vm.open(Screen.EditWeight(it)) }, editInfo, remindWeekly, vm::back)
                     is Screen.EditWeight -> WeighInScreen(screen.weighIn, weighIns?.firstOrNull()?.kg, prefs.measures, vm::saveWeighIn, vm::removeWeighIn, vm::back)
                     Screen.Records -> RecordsScreen(records, prefs.pounds, vm::back)
                     Screen.Scale -> {
@@ -479,5 +554,7 @@ fun MacroApp(vm: AppViewModel) {
                 }
             }
         }
-    }
+    } }
+    // Last, so that back closes the menu before it does anything else.
+    BackHandler(drawer.isOpen) { scope.launch { drawer.close() } }
 }

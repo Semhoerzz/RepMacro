@@ -31,6 +31,20 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.runtime.remember
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
@@ -89,8 +103,9 @@ fun Panel(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content:
     val shape = MaterialTheme.shapes.large
     val color = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = LocalPanelAlpha.current)
     val edge = Hue.edge?.let { BorderStroke(1.dp, it) }
-    if (onClick == null) Surface(modifier.fillMaxWidth(), shape = shape, color = color, border = edge) { Column { content() } }
-    else Surface(onClick, modifier.fillMaxWidth(), shape = shape, color = color, border = edge) { Column { content() } }
+    if (onClick == null) return Surface(modifier.fillMaxWidth(), shape = shape, color = color, border = edge) { Column { content() } }
+    val touch = remember { MutableInteractionSource() }
+    Surface(onClick, modifier.fillMaxWidth().sink(touch), shape = shape, color = color, border = edge, interactionSource = touch) { Column { content() } }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -127,9 +142,12 @@ const val GOAL_AT = 0.8f
 /** A thin bar in a wide track, with a tick at the goal. */
 @Composable
 fun Meter(value: Double, goal: Double?, color: Color, modifier: Modifier = Modifier) {
-    val fill = if (goal != null && goal > 0) (value / goal * GOAL_AT).toFloat().coerceIn(0f, 1f) else 0f
+    val fill = filling(if (goal != null && goal > 0) (value / goal * GOAL_AT).toFloat().coerceIn(0f, 1f) else 0f)
     BoxWithConstraints(modifier.fillMaxWidth().height(16.dp).clip(RoundedCornerShape(5.dp)).background(Hue.inset), contentAlignment = Alignment.CenterStart) {
-        Box(Modifier.fillMaxWidth(fill).height(7.dp).background(color, RoundedCornerShape(topEnd = 3.dp, bottomEnd = 3.dp)))
+        Canvas(Modifier.fillMaxWidth().height(7.dp)) {
+            val w = size.width * fill.value; val r = CornerRadius(minOf(3.dp.toPx(), w))
+            if (w > 0) drawPath(Path().apply { addRoundRect(RoundRect(Rect(0f, 0f, w, size.height), topRight = r, bottomRight = r)) }, color)
+        }
         if (goal != null && goal > 0) Box(Modifier.offset(x = maxWidth * GOAL_AT - 1.5.dp).width(3.dp).height(12.dp).background(Hue.tick, CircleShape))
     }
 }
@@ -255,11 +273,18 @@ fun <T> WrapPills(options: List<T>, selected: T?, label: (T) -> String, onSelect
 /** One rounded track holding all the choices, for switching what a view shows. */
 @Composable
 fun <T> Segments(options: List<T>, selected: T, label: (T) -> String, onSelect: (T) -> Unit, modifier: Modifier = Modifier) {
-    Row(modifier.clip(CircleShape).background(Hue.inset).then(Hue.outline?.let { Modifier.border(2.dp, it, CircleShape) } ?: Modifier).padding(3.dp), verticalAlignment = Alignment.CenterVertically) {
+    // The chosen part is one shape that slides to where it is needed.
+    val at = animateFloatAsState(options.indexOf(selected).coerceAtLeast(0).toFloat(), spring(.8f, Spring.StiffnessMediumLow), label = "segment")
+    val thumb = if (selected in options) Modifier.drawBehind {
+        val w = size.width / options.size
+        val x = (if (layoutDirection == LayoutDirection.Rtl) options.size - 1 - at.value else at.value) * w
+        drawRoundRect(Hue.segment, Offset(x, 0f), Size(w, size.height), CornerRadius(size.height / 2))
+    } else Modifier
+    Row(modifier.clip(CircleShape).background(Hue.inset).then(Hue.outline?.let { Modifier.border(2.dp, it, CircleShape) } ?: Modifier).padding(3.dp).then(thumb), verticalAlignment = Alignment.CenterVertically) {
         options.forEach { o ->
             val on = o == selected
             Box(
-                Modifier.weight(1f).clip(CircleShape).background(if (on) Hue.segment else Color.Transparent)
+                Modifier.weight(1f).clip(CircleShape)
                     .selectable(on, role = Role.Tab) { onSelect(o) }.padding(vertical = 9.dp, horizontal = 8.dp),
                 contentAlignment = Alignment.Center,
             ) { Text(label(o), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center) }

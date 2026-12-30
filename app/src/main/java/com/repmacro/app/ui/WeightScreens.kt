@@ -1,5 +1,6 @@
 package com.repmacro.app.ui
 
+import com.repmacro.app.data.Prefs
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -55,17 +56,21 @@ import java.time.ZoneOffset
 import java.time.temporal.ChronoUnit
 
 @Composable
-fun WeightScreen(weighIns: List<WeighIn>?, m: Measures, onAdd: () -> Unit, onScale: () -> Unit, onOpen: (WeighIn) -> Unit, onBack: () -> Unit) = Column(Modifier.fillMaxSize()) {
+fun WeightScreen(
+    weighIns: List<WeighIn>?, prefs: Prefs, onAdd: () -> Unit, onScale: () -> Unit, onOpen: (WeighIn) -> Unit, onGoal: () -> Unit, onRemind: () -> Unit, onBack: () -> Unit,
+) = Column(Modifier.fillMaxSize()) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val m = prefs.measures
     BackBar("Weight", onBack)
     LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         val all = weighIns.orEmpty()
-        if (all.size > 1) item { Panel { WeightChart(all, m, Modifier.padding(18.dp)) } }
+        if (all.size > 1) item { Panel { WeightChart(all, m, Modifier.padding(18.dp), prefs.profile.target) } }
         item { WeighButtons(onAdd, onScale) }
+        if (weighIns != null) item { Panel { Column(Modifier.padding(18.dp)) { GoalStatus(prefs, all, onGoal, onRemind) } } }
         if (weighIns != null && all.isEmpty()) item { Text("No weigh-ins yet.", Modifier.padding(4.dp), color = muted) }
         items(all.indices.toList(), key = { all[it].id }) { i ->
             val w = all[i]
-            Panel(onClick = { onOpen(w) }) {
+            Panel(Modifier.animateItem(), onClick = { onOpen(w) }) {
                 Row(Modifier.padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(dayName(w.date), style = MaterialTheme.typography.titleSmall)

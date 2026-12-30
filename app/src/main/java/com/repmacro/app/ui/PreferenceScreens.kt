@@ -1,5 +1,7 @@
 package com.repmacro.app.ui
 
+import androidx.compose.animation.animateColorAsState
+import com.repmacro.app.data.TabPlace
 import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -237,6 +239,31 @@ private fun StyleChoices(look: Look, onChange: (Look) -> Unit) = Row(horizontalA
     }
 }
 
+/** Where the tabs go, each as a tiny page. */
+@Composable
+private fun TabChoices(look: Look, onChange: (Look) -> Unit) = Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    TabPlace.entries.forEach { t ->
+        val on = look.tabs == t
+        val shape = MaterialTheme.shapes.medium
+        val c = MaterialTheme.colorScheme
+        val line by animateColorAsState(when { on -> c.primary; Hue.outline != null -> Hue.outline!!; else -> c.outlineVariant }, label = "place")
+        Column(
+            Modifier.weight(1f).clip(shape).selectable(on, role = SemanticRole.RadioButton) { onChange(look.copy(tabs = t)) }.padding(2.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            val dot = RoundedCornerShape(50)
+            Box(Modifier.fillMaxWidth().height(76.dp).clip(shape).background(c.background).border(if (on) 3.dp else 1.dp, line, shape).padding(12.dp)) {
+                if (t == TabPlace.MENU) Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { repeat(3) { Box(Modifier.size(20.dp, 3.dp).background(c.primary, dot)) } }
+                else Row(Modifier.fillMaxWidth().align(if (t == TabPlace.TOP) Alignment.TopCenter else Alignment.BottomCenter), Arrangement.SpaceBetween) {
+                    repeat(5) { Box(Modifier.size(8.dp).background(if (it == 0) c.primary else c.onSurfaceVariant, dot)) }
+                }
+                Box(Modifier.fillMaxWidth().height(20.dp).align(if (t == TabPlace.BOTTOM) Alignment.TopCenter else Alignment.BottomCenter).background(c.surfaceContainerLowest, RoundedCornerShape(6.dp)).border(1.dp, c.outlineVariant, RoundedCornerShape(6.dp)))
+            }
+            FitText(t.label, Modifier.padding(bottom = 6.dp), MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
+        }
+    }
+}
+
 @Composable
 private fun LookPreview() = Panel {
     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -256,6 +283,8 @@ fun AppearanceScreen(look: Look, onChange: (Look) -> Unit, onAddFont: () -> Unit
     Column(Modifier.fillMaxSize()) {
         BackBar("Appearance", onBack)
         Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("Tabs", style = MaterialTheme.typography.titleMedium)
+            TabChoices(look, onChange)
             LookBasics(look, onChange)
             Panel {
                 Role.entries.forEach { r ->
@@ -340,9 +369,10 @@ private fun FontChoices(look: Look, onChange: (Look) -> Unit, onAdd: () -> Unit,
 @Composable
 fun Choice(title: String, detail: String?, selected: Boolean, onClick: () -> Unit) {
     val shape = MaterialTheme.shapes.medium
+    val line by animateColorAsState(if (selected) MaterialTheme.colorScheme.primary else Hue.outline ?: MaterialTheme.colorScheme.primary.copy(alpha = 0f), label = "choice")
     Row(
         Modifier.fillMaxWidth().clip(shape).background(MaterialTheme.colorScheme.surfaceContainerLowest)
-            .border(if (selected && Hue.outline != null) 4.dp else 2.dp, if (selected) MaterialTheme.colorScheme.primary else Hue.outline ?: Color.Transparent, shape)
+            .border(if (selected && Hue.outline != null) 4.dp else 2.dp, line, shape)
             .selectable(selected, role = SemanticRole.RadioButton, onClick = onClick).padding(horizontal = 18.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -350,6 +380,6 @@ fun Choice(title: String, detail: String?, selected: Boolean, onClick: () -> Uni
             Text(title, style = MaterialTheme.typography.bodyLarge)
             if (detail != null) Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (selected) Icon(Icons.Filled.Check, null) else Box(Modifier.height(24.dp))
+        if (selected) Icon(Icons.Filled.Check, null, Modifier.pop()) else Box(Modifier.height(24.dp))
     }
 }

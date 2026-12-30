@@ -114,7 +114,7 @@ fun DashboardScreen(
         rows.forEachIndexed { i, row ->
             val heading = row[0].widget == Widget.HEADING
             if (i > 0 && !heading && rows[i - 1][0].widget != Widget.HEADING) Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.appear(i), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 row.forEach { Box(Modifier.weight(1f)) { ModuleCard(it, data, actions) } }
                 if (!row[0].wide && row.size == 1) Spacer(Modifier.weight(1f))
             }

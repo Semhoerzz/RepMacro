@@ -83,7 +83,8 @@ fun MusclesScreen(workouts: List<Workout>?, startWithLast: Boolean, records: Rec
     val shown = Muscle.entries.filter { (picked == null || it == picked) && (group == null || it.group == group) }
         .filter { !lastOnly || (sets[it] ?: 0.0) > 0 }.sortedByDescending { sets[it] ?: 0.0 }
 
-    Column(Modifier.fillMaxSize()) {
+    val win = startWithLast && last != null && (records?.broken?.get(last.session.id).orEmpty().isNotEmpty() || badges?.earnedIn(last.session.id).orEmpty().isNotEmpty())
+    Box(Modifier.fillMaxSize()) { Column(Modifier.fillMaxSize()) {
         BackBar("Muscles", onBack)
         Segments(listOf(false, true), lastOnly, { if (it) "Last session" else "Last 7 days" }, { lastOnly = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp))
         // Right after a workout its records and badges are still being worked out. Waiting for them keeps the page from jumping.
@@ -117,6 +118,8 @@ fun MusclesScreen(workouts: List<Workout>?, startWithLast: Boolean, records: Rec
                 )
             }
         }
+    }
+        if (win && lastOnly) Confetti()
     }
 }
 

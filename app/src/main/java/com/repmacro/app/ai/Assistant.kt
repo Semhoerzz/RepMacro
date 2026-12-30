@@ -220,7 +220,7 @@ class Assistant(private val repo: Repo, private val library: ExerciseLibrary) {
             val p = prefs.profile
             listOfNotNull(
                 p.sex?.takeIf { it != Sex.UNSPECIFIED }?.label?.lowercase(), p.birthYear?.let { "about ${today.year - it} years old" }, p.heightCm?.let { "${it.roundToInt()} cm" },
-                p.weightKg?.let { "${fmt(it)} kg" }, p.activity?.label?.lowercase(), p.aim?.let { "wants to ${it.label.lowercase()}" },
+                p.weightKg?.let { "${fmt(it)} kg" }, p.activity?.label?.lowercase(), p.aim?.let { "wants to ${it.label.lowercase()}" }, p.target?.let { "goal weight ${fmt(it)} kg" },
             ).takeIf { it.isNotEmpty() }?.let { appendLine("The user: ${it.joinToString()}.") }
             appendLine("Weights in the gym are in ${if (prefs.pounds) "lb" else "kg"}.")
             val byDay = week.groupBy { it.date }

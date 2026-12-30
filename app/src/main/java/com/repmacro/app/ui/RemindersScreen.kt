@@ -10,16 +10,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimeInput
-import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,19 +32,15 @@ import com.repmacro.app.data.Reminder
 import com.repmacro.app.data.ReminderPref
 import com.repmacro.app.notify.LiveWorkout
 import java.time.DayOfWeek
-import java.time.LocalTime
-import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RemindersScreen(
-    prefs: Prefs, allowed: Boolean, onWorkout: (Boolean) -> Unit, onChange: (Reminder, ReminderPref) -> Unit, onDays: (Set<DayOfWeek>) -> Unit,
+    prefs: Prefs, allowed: Boolean, onWorkout: (Boolean) -> Unit, onChange: (Reminder, ReminderPref) -> Unit, onDays: (Set<DayOfWeek>) -> Unit, onWeighDay: (DayOfWeek) -> Unit,
     onAllow: () -> Unit, onLive: () -> Unit, onBack: () -> Unit,
 ) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    val is24 = android.text.format.DateFormat.is24HourFormat(LocalContext.current)
     var picking by remember { mutableStateOf<Reminder?>(null) }
     Column(Modifier.fillMaxSize()) {
         BackBar("Notifications", onBack)
@@ -86,8 +78,7 @@ fun RemindersScreen(
                             Text(r.label, style = MaterialTheme.typography.titleSmall)
                             Text(r.detail, style = MaterialTheme.typography.bodySmall, color = muted)
                         }
-                        val time = LocalTime.of(p.minute / 60, p.minute % 60).format(DateTimeFormatter.ofPattern(if (is24) "HH:mm" else "h:mm a"))
-                        TextButton({ picking = r }) { Text(time, color = if (p.on) MaterialTheme.colorScheme.onSurface else muted) }
+                        TextButton({ picking = r }) { Text(minuteText(p.minute), color = if (p.on) MaterialTheme.colorScheme.onSurface else muted) }
                         SlideSwitch(p.on, { onChange(r, p.copy(on = it)) }, Modifier.semantics { contentDescription = "${r.label} reminder" })
                     }
                     if (r == Reminder.WORKOUT && p.on) Column(Modifier.padding(start = 18.dp, end = 18.dp, bottom = 14.dp)) {
@@ -96,6 +87,7 @@ fun RemindersScreen(
                             onDays(if (d in prefs.trainingDays) prefs.trainingDays - d else prefs.trainingDays + d)
                         }
                     }
+                    if (r == Reminder.WEIGH_IN && p.on) Column(Modifier.padding(start = 18.dp, end = 18.dp, bottom = 14.dp)) { WeighDays(prefs.weighDay, onWeighDay) }
                     if (r != Reminder.entries.last()) HorizontalDivider(Modifier.padding(horizontal = 18.dp), color = MaterialTheme.colorScheme.outlineVariant)
                 }
             }
@@ -108,11 +100,6 @@ fun RemindersScreen(
     }
     picking?.let { r ->
         val p = prefs.reminders.getValue(r)
-        val state = rememberTimePickerState(p.minute / 60, p.minute % 60, is24)
-        AlertDialog(
-            { picking = null }, title = { Text(r.label) }, text = { TimeInput(state) },
-            confirmButton = { TextButton({ onChange(r, p.copy(minute = state.hour * 60 + state.minute)); picking = null }) { Text("Set time") } },
-            dismissButton = { TextButton({ picking = null }) { Text("Cancel") } },
-        )
+        TimeDialog(r.label, p.minute, { onChange(r, p.copy(minute = it)); picking = null }) { picking = null }
     }
 }

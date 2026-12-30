@@ -7,6 +7,9 @@ enum class Background(val label: String) { SYSTEM("Same as phone"), LIGHT("Light
 
 enum class Corners(val label: String, val dp: Int) { ROUND("Round", 24), SOFT("Soft", 14), SQUARE("Square", 4) }
 
+/** Where the tabs are. [MENU] hides them behind a button with three lines. */
+enum class TabPlace(val label: String) { BOTTOM("Bottom"), TOP("Top"), MENU("Menu button") }
+
 /** One color in two strengths: bright for dark cards, deep for white ones. */
 enum class Swatch(val label: String, val dark: Long, val light: Long) {
     BLUE("Blue", 0xFF6C9EF8, 0xFF2F6FDE), SKY("Sky", 0xFF7CC7FF, 0xFF0A7FC2), TEAL("Teal", 0xFF4FC7C7, 0xFF0E8C8C),
@@ -33,6 +36,7 @@ data class Look(
     val font: String = AppFont.DM_SANS.name,
     val ownFonts: List<OwnFont> = emptyList(),
     val theme: Theme = Theme.STANDARD,
+    val tabs: TabPlace = TabPlace.BOTTOM,
 ) {
     /** One UI starts out in the phone's own font, the other styles in this app's. A font someone picked stays. */
     fun with(t: Theme): Look = copy(

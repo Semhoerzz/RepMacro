@@ -38,7 +38,7 @@ class ReminderReceiver : BroadcastReceiver() {
                         val today = LocalDate.now()
                         val active = app.repo.training.active()?.let { app.repo.training.workout(it.id) }
                         val workouts = app.repo.training.recent() + listOfNotNull(active)
-                        messageFor(r, today, app.repo.dao.allOn(today), workouts, prefs.goals, prefs.measures, prefs.earned(null, workouts.cardioKcal(today)))
+                        messageFor(r, today, app.repo.dao.allOn(today), workouts, prefs.goals, prefs.measures, prefs.earned(null, workouts.cardioKcal(today)), app.repo.body.latest())
                             ?.let { app.notifier.show(r, it) }
                     }
                     else -> {

@@ -21,6 +21,7 @@ import com.repmacro.app.data.Muscle
 import com.repmacro.app.data.Prefs
 import com.repmacro.app.data.Reminder
 import com.repmacro.app.data.Volume
+import com.repmacro.app.data.WeighIn
 import com.repmacro.app.data.Workout
 import com.repmacro.app.data.fmtG
 import com.repmacro.app.data.fmtInt
@@ -39,7 +40,10 @@ fun nextTime(minute: Int, days: Set<DayOfWeek>, now: LocalDateTime): LocalDateTi
     (0L..7L).map { now.toLocalDate().plusDays(it).atTime(minute / 60, minute % 60) }.firstOrNull { it > now && it.dayOfWeek in days }
 
 /** What to say, or null when the reminder has nothing useful to add. [extra] is what cardio adds to the goal. */
-fun messageFor(r: Reminder, today: LocalDate, entries: List<Entry>, workouts: List<Workout>, goals: Goals, units: Measures = Measures.METRIC, extra: Double = 0.0): Message? {
+fun messageFor(r: Reminder, today: LocalDate, entries: List<Entry>, workouts: List<Workout>, goals: Goals, units: Measures = Measures.METRIC, extra: Double = 0.0, weighed: WeighIn? = null): Message? {
+    if (r == Reminder.WEIGH_IN) return if (weighed?.date == today) null else Message(
+        "Time for your weekly weigh-in", if (weighed == null) "Best in the morning, before breakfast." else "Last time it was ${units.weighText(weighed.kg)}. Weigh the same way as then.", "weigh",
+    )
     val n = entries.map { it.nutrients }.total()
     val budget = goals.kcal + extra
     val kcalLeft = budget - n.kcal
@@ -75,7 +79,7 @@ class Notifier(private val context: Context) {
     fun schedule(r: Reminder, prefs: Prefs) {
         val pi = alarm(ReminderReceiver.REMIND, r.name, r.ordinal)
         val p = prefs.reminders.getValue(r)
-        val days = if (r == Reminder.WORKOUT) prefs.trainingDays else DayOfWeek.entries.toSet()
+        val days = when (r) { Reminder.WORKOUT -> prefs.trainingDays; Reminder.WEIGH_IN -> setOf(prefs.weighDay); else -> DayOfWeek.entries.toSet() }
         val at = if (p.on) nextTime(p.minute, days, LocalDateTime.now()) else null
         if (at == null) alarms.cancel(pi) else set(at.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(), pi)
     }
