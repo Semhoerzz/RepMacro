@@ -136,6 +136,8 @@ import com.repmacro.app.ui.EditSessionScreen
 import com.repmacro.app.ui.ExercisePicker
 import com.repmacro.app.ui.LocalMeasures
 import com.repmacro.app.ui.AppBackground
+import com.repmacro.app.ui.Intro
+import android.animation.ValueAnimator
 import com.repmacro.app.ui.MacroTheme
 import com.repmacro.app.ui.MusclesScreen
 import com.repmacro.app.ui.MyExercisesScreen
@@ -171,25 +173,34 @@ import java.time.LocalDate
 import kotlinx.coroutines.flow.collectLatest
 
 class MainActivity : ComponentActivity() {
+    /** The animation at the start is playing. */
+    private var intro by mutableStateOf(false)
     private val vm: AppViewModel by viewModels { viewModelFactory { initializer { AppViewModel(application) } } }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null) follow(intent)
+        // Not when the phone is turned, or on the way to what a notification is about, or with animations switched off.
+        if (savedInstanceState == null) intro = !follow(intent) && ValueAnimator.areAnimatorsEnabled()
         setThemedContent({ vm.prefs.collectAsStateWithLifecycle().value.look }, vm.prefs.value.look) {
             val prefs by vm.prefs.collectAsStateWithLifecycle()
-            CompositionLocalProvider(LocalMeasures provides prefs.measures) { MacroApp(vm) }
+            CompositionLocalProvider(LocalMeasures provides prefs.measures) {
+                MacroApp(vm)
+                if (intro) Intro { intro = false }
+            }
         }
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        follow(intent)
+        if (follow(intent)) intro = false
     }
 
     /** A tapped notification says where to go. Reopening from the recent apps list replays the old intent, so skip those. */
-    private fun follow(i: Intent) {
-        if (i.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) i.getStringExtra(OPEN)?.let(vm::openFrom)
+    private fun follow(i: Intent): Boolean {
+        val to = i.getStringExtra(OPEN)
+        if (to == null || i.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return false
+        vm.openFrom(to)
+        return true
     }
 
     override fun onStart() { super.onStart(); visible = true }
