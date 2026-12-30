@@ -1,5 +1,6 @@
 package com.repmacro.app
 
+import com.repmacro.app.data.cardioKcal
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.compose.foundation.lazy.rememberLazyListState
 import com.repmacro.app.data.Picture
@@ -282,7 +283,7 @@ fun MacroApp(vm: AppViewModel) {
             key(vm.stack.size, screen) {
                 when (screen) {
                     Screen.Diary -> DiaryScreen(
-                        date, entries, prefs, vm.activity, vm::setDate, vm::startSearch,
+                        date, entries, prefs, vm.activity, workouts.orEmpty().cardioKcal(date), vm::setDate, vm::startSearch,
                         { vm.open(Screen.Amount(Food(info = it.info), it.meal, it)) }, vm::copyFromYesterday,
                     )
                     Screen.Dashboard -> {
@@ -424,11 +425,11 @@ fun MacroApp(vm: AppViewModel) {
                     Screen.Credits -> CreditsScreen(vm::back)
                     is Screen.EditSession -> EditSessionScreen(screen.session, vm::back, vm::editSession)
                     is Screen.PickExercise -> ExercisePicker(
-                        vm.exerciseQuery, vm.exerciseGroup, vm.exercises, { vm.findExercises(q = it) }, { vm.findExercises(g = it) },
+                        vm.exerciseQuery, vm.exerciseGroup, vm.exerciseCardio, vm.exercises, { vm.findExercises(q = it) }, { g, cardio -> vm.findExercises(g = g, cardio = cardio) },
                         onPick = { vm.addExercise(screen.id, screen.routine, it) }, onCreate = { vm.open(Screen.NewExercise(screen.id, screen.routine, vm.exerciseQuery)) },
                         onForget = vm::forgetExercise, onBack = vm::back,
                     )
-                    is Screen.NewExercise -> NewExerciseScreen(screen.name, { vm.createExercise(screen.id, screen.routine, it) }, vm::back)
+                    is Screen.NewExercise -> NewExerciseScreen(screen.name, vm.exerciseCardio, { vm.createExercise(screen.id, screen.routine, it) }, vm::back)
                     Screen.Settings -> SettingsScreen(
                         prefs, vm.healthStatus, vm.granted, vm.syncProblem, vm::setGoals,
                         onConnect = { permissions.launch(Health.PERMISSIONS) },
@@ -440,7 +441,7 @@ fun MacroApp(vm: AppViewModel) {
                             )
                         },
                         onManage = { launch(HealthConnectClient.getHealthConnectManageDataIntent(context)) },
-                        vm::setHealthSync, vm::setAddBurned, vm::resendAll, vm::setRestSeconds, { vm.open(Screen.Reminders) },
+                        vm::setHealthSync, vm::setAddBurned, vm::setAddCardio, vm::setStepGoal, vm::resendAll, vm::setRestSeconds, { vm.open(Screen.Reminders) },
                         onPlan = { vm.open(Screen.Setup(listOf(SetupStep.ABOUT, SetupStep.AIM, SetupStep.GOALS))) },
                         onUnits = { vm.open(Screen.Units) }, onAppearance = { vm.open(Screen.Appearance) }, onDashboard = { vm.open(Screen.Customize) },
                         onSetup = { vm.open(Screen.Setup()) }, onCredits = { vm.open(Screen.Credits) }, updates = updateLine(vm.appVersion, update), onUpdates = { vm.open(Screen.Updates) }, onTransfer = vm::openTransfer, onAssistant = vm::openAssistant,

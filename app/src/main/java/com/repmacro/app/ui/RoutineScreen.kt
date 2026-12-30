@@ -82,7 +82,7 @@ fun RoutineScreen(
                 DragRow(reorder, id) { RoutineRow(e, id == reorder.order.first(), id == reorder.order.last(), onSets, onWarmUps, onMove, onRemove) { DragBar(reorder, id, e.name, move) } }
             }
             item {
-                if (list.isEmpty()) Text("Add the exercises you want to do. You fill in weight and reps when you start the workout.", Modifier.padding(horizontal = 4.dp, vertical = 12.dp), color = muted)
+                if (list.isEmpty()) Text("Add the exercises you want to do. You fill in weight and reps, or minutes for cardio, when you start the workout.", Modifier.padding(horizontal = 4.dp, vertical = 12.dp), color = muted)
                 OutlinedButton(onAdd, Modifier.fillMaxWidth().heightIn(min = 50.dp)) { Text("Add exercise") }
             }
         }
@@ -96,9 +96,7 @@ private fun RoutineRow(e: RoutineExercise, first: Boolean, last: Boolean, onSets
     Panel { Box {
         Column(Modifier.padding(start = if (movable) DragBarWidth + 10.dp else 14.dp, end = 6.dp, top = 12.dp, bottom = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                e.primaryMuscles.firstOrNull()?.let {
-                    MuscleIcon(it, Hue.training, Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(Hue.inset))
-                }
+                ExerciseIcon(e.primaryMuscles, e.cardio != null, 44.dp, Hue.inset)
                 Column(Modifier.weight(1f)) {
                     Text(e.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(
@@ -116,8 +114,9 @@ private fun RoutineRow(e: RoutineExercise, first: Boolean, last: Boolean, onSets
                 }
             }
             FlowRow(Modifier.fillMaxWidth().padding(top = 6.dp, end = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Stepper(if (e.warmUps == 0) "No warm-up" else "${e.warmUps} warm-up", e.warmUps, 0..MAX_WARM_UPS, "One warm-up set less of ${e.name}", "One more warm-up set of ${e.name}") { onWarmUps(e, it) }
-                Stepper(count(e.sets, "set"), e.sets, 1..MAX_SETS, "One set less of ${e.name}", "One more set of ${e.name}") { onSets(e, it) }
+                if (e.cardio == null) Stepper(if (e.warmUps == 0) "No warm-up" else "${e.warmUps} warm-up", e.warmUps, 0..MAX_WARM_UPS, "One warm-up set less of ${e.name}", "One more warm-up set of ${e.name}") { onWarmUps(e, it) }
+                val one = if (e.cardio == null) "set" else "round"
+                Stepper(count(e.sets, one), e.sets, 1..MAX_SETS, "One $one less of ${e.name}", "One more $one of ${e.name}") { onSets(e, it) }
             }
         }
         if (movable) dragBar()

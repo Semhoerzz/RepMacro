@@ -99,7 +99,7 @@ fun MusclesScreen(workouts: List<Workout>?, startWithLast: Boolean, records: Rec
                 }
             }
             item {
-                if (lastOnly) Text(last?.let { "${it.session.name}, ${dayName(it.session.date, today).lowercase()}" } ?: "No finished workouts yet", Modifier.fillMaxWidth(), color = muted, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                if (lastOnly) Text(last?.let { "${it.session.name}, ${dayName(it.session.date, today).lowercase()}" + if (it.trained && it.setCount == 0) ". Cardio doesn't count as sets for a muscle." else "" } ?: "No finished workouts yet", Modifier.fillMaxWidth().padding(horizontal = 24.dp), color = muted, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 else ZoneLegend()
             }
             item {

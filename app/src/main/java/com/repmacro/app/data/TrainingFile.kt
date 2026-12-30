@@ -33,17 +33,18 @@ data class TrainingFile(
         }))
         .put("sessions", JSONArray(sessions.map { s ->
             JSONObject().put("id", s.uuid).put("name", s.name).put("start", s.startedAt).put("end", s.endedAt).put("exercises", JSONArray(s.exercises.map { e ->
-                json(e.exercise).put("sets", JSONArray(e.sets.map { JSONObject().putOpt("kg", it.kg).put("reps", it.reps).apply { if (it.warmUp) put("warmUp", true) } }))
+                json(e.exercise).putOpt("bodyKg", e.bodyKg).put("sets", JSONArray(e.sets.map { JSONObject().putOpt("kg", it.kg).putOpt("reps", it.reps).putOpt("seconds", it.seconds).putOpt("meters", it.meters).putOpt("kcal", it.kcal).apply { if (it.warmUp) put("warmUp", true) } }))
             }))
         }))
         .toString(1)
 
     private fun json(x: Exercise) = JSONObject().put("key", x.key).put("name", x.name).put("equipment", x.equipment)
         .put("primary", JSONArray(x.primary.map { it.name })).put("secondary", JSONArray(x.secondary.map { it.name }))
+        .putOpt("met", x.cardio?.met).putOpt("pace", x.cardio?.pace?.name)
 
     companion object {
         const val APP = "RepMacro"
-        /** 2 since the triceps, forearms and calves have parts. */
+        /** 2 since the triceps, forearms and calves have parts. Apps from before cardio skip those exercises, so it needs no new number. */
         const val FORMAT = 2
         private const val MAX_BYTES = 30_000_000
         private const val NOT_OURS = "That isn't an exercise file from RepMacro."
@@ -76,7 +77,7 @@ data class TrainingFile(
                     val start = s.optLong("start")
                     val end = s.optLong("end")
                     val id = s.optString("id")
-                    val done = s.each("exercises").mapNotNull { e -> exercise(e)?.let { FileDone(it, e.each("sets").mapNotNull(::set)) } }.filter { it.sets.isNotEmpty() }
+                    val done = s.each("exercises").mapNotNull { e -> exercise(e)?.let { FileDone(it, e.each("sets").mapNotNull { o -> set(o, it.cardio != null) }, e.amount("bodyKg", 500.0)) } }.filter { it.sets.isNotEmpty() }
                     if (!ID.matches(id) || start < 946_684_800_000 || end < start || end > now + 86_400_000 || done.isEmpty()) null
                     else FileSession(id, s.name().ifEmpty { "Workout" }, start, end, done)
                 }.distinctBy { it.uuid },
@@ -91,10 +92,13 @@ data class TrainingFile(
         private fun JSONObject.muscles(k: String) = optJSONArray(k).let { a -> (0 until (a?.length() ?: 0)).map { i -> a!!.optString(i) } }.let(Muscle::read)
         private fun exercise(o: JSONObject): Exercise? {
             val name = o.name().ifEmpty { return null }
-            val primary = o.muscles("primary").ifEmpty { return null }
-            return Exercise(o.optString("key").take(200).ifEmpty { gone(name) }, name, o.optString("equipment").trim().take(60), primary, o.muscles("secondary") - primary.toSet())
+            val cardio = o.amount("met", 25.0)?.takeIf { it >= 1 }?.let { m -> Cardio(m, Pace.entries.find { it.name == o.optString("pace") }) }
+            val primary = o.muscles("primary").ifEmpty { if (cardio == null) return null else emptyList() }
+            return Exercise(o.optString("key").take(200).ifEmpty { gone(name) }, name, o.optString("equipment").trim().take(60), primary, o.muscles("secondary") - primary.toSet(), cardio = cardio)
         }
-        private fun set(o: JSONObject): FileSet? {
+        private fun JSONObject.amount(k: String, max: Double) = optDouble(k).takeIf { it.isFinite() && it > 0 && it <= max }
+        private fun set(o: JSONObject, cardio: Boolean): FileSet? {
+            if (cardio) return FileSet(null, null, false, o.optInt("seconds").takeIf { it in 1..MAX_CARDIO_SECONDS }, o.amount("meters", 1e6), o.amount("kcal", 20_000.0)).takeIf { it.seconds != null || it.kcal != null }
             val reps = o.optInt("reps", -1).takeIf { it in 0..10_000 } ?: return null
             return FileSet(o.optDouble("kg").takeIf { it.isFinite() && it in 0.0..10_000.0 }, reps, o.optBoolean("warmUp"))
         }
@@ -106,8 +110,8 @@ data class TrainingFile(
 
 data class FilePlanned(val exercise: Exercise, val sets: Int, val warmUps: Int)
 data class FileWorkout(val name: String, val exercises: List<FilePlanned>)
-data class FileSet(val kg: Double?, val reps: Int, val warmUp: Boolean)
-data class FileDone(val exercise: Exercise, val sets: List<FileSet>)
+data class FileSet(val kg: Double?, val reps: Int?, val warmUp: Boolean, val seconds: Int? = null, val meters: Double? = null, val kcal: Double? = null)
+data class FileDone(val exercise: Exercise, val sets: List<FileSet>, val bodyKg: Double? = null)
 data class FileSession(val uuid: String, val name: String, val startedAt: Long, val endedAt: Long, val exercises: List<FileDone>)
 
 /** How much of a file is new here. */
@@ -119,14 +123,14 @@ data class Added(val exercises: Int, val workouts: Int, val sessions: Int) {
 fun trainingFile(own: List<CustomExercise>, routines: List<MyWorkout>, workouts: List<Workout>): TrainingFile {
     val exercises = own.map { it.toExercise() }
     val known = exercises.associateBy { it.key }
-    fun x(key: String, name: String, primary: List<Muscle>, secondary: List<Muscle>) =
-        Exercise(if (key.startsWith(OWN) && key !in known) TrainingFile.gone(name) else key, name, known[key]?.equipment.orEmpty(), primary, secondary)
+    fun x(key: String, name: String, primary: List<Muscle>, secondary: List<Muscle>, cardio: Cardio?) =
+        Exercise(if (key.startsWith(OWN) && key !in known) TrainingFile.gone(name) else key, name, known[key]?.equipment.orEmpty(), primary, secondary, cardio = cardio)
     return TrainingFile(
         exercises,
-        routines.map { r -> FileWorkout(r.routine.name, r.exercises.map { FilePlanned(x(it.exerciseKey, it.name, it.primaryMuscles, it.secondaryMuscles), it.sets, it.warmUps) }) },
+        routines.map { r -> FileWorkout(r.routine.name, r.exercises.map { FilePlanned(x(it.exerciseKey, it.name, it.primaryMuscles, it.secondaryMuscles, it.cardio), it.sets, it.warmUps) }) },
         workouts.filter { it.session.endedAt != null }.map { w ->
             FileSession(w.session.uuid, w.session.name, w.session.startedAt, w.session.endedAt!!, w.exercises.map { e ->
-                FileDone(x(e.exercise.exerciseKey, e.exercise.name, e.exercise.primaryMuscles, e.exercise.secondaryMuscles), e.sets.filter { it.done && it.reps != null }.map { FileSet(it.weightKg, it.reps!!, it.warmUp) })
+                FileDone(x(e.exercise.exerciseKey, e.exercise.name, e.exercise.primaryMuscles, e.exercise.secondaryMuscles, e.exercise.cardio), e.sets.filter { it.done && it.filled }.map { FileSet(it.weightKg, it.reps, it.warmUp, it.seconds, it.meters, it.kcal) }, e.exercise.bodyKg)
             }.filter { it.sets.isNotEmpty() })
         }.filter { it.exercises.isNotEmpty() },
     )

@@ -1,5 +1,9 @@
 package com.repmacro.app.ui
 
+import com.repmacro.app.data.earned
+import com.repmacro.app.data.cardioKcal
+import com.repmacro.app.data.cardioSeconds
+import com.repmacro.app.data.minutesText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -73,9 +77,9 @@ class DashData(
 ) {
     val byDay: Map<LocalDate, Nutrients> = entries.groupBy { it.date }.mapValues { (_, l) -> l.map { it.nutrients }.total() }
     val now = byDay[today] ?: Nutrients()
-    /** Today's calorie budget, with burned calories when those count. */
-    val budget = prefs.goals.kcal + if (prefs.addBurned) burned else 0.0
-    val trained: Set<LocalDate> = workouts.filter { it.setCount > 0 }.map { it.session.date }.toSet()
+    /** Today's calorie budget, with cardio and burned calories when those count. */
+    val budget = prefs.goals.kcal + prefs.earned(burned, workouts.cardioKcal(today))
+    val trained: Set<LocalDate> = workouts.filter { it.trained }.map { it.session.date }.toSet()
     fun last(n: Int) = (n - 1 downTo 0).map { today.minusDays(it.toLong()) }
 }
 
@@ -162,10 +166,11 @@ private fun volumeTrend(days: Int, d: DashData): Trend {
 @Composable
 private fun stepsTrend(days: Int, d: DashData): Trend {
     val v = d.last(days).map { d.steps?.get(it)?.toDouble() }
+    val goal = d.prefs.stepGoal.toDouble()
     val avg = v.filterNotNull().ifEmpty { null }?.average() ?: 0.0
     return Trend(
-        v, Hue.training, null, fmtInt(v.last() ?: 0.0), "today", "${fmtInt(avg)} a day",
-        listOf("Today" to fmtInt(v.last() ?: 0.0), "Average" to fmtInt(avg), "Best day" to fmtInt(v.maxOf { it ?: 0.0 })),
+        v, Hue.training, goal, fmtInt(v.last() ?: 0.0), "of ${fmtInt(goal)} today", "${fmtInt(avg)} a day",
+        listOf("Today" to fmtInt(v.last() ?: 0.0), "Goal" to fmtInt(goal), "Average" to fmtInt(avg)),
     )
 }
 
@@ -284,10 +289,10 @@ fun ModuleCard(m: Module, d: DashData, actions: DashActions) {
                 Text("Your latest workout shows up here.", art, style = MaterialTheme.typography.bodySmall, color = muted)
             } else CardFrame(
                 "Last workout", "${dayName(w.session.date, d.today)}, ${w.session.name}", open,
-                { if (m.wide) Text(workoutLine(w, d.prefs.pounds), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis) else ValueLine("${w.setCount}", if (w.setCount == 1) "set" else "sets") },
+                { if (m.wide) Text(workoutLine(w, d.prefs.pounds), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis) else if (w.setCount == 0 && w.cardioSeconds > 0) ValueLine(minutesText(w.cardioSeconds), "min of cardio") else ValueLine("${w.setCount}", if (w.setCount == 1) "set" else "sets") },
             ) {
                 if (m.style == Style.NUMBER) BigNumber(w.minutes?.let(::durationText) ?: "0 min", count(w.exercises.size, "exercise"), art)
-                else Lines(w.exercises.map { Triple(null, it.exercise.name, "${it.done.size}") }, m.wide, "No exercises", art)
+                else Lines(w.exercises.map { Triple(null, it.exercise.name, if (it.exercise.cardio == null) "${it.done.size}" else it.done.sumOf { s -> s.seconds ?: 0 }.let { s -> if (s > 0) "${minutesText(s)} min" else "" }) }, m.wide, "No exercises", art)
             }
         }
         Widget.FOOD_HABIT -> Habit(m, "Food logging", "days logged", d.byDay.keys, Hue.calories, d, open)
@@ -426,7 +431,7 @@ private fun MacrosCard(m: Module, d: DashData, onClick: () -> Unit) {
                 (0 until if (m.wide) 5 else 3).forEach { i ->
                     val day = d.today.minusDays(i.toLong())
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(day.format(dayShort), Modifier.width(36.dp), style = MaterialTheme.typography.labelSmall, color = muted)
+                        FitText(day.format(dayShort), Modifier.width(36.dp), style = MaterialTheme.typography.labelSmall, color = muted)
                         MacroSplitBar(d.byDay[day] ?: Nutrients())
                     }
                 }

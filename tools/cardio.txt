@@ -1,0 +1,54 @@
+# Cardio exercises, with the energy they take from the 2024 Adult Compendium of Physical Activities (https://pacompendium.com).
+# Name | equipment | MET | code in the compendium | WALK, RUN or RIDE if speed changes the estimate | * if common | other names people search for
+Walking | | 3.8 | 17190 | WALK | * | walk stroll
+Brisk Walking | | 4.8 | 17200 | WALK | | power walk fast
+Treadmill Walk | Machine | 3.8 | 17355 | WALK | * | walking
+Incline Treadmill Walk | Machine | 7.0 | 17035 | | * | walking uphill
+Steep Incline Treadmill Walk | Machine | 8.8 | 17036 | | | walking uphill 12-3-30 12 3 30
+Nordic Walking | | 4.3 | 17302 | | | poles
+Walking the Dog | | 3.0 | 17165 | WALK
+Hiking | | 5.3 | 17082 | | * | hike walk hills
+Hiking with a Backpack | | 7.8 | 17012 | | | rucking ruck hike
+Jogging | | 7.5 | 12020 | RUN | | jog run
+Running | | 9.3 | 12050 | RUN | * | run outdoor
+Treadmill Run | Machine | 9.3 | 12050 | RUN | * | running jogging
+Cross Country Running | | 9.3 | 12140 | | | trail run
+Running Up Stairs | | 15.0 | 12170 | | | stadium steps
+Cycling | | 7.0 | 01014 | RIDE | * | bike bicycle ride
+Mountain Biking | | 8.5 | 01009 | | | MTB bike cycling
+Stationary Bike | Machine | 6.8 | 01200 | | * | exercise bike cycling hometrainer ergometer
+Spinning Class | Machine | 9.0 | 01270 | | | spin RPM indoor cycling bike
+Rowing Machine | Machine | 5.0 | 02071 | | * | rower erg ergometer concept2
+Rowing Machine, Hard | Machine | 7.5 | 02072 | | | rower erg ergometer concept2 vigorous
+Elliptical | Machine | 5.0 | 02048 | | * | cross trainer crosstrainer
+Elliptical, Hard | Machine | 9.0 | 02049 | | | cross trainer crosstrainer vigorous
+Stair Climber | Machine | 9.3 | 02065 | | * | stairmaster stepper stepmill stairs
+Climbing Stairs | | 6.8 | 17131 | | | stair walking
+Ski Machine | Machine | 6.8 | 02080 | | | skierg ski erg
+Jump Rope | | 11.0 | 02068 | | * | skipping rope jumping
+Swimming, Easy Laps | | 5.8 | 18240 | | * | swim freestyle crawl slow
+Swimming, Fast Laps | | 9.8 | 18230 | | | swim freestyle crawl vigorous
+Swimming, Breaststroke | | 5.3 | 18265 | | | swim
+Water Aerobics | | 5.5 | 18355 | | | aqua
+HIIT | | 7.0 | 02210 | | * | high intensity interval training
+HIIT, All Out | | 11.0 | 02214 | | | high intensity interval training tabata burpees vigorous
+Circuit Training | | 5.0 | 02035 | | | crossfit
+Circuit Training, Hard | | 7.5 | 02040 | | | crossfit kettlebells vigorous
+Aerobics | | 7.3 | 02000 | | | class
+Step Aerobics | | 7.3 | 02002 | | | class steps
+Zumba | | 6.5 | 02310 | | | dance class
+Dancing, Salsa or Swing | | 4.5 | 03025 | | | dance merengue
+Punching Bag | | 5.8 | 15110 | | * | boxing heavy bag
+Boxing, Sparring | | 7.8 | 15120
+Kickboxing | | 7.3 | 15457 | | | muay thai
+Martial Arts | | 10.3 | 15430 | | | judo karate jiu jitsu taekwondo
+Basketball | | 7.5 | 15055
+Soccer | | 7.0 | 15610 | | | football
+Tennis | | 6.8 | 15675 | | | padel
+Badminton | | 5.5 | 15030
+Squash | | 7.3 | 15652 | | | racket
+Table Tennis | | 4.0 | 15660 | | | ping pong
+Beach Volleyball | | 8.0 | 15725
+Inline Skating | | 7.5 | 15591 | | | rollerblading roller skate
+Rock Climbing | | 5.8 | 15537 | | | bouldering climb
+Kayaking | | 5.0 | 18100 | | | canoe paddle

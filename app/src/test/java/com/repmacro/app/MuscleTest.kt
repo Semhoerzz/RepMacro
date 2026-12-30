@@ -28,8 +28,18 @@ class MuscleTest {
         check("Barbell Bench Press - Medium Grip", listOf(CHEST), listOf(FRONT_DELTS, TRICEPS_LATERAL))
         check("Seated Calf Raise", listOf(CALVES_LOWER), emptyList())
         check("Standing Calf Raises", listOf(CALVES_UPPER), listOf(CALVES_LOWER))
+        check("Popeye's Pronator, Pronation", listOf(FOREARMS_INNER), emptyList())
+        check("Popeye's Pronator, Supination", listOf(FOREARMS_OUTER), listOf(BICEPS))
+        check("Forearm Finisher", listOf(FOREARMS_OUTER), emptyList())
         // Only what turns a bar both ways has both sides of the forearm as main muscles.
         assertEquals(setOf("Wrist Roller", "Wrist Rotations with Straight Bar"), all.values.filter { FOREARMS_INNER in it.primary && FOREARMS_OUTER in it.primary }.map { it.name }.toSet())
+    }
+
+    @Test fun goldenGripTools() {
+        fun found(q: String) = searchExercises(all.values.toList(), q, null).map { it.name }
+        val both = setOf("Popeye's Pronator, Pronation", "Popeye's Pronator, Supination")
+        for (q in listOf("popeye's pronator", "popeyes pronator", "Popeye’s Pronator", "popeye")) assertEquals(q, both, found(q).take(2).toSet())
+        assertEquals("Forearm Finisher", found("forearm finisher").first()); assertEquals(both + "Forearm Finisher", found("golden grip").toSet())
     }
 
     @Test fun oldNames() {

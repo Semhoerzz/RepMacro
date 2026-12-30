@@ -18,6 +18,7 @@ import androidx.room.Transaction
 import androidx.room.TypeConverter
 import androidx.room.TypeConverters
 import androidx.room.Update
+import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 import java.util.UUID
@@ -202,7 +203,7 @@ interface TrainingDao {
     @Transaction @Query("SELECT * FROM sessions WHERE endedAt IS NOT NULL ORDER BY startedAt DESC LIMIT 30")
     suspend fun recent(): List<Workout>
     @Query("SELECT * FROM sessions WHERE endedAt IS NULL ORDER BY startedAt DESC LIMIT 1") suspend fun active(): Session?
-    @Query("SELECT * FROM sessions WHERE endedAt IS NOT NULL AND dirty = 1") suspend fun dirtySessions(): List<Session>
+    @Transaction @Query("SELECT * FROM sessions WHERE endedAt IS NOT NULL AND dirty = 1") suspend fun dirtyWorkouts(): List<Workout>
     @Query("UPDATE sessions SET dirty = 0 WHERE uuid = :uuid AND updatedAt = :version") suspend fun markSynced(uuid: String, version: Long)
     @Query("UPDATE sessions SET dirty = 1") suspend fun markAllDirty()
     @Query("DELETE FROM sessions WHERE id = :id") suspend fun deleteSession(id: Long)
@@ -216,8 +217,8 @@ interface TrainingDao {
     @Insert suspend fun insert(s: WorkSet): Long
     @Insert suspend fun insertSets(s: List<WorkSet>)
     /** Leaves the position alone, which may have changed since the row was shown. */
-    @Query("UPDATE sets SET weightKg = :weightKg, reps = :reps, done = :done, warmUp = :warmUp WHERE id = :id")
-    suspend fun fillSet(id: Long, weightKg: Double?, reps: Int?, done: Boolean, warmUp: Boolean)
+    @Query("UPDATE sets SET weightKg = :weightKg, reps = :reps, done = :done, warmUp = :warmUp, seconds = :seconds, meters = :meters, kcal = :kcal WHERE id = :id")
+    suspend fun fillSet(id: Long, weightKg: Double?, reps: Int?, done: Boolean, warmUp: Boolean, seconds: Int?, meters: Double?, kcal: Double?)
     @Query("SELECT * FROM sets WHERE exerciseId = :exerciseId ORDER BY position") suspend fun setsOf(exerciseId: Long): List<WorkSet>
     /** After the warm-up sets already at the top. */
     @Transaction
@@ -247,20 +248,32 @@ interface TrainingDao {
     @Transaction
     suspend fun add(f: TrainingFile, now: Long): Added {
         val plan = compare(f)
-        val new = plan.exercises.associate { it.key to "$OWN${insert(CustomExercise(0, it.name, it.equipment, it.primary, it.secondary))}" }
+        val new = plan.exercises.associate { it.key to "$OWN${insert(CustomExercise(0, it.name, it.equipment, it.primary, it.secondary, it.cardio))}" }
         plan.workouts.forEach { w ->
             val id = insert(Routine(name = w.name))
-            insertRoutineExercises(w.exercises.mapIndexed { i, e -> e.exercise.let { RoutineExercise(0, id, i, plan.key(it, new), it.name, it.primary, it.secondary, e.sets, e.warmUps) } })
+            insertRoutineExercises(w.exercises.mapIndexed { i, e -> e.exercise.let { RoutineExercise(0, id, i, plan.key(it, new), it.name, it.primary, it.secondary, e.sets, if (it.cardio == null) e.warmUps else 0, it.cardio) } })
         }
         plan.sessions.forEach { s ->
             keepInHealth(s.uuid)
             val id = insert(Session(uuid = s.uuid, name = s.name, startedAt = s.startedAt, endedAt = s.endedAt, updatedAt = now))
             s.exercises.forEachIndexed { i, e ->
-                val row = insert(e.exercise.let { SessionExercise(0, id, i, plan.key(it, new), it.name, it.primary, it.secondary) })
-                insertSets(e.sets.mapIndexed { n, x -> WorkSet(exerciseId = row, position = n, weightKg = x.kg, reps = x.reps, done = true, warmUp = x.warmUp) })
+                val row = insert(e.exercise.let { SessionExercise(0, id, i, plan.key(it, new), it.name, it.primary, it.secondary, it.cardio, e.bodyKg) })
+                insertSets(e.sets.mapIndexed { n, x -> WorkSet(exerciseId = row, position = n, weightKg = x.kg, reps = x.reps, done = true, warmUp = x.warmUp, seconds = x.seconds, meters = x.meters, kcal = x.kcal) })
             }
         }
         return plan.added
+    }
+
+    @Query("SELECT * FROM steps ORDER BY date") fun steps(): Flow<List<DaySteps>>
+    @Query("SELECT * FROM steps WHERE date >= :from") suspend fun stepsSince(from: LocalDate): List<DaySteps>
+    @Upsert suspend fun save(steps: List<DaySteps>)
+    @Query("UPDATE steps SET goal = :goal WHERE date = :date AND goal != :goal") suspend fun setStepGoal(date: LocalDate, goal: Int)
+    /** Days from before keep the goal they had. */
+    @Transaction
+    suspend fun saveSteps(found: Map<LocalDate, Long>, goal: Int, today: LocalDate) {
+        val known = stepsSince(found.keys.minOrNull() ?: return).associateBy { it.date }
+        val new = found.map { (d, n) -> DaySteps(d, n, if (d == today) goal else known[d]?.goal ?: goal) }.filter { it != known[it.date] }
+        if (new.isNotEmpty()) save(new)
     }
 
     @Query("SELECT exerciseKey FROM session_exercises UNION SELECT exerciseKey FROM routine_exercises") suspend fun usedExercises(): List<String>
@@ -281,9 +294,9 @@ interface TrainingDao {
     entities = [
         Food::class, Entry::class, Deleted::class,
         Session::class, SessionExercise::class, WorkSet::class, CustomExercise::class,
-        Routine::class, RoutineExercise::class, WeighIn::class,
+        Routine::class, RoutineExercise::class, WeighIn::class, DaySteps::class,
     ],
-    version = 6, exportSchema = true, autoMigrations = [AutoMigration(1, 2), AutoMigration(2, 3), AutoMigration(3, 4), AutoMigration(4, 5), AutoMigration(5, 6)],
+    version = 7, exportSchema = true, autoMigrations = [AutoMigration(1, 2), AutoMigration(2, 3), AutoMigration(3, 4), AutoMigration(4, 5), AutoMigration(5, 6), AutoMigration(6, 7)],
 )
 @TypeConverters(Converters::class)
 abstract class MacroDb : RoomDatabase() {

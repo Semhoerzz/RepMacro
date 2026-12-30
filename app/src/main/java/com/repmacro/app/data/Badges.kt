@@ -8,7 +8,7 @@ import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
 
-enum class BadgeGroup(val label: String) { CONSISTENCY("Consistency"), WEIGHT("Weight lifted"), MUSCLES("Weight on a muscle"), FUN("Just for fun") }
+enum class BadgeGroup(val label: String) { CONSISTENCY("Consistency"), WEIGHT("Weight lifted"), MUSCLES("Weight on a muscle"), STEPS("Steps"), FUN("Just for fun") }
 
 /** When a level was reached, and in which workout if it was one. */
 data class Reached(val date: LocalDate, val workout: Long?)
@@ -65,10 +65,12 @@ fun muscleKg(w: Workout): Map<Muscle, Double> {
  *
  * @param foodDays days with something in the diary
  * @param newFoods for every food ever logged, the first day it was
+ * @param steps days with a step count, each with the goal of that day
  */
 class BadgeBook(
     workouts: List<Workout> = emptyList(), broken: Map<Long, List<NewRecord>> = emptyMap(), foodDays: List<LocalDate> = emptyList(), newFoods: List<LocalDate> = emptyList(),
     private val pounds: Boolean = false, today: LocalDate = LocalDate.now(), zone: ZoneId = ZoneId.systemDefault(),
+    steps: List<DaySteps> = emptyList(),
 ) {
     private val seen = workouts.mapTo(mutableSetOf()) { it.session.id.takeIf { _ -> it.session.endedAt != null } }
     operator fun contains(workout: Long) = workout in seen
@@ -100,6 +102,14 @@ class BadgeBook(
         )
     }
 
+    private val stepGoal = Badge("step-goal", "Goal getter", "Reach your step goal. Steps come from Samsung Health, Google or your watch, through Health Connect.", BadgeGroup.STEPS, levels(1, 10, 25, 50, 100, 250, 365), "day")
+    private val stepRow = Badge("step-row", "On a roll", "Reach your step goal for days in a row.", BadgeGroup.STEPS, levels(3, 7, 14, 30, 60, 100), "day")
+    private val stepBest = Badge("step-best", "The long way round", "Take this many steps in one day.", BadgeGroup.STEPS, levels(10_000, 15_000, 20_000, 30_000, 40_000, 50_000), "step")
+    private val stepTotal = Badge(
+        "step-total", "Globetrotter", "All your steps, added up. The distances are for steps of 75 cm.", BadgeGroup.STEPS, levels(56_000, 460_000, 1_040_000, 5_250_000, 8_870_000), "step",
+        names = listOf("A marathon", "London to Paris", "The Camino de Santiago from the French border", "Route 66", "The Nile"),
+    )
+
     private val early = Badge("early", "Early bird", "Start a workout before 7 in the morning.", BadgeGroup.FUN, levels(1, 10, 50), "time")
     private val late = Badge("late", "Night owl", "Start a workout after 9 in the evening.", BadgeGroup.FUN, levels(1, 10, 50), "time")
     private val weekend = Badge("weekend", "Weekend warrior", "Train on a Saturday or Sunday.", BadgeGroup.FUN, levels(5, 25, 100), "workout")
@@ -111,7 +121,7 @@ class BadgeBook(
     private val newYear = Badge("newyear", "Fresh start", "Train on New Year's Day.", BadgeGroup.FUN, levels(1), "time")
     private val foods = Badge("foods", "Taste explorer", "Log different foods.", BadgeGroup.FUN, levels(10, 50, 100, 250, 500), "food")
 
-    val all: List<Badge> = listOf(weeks, count, full, diary, total, day, plates, record, body) + muscles.values + listOf(early, late, weekend, toe, legs, explorer, long, back, newYear, foods)
+    val all: List<Badge> = listOf(weeks, count, full, diary, total, day, plates, record, body) + muscles.values + listOf(stepGoal, stepRow, stepBest, stepTotal, early, late, weekend, toe, legs, explorer, long, back, newYear, foods)
     val earned: List<Badge> get() = all.filter { it.level > 0 }.sortedByDescending { it.reached.last().date }
     /** The ones that are closest to their next level. */
     val nearest: List<Badge> get() = all.filter { it.next != null && it.value > 0 }.sortedByDescending { it.progress }
@@ -119,7 +129,7 @@ class BadgeBook(
     val byMuscle: List<Badge> get() = muscles.values.filter { it.value > 0 }.sortedByDescending { it.value }
 
     init {
-        val done = workouts.filter { it.session.endedAt != null && it.setCount > 0 && it.session.date <= today }.sortedBy { it.session.startedAt }
+        val done = workouts.filter { it.session.endedAt != null && it.trained && it.session.date <= today }.sortedBy { it.session.startedAt }
         val perWeek = mutableMapOf<LocalDate, Int>()
         val groups = mutableMapOf<LocalDate, MutableSet<MuscleGroup>>()
         val tried = mutableSetOf<String>()
@@ -161,6 +171,15 @@ class BadgeBook(
         var days = 0; var yesterday: LocalDate? = null
         foodDays.filter { it <= today }.distinct().sorted().forEach { d -> days = if (yesterday == d.minusDays(1)) days + 1 else 1; yesterday = d; diary.reach(days.toDouble(), d) }
         newFoods.filter { it <= today }.sorted().forEachIndexed { i, d -> foods.reach(i + 1.0, d) }
+        var goals = 0; var goalRow = 0; var walked = 0L; var before: LocalDate? = null
+        steps.filter { it.date <= today && it.count > 0 }.sortedBy { it.date }.forEach { s ->
+            walked += s.count; stepTotal.reach(walked.toDouble(), s.date); stepBest.reach(s.count.toDouble(), s.date)
+            if (s.reached) {
+                goalRow = if (before == s.date.minusDays(1)) goalRow + 1 else 1
+                before = s.date
+                goals++; stepGoal.reach(goals.toDouble(), s.date); stepRow.reach(goalRow.toDouble(), s.date)
+            }
+        }
     }
 
     /** What one workout earned, with the highest level it reached. */

@@ -38,10 +38,11 @@ data class Message(val title: String, val text: String, val open: String)
 fun nextTime(minute: Int, days: Set<DayOfWeek>, now: LocalDateTime): LocalDateTime? =
     (0L..7L).map { now.toLocalDate().plusDays(it).atTime(minute / 60, minute % 60) }.firstOrNull { it > now && it.dayOfWeek in days }
 
-/** What to say, or null when the reminder has nothing useful to add. */
-fun messageFor(r: Reminder, today: LocalDate, entries: List<Entry>, workouts: List<Workout>, goals: Goals, units: Measures = Measures.METRIC): Message? {
+/** What to say, or null when the reminder has nothing useful to add. [extra] is what cardio adds to the goal. */
+fun messageFor(r: Reminder, today: LocalDate, entries: List<Entry>, workouts: List<Workout>, goals: Goals, units: Measures = Measures.METRIC, extra: Double = 0.0): Message? {
     val n = entries.map { it.nutrients }.total()
-    val kcalLeft = goals.kcal - n.kcal
+    val budget = goals.kcal + extra
+    val kcalLeft = budget - n.kcal
     val proteinLeft = goals.protein - n.protein
     r.meal?.let { meal ->
         if (entries.any { it.meal == meal }) return null
@@ -52,7 +53,7 @@ fun messageFor(r: Reminder, today: LocalDate, entries: List<Entry>, workouts: Li
         if (entries.isEmpty()) return Message("Nothing logged today", "Add what you remember while it's fresh.", "diary")
         val kcal = if (kcalLeft >= 0) "${units.energyText(kcalLeft)} under" else "${units.energyText(-kcalLeft)} over"
         val protein = if (proteinLeft > 0) "${fmtG(proteinLeft)} g protein to go" else "protein goal reached"
-        return Message("${fmtInt(units.energy(n.kcal))} of ${units.energyText(goals.kcal)} today", "$kcal, $protein.", "diary")
+        return Message("${fmtInt(units.energy(n.kcal))} of ${units.energyText(budget)} today", "$kcal, $protein.", "diary")
     }
     // Workout: stay quiet if they already trained or are training now.
     if (workouts.any { it.session.date == today }) return null

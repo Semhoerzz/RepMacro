@@ -1,5 +1,13 @@
 package com.repmacro.app.ui
 
+import com.repmacro.app.data.SessionExercise
+import com.repmacro.app.data.TYPICAL_KG
+import com.repmacro.app.data.MAX_CARDIO_SECONDS
+import com.repmacro.app.data.minutesText
+import com.repmacro.app.data.distanceNumber
+import com.repmacro.app.data.toMeters
+import com.repmacro.app.data.cardioSeconds
+import kotlin.math.roundToInt
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -128,7 +136,7 @@ fun SessionScreen(
             }
         }
         Text(
-            if (active) "${clock(maxOf(0, now - w.session.startedAt) / 1000)}   ${count(w.setCount, "set")} done" + if (w.volumeKg > 0) "   ${liftedText(w.volumeKg, pounds)}" else "" else dayName(w.session.date),
+            if (active) "${clock(maxOf(0, now - w.session.startedAt) / 1000)}   ${doneText(w)}" + if (w.volumeKg > 0) "   ${liftedText(w.volumeKg, pounds)}" else "" else dayName(w.session.date),
             Modifier.padding(start = 20.dp, bottom = 10.dp), color = muted,
         )
         val exercises = w.exercises
@@ -145,7 +153,7 @@ fun SessionScreen(
                 }
             }
             item {
-                if (exercises.isEmpty()) Text("Add your first exercise, then fill in weight and reps for each set.", Modifier.padding(horizontal = 4.dp, vertical = 12.dp), color = muted)
+                if (exercises.isEmpty()) Text("Add your first exercise, then fill in weight and reps for each set, or minutes for cardio.", Modifier.padding(horizontal = 4.dp, vertical = 12.dp), color = muted)
                 OutlinedButton(onAddExercise, Modifier.fillMaxWidth().height(50.dp)) { Text("Add exercise") }
             }
         }
@@ -187,14 +195,13 @@ private fun ExercisePanel(
 ) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     var menu by remember { mutableStateOf(false) }
+    val cardio = e.exercise.cardio != null
     // One exercise has nowhere to go.
     val movable = !first || !last
     Panel { Box {
         Column(Modifier.padding(start = if (movable) DragBarWidth + 10.dp else 14.dp, end = if (movable) 10.dp else 14.dp, top = 12.dp, bottom = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                e.exercise.primaryMuscles.firstOrNull()?.let {
-                    MuscleIcon(it, Hue.training, Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(Hue.inset))
-                }
+                ExerciseIcon(e.exercise.primaryMuscles, cardio, 44.dp, Hue.inset)
                 Column(Modifier.weight(1f)) {
                     Text(e.exercise.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(muscleLine(e.exercise.primaryMuscles, e.exercise.secondaryMuscles), style = MaterialTheme.typography.bodySmall, color = muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -204,13 +211,13 @@ private fun ExercisePanel(
                     DropdownMenu(menu, { menu = false }) {
                         if (!first) DropdownMenuItem({ Text("Move up") }, { menu = false; onMove(e, -1) })
                         if (!last) DropdownMenuItem({ Text("Move down") }, { menu = false; onMove(e, 1) })
-                        e.sets.lastOrNull()?.let { s -> DropdownMenuItem({ Text("Remove last set") }, { menu = false; onRemoveSet(s) }) }
+                        e.sets.lastOrNull()?.let { s -> DropdownMenuItem({ Text(if (cardio) "Remove last round" else "Remove last set") }, { menu = false; onRemoveSet(s) }) }
                         DropdownMenuItem({ Text("Remove exercise") }, { menu = false; onRemove(e) })
                     }
                 }
             }
             Spacer(Modifier.height(8.dp))
-            BoxWithConstraints {
+            if (cardio) CardioRows(e, previous, active, onSet, onRemoveSet) else BoxWithConstraints {
                 // The faint numbers inside the fields say the same thing when there is no room for the column.
                 val showPrevious = maxWidth / LocalDensity.current.fontScale >= 270.dp
                 Column {
@@ -234,8 +241,8 @@ private fun ExercisePanel(
             }
             if (record != null) RecordLine(record, pounds, Modifier.padding(top = 8.dp, start = 4.dp))
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                TextButton({ onAddWarmUp(e) }) { Text("Add warm-up") }
-                TextButton({ onAddSet(e) }) { Text("Add set") }
+                if (!cardio) TextButton({ onAddWarmUp(e) }) { Text("Add warm-up") }
+                TextButton({ onAddSet(e) }) { Text(if (cardio) "Add round" else "Add set") }
             }
         }
         if (movable) dragBar()
@@ -251,7 +258,6 @@ private fun SetRow(
     var weight by remember { mutableStateOf(set.weightKg?.let { weightText(it, pounds) } ?: "") }
     var reps by remember { mutableStateOf(set.reps?.toString() ?: "") }
     var done by remember { mutableStateOf(set.done) }
-    var menu by remember { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
     val what = if (set.warmUp) "warm-up $n" else "set $n"
     fun save(ticked: Boolean = false, warmUp: Boolean = set.warmUp) {
@@ -265,15 +271,9 @@ private fun SetRow(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (done && active) Hue.carbs.copy(alpha = .14f) else Color.Transparent).padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Box {
-            Box(
-                Modifier.size(34.dp).clip(CircleShape).clickable(onClickLabel = "Set options") { menu = true }.semantics { contentDescription = "${what.replaceFirstChar(Char::uppercase)} of $exercise" },
-                contentAlignment = Alignment.Center,
-            ) { Text(if (set.warmUp) "W" else "$n", style = MaterialTheme.typography.titleSmall, color = if (set.warmUp) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified) }
-            DropdownMenu(menu, { menu = false }) {
-                DropdownMenuItem({ Text(if (set.warmUp) "Count as a normal set" else "Make it a warm-up set") }, { menu = false; save(warmUp = !set.warmUp) })
-                DropdownMenuItem({ Text("Remove $what") }, { menu = false; onRemove() })
-            }
+        SetNumber(if (set.warmUp) "W" else "$n", set.warmUp, what, exercise) { close ->
+            DropdownMenuItem({ Text(if (set.warmUp) "Count as a normal set" else "Make it a warm-up set") }, { close(); save(warmUp = !set.warmUp) })
+            DropdownMenuItem({ Text("Remove $what") }, { close(); onRemove() })
         }
         if (showPrevious) Text(
             previous?.let { setText(it, pounds) } ?: "–", Modifier.weight(1.1f), textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -285,19 +285,100 @@ private fun SetRow(
         CellField(reps, hint?.reps?.toString() ?: "", "Reps, $what of $exercise", KeyboardType.Number, Modifier.weight(.8f).focusRequester(focus)) { v ->
             reps = v.filter(Char::isDigit).take(4); save()
         }
-        if (active) Box(
-            Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).toggleable(done, role = Role.Checkbox) { on ->
-                if (on && reps.isBlank() && hint?.reps != null) {
-                    reps = hint.reps.toString()
-                    if (weight.isBlank()) weight = hint.weightKg?.let { weightText(it, pounds) } ?: ""
-                }
-                if (on && (reps.toIntOrNull() ?: 0) <= 0) focus.requestFocus() else { done = on; save(ticked = on) }
-            }.semantics { contentDescription = "${what.replaceFirstChar(Char::uppercase)} of $exercise done" },
-            contentAlignment = Alignment.Center,
-        ) {
-            Box(Modifier.size(30.dp).background(if (done) Hue.carbs else Hue.inset, RoundedCornerShape(9.dp)), contentAlignment = Alignment.Center) {
-                Icon(Icons.Filled.Check, null, Modifier.size(20.dp), tint = if (done) (if (Hue.carbs.luminance() > .35f) Color.Black else Color.White) else MaterialTheme.colorScheme.onSurfaceVariant)
+        if (active) Tick(done, what, exercise) { on ->
+            if (on && reps.isBlank() && hint?.reps != null) {
+                reps = hint.reps.toString()
+                if (weight.isBlank()) weight = hint.weightKg?.let { weightText(it, pounds) } ?: ""
             }
+            if (on && (reps.toIntOrNull() ?: 0) <= 0) focus.requestFocus() else { done = on; save(ticked = on) }
+        }
+    }
+}
+
+@Composable
+private fun SetNumber(text: String, faint: Boolean, what: String, exercise: String, options: @Composable (close: () -> Unit) -> Unit) = Box {
+    var menu by remember { mutableStateOf(false) }
+    Box(
+        Modifier.size(34.dp).clip(CircleShape).clickable(onClickLabel = "Set options") { menu = true }.semantics { contentDescription = "${what.replaceFirstChar(Char::uppercase)} of $exercise" },
+        contentAlignment = Alignment.Center,
+    ) { Text(text, style = MaterialTheme.typography.titleSmall, color = if (faint) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified) }
+    DropdownMenu(menu, { menu = false }) { options { menu = false } }
+}
+
+@Composable
+private fun Tick(done: Boolean, what: String, exercise: String, onTick: (Boolean) -> Unit) = Box(
+    Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).toggleable(done, role = Role.Checkbox, onValueChange = onTick).semantics { contentDescription = "${what.replaceFirstChar(Char::uppercase)} of $exercise done" },
+    contentAlignment = Alignment.Center,
+) {
+    Box(Modifier.size(30.dp).background(if (done) Hue.carbs else Hue.inset, RoundedCornerShape(9.dp)), contentAlignment = Alignment.Center) {
+        Icon(Icons.Filled.Check, null, Modifier.size(20.dp), tint = if (done) (if (Hue.carbs.luminance() > .35f) Color.Black else Color.White) else MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** Minutes, distance and calories. The faint calories are the estimate, which counts until someone types their own number. */
+@Composable
+private fun CardioRows(e: ExerciseWithSets, previous: List<WorkSet>, active: Boolean, onSet: (WorkSet, Boolean) -> Unit, onRemoveSet: (WorkSet) -> Unit) = Column {
+    val m = LocalMeasures.current
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    Row(Modifier.padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        @Composable fun head(t: String, mod: Modifier) = Text(t, mod, textAlign = TextAlign.Center, style = MaterialTheme.typography.labelMedium, color = muted, maxLines = 1)
+        head("", Modifier.width(34.dp))
+        head("Minutes", Modifier.weight(1f)); head(if (m.feet) "Miles" else "km", Modifier.weight(1f)); head(m.energyUnit, Modifier.weight(1f))
+        if (active) Spacer(Modifier.width(44.dp))
+    }
+    e.sets.forEachIndexed { i, s ->
+        androidx.compose.runtime.key(s.id, m.feet, m.kilojoules) {
+            CardioRow(i + 1, e.exercise, s, previous.getOrNull(i) ?: e.sets.take(i).lastOrNull { it.filled }, active, onSet) { onRemoveSet(s) }
+        }
+    }
+    Text(
+        "Faint calories are an estimate for ${m.bodyText(e.exercise.bodyKg ?: TYPICAL_KG)}" + (if (e.exercise.bodyKg == null) ", because your weight wasn't filled in" else "") + ". Type your own number if a watch or machine gives one.",
+        Modifier.padding(start = 4.dp, end = 4.dp, top = 6.dp), style = MaterialTheme.typography.bodySmall, color = muted,
+    )
+}
+
+@Composable
+private fun CardioRow(n: Int, e: SessionExercise, set: WorkSet, hint: WorkSet?, active: Boolean, onSet: (WorkSet, Boolean) -> Unit, onRemove: () -> Unit) {
+    val m = LocalMeasures.current
+    var minutes by remember { mutableStateOf(set.seconds?.let(::minutesText) ?: "") }
+    var distance by remember { mutableStateOf(set.meters?.let { distanceNumber(it, m.feet) } ?: "") }
+    var kcal by remember { mutableStateOf(set.kcal?.let { "${m.energy(it).roundToInt()}" } ?: "") }
+    var done by remember { mutableStateOf(set.done) }
+    val focus = remember { FocusRequester() }
+    fun number(v: String) = v.takeIf { it.isNotBlank() }?.let(::parseNutrient)?.takeIf { it > 0 }
+    fun row(): WorkSet {
+        // Typed numbers that say the same as what is stored keep the exact value, so that switching units changes nothing.
+        val seconds = if (minutes == set.seconds?.let(::minutesText)) set.seconds else number(minutes)?.let { (it * 60).roundToInt().coerceIn(1, MAX_CARDIO_SECONDS) }
+        val meters = if (distance == set.meters?.let { distanceNumber(it, m.feet) }) set.meters else number(distance)?.let { toMeters(it, m.feet) }
+        val own = if (kcal == set.kcal?.let { "${m.energy(it).roundToInt()}" }) set.kcal else number(kcal)?.let(m::toKcal)
+        return set.copy(seconds = seconds, meters = meters, kcal = own)
+    }
+    fun save(ticked: Boolean = false) {
+        val r = row()
+        if (!active) done = r.filled
+        if (!r.filled) done = false
+        onSet(r.copy(done = done), ticked)
+    }
+    val now = row()
+    // Before anything is typed, the estimate is the one for last time's numbers.
+    val estimate = e.cardio?.let { c -> if (now.seconds != null || hint == null) c.kcal(now.seconds, now.meters, e.bodyKg) else c.kcal(hint.seconds, hint.meters, e.bodyKg) }?.takeIf { it > 0 }
+    val exercise = e.name
+    val what = "round $n"
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (done && active) Hue.carbs.copy(alpha = .14f) else Color.Transparent).padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        SetNumber("$n", false, what, exercise) { close -> DropdownMenuItem({ Text("Remove $what") }, { close(); onRemove() }) }
+        fun typed(v: String) = v.replace(',', '.').filter { it.isDigit() || it == '.' }.take(6)
+        CellField(minutes, hint?.seconds?.let(::minutesText) ?: "", "Minutes, $what of $exercise", KeyboardType.Decimal, Modifier.weight(1f).focusRequester(focus)) { minutes = typed(it); save() }
+        CellField(distance, if (now.seconds == null) hint?.meters?.let { distanceNumber(it, m.feet) } ?: "" else "", "Distance, $what of $exercise", KeyboardType.Decimal, Modifier.weight(1f)) { distance = typed(it); save() }
+        CellField(kcal, estimate?.let { "${m.energy(it).roundToInt()}" } ?: "", "Calories, $what of $exercise", KeyboardType.Number, Modifier.weight(1f)) { v -> kcal = v.filter(Char::isDigit).take(5); save() }
+        if (active) Tick(done, what, exercise) { on ->
+            if (on && !row().filled && hint?.seconds != null) {
+                minutes = minutesText(hint.seconds)
+                if (distance.isBlank()) distance = hint.meters?.let { distanceNumber(it, m.feet) } ?: ""
+            }
+            if (on && !row().filled) focus.requestFocus() else { done = on; save(ticked = on) }
         }
     }
 }

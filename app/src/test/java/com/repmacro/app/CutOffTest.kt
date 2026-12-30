@@ -47,6 +47,9 @@ class CutOffTest : Driver() {
         each("Settings, empty"); shot("cut-settings-empty")
         for ((f, v) in listOf("Protein" to "125", "Carbs" to "225", "Fat" to "67")) rule.onNode(hasSetTextAction() and hasText(f)).performTextInput(v)
         tab("Workout"); see("My workouts"); each("Workout")
+        tap("Start"); tap("Add exercise"); see("Search exercises"); each("Exercises"); rule.onNode(hasSetTextAction()).performTextInput("steep incline"); tap("Steep Incline"); see("Minutes")
+        rule.onNode(hasContentDescription("Minutes, round 1", substring = true)).performTextInput("1000.5"); rule.onNode(hasContentDescription("Distance, round 1", substring = true)).performTextInput("100.25"); each("Cardio"); shot("cut-cardio")
+        tap("Finish"); see("Burned with cardio"); each("Cardio, finished"); rule.onNodeWithContentDescription("Back").performClick(); see("My workouts")
         app.repo.settings.update { it.copy(profile = Profile(Sex.UNSPECIFIED, 1996, 180.0, 82.0, ActivityLevel.entries[1], Aim.entries[0])) }
         kotlinx.coroutines.runBlocking { for (d in 0..40 step 8) app.repo.saveWeighIn(WeighIn(at = System.currentTimeMillis() - d * 86_400_000L, kg = 82.0 + d / 10.0, fat = 21.5, source = "MY_SCALE")) }
         tab("You"); see("Edit profile"); each("You"); shot("cut-you")

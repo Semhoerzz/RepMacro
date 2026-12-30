@@ -1,5 +1,8 @@
 package com.repmacro.app.ui
 
+import com.repmacro.app.data.cardioKcal
+import com.repmacro.app.data.cardioSeconds
+import com.repmacro.app.data.minutesText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.size
 import com.repmacro.app.data.RecordBook
@@ -48,9 +51,16 @@ fun count(n: Int, one: String, many: String = one + "s") = "$n ${if (n == 1) one
 
 fun durationText(minutes: Long) = if (minutes < 60) "$minutes min" else "${minutes / 60} h ${minutes % 60} min"
 
+/** "3 sets, 25 min of cardio done" */
+fun doneText(w: Workout) = listOfNotNull(
+    count(w.setCount, "set").takeIf { w.setCount > 0 || w.cardioSeconds == 0 }, w.cardioSeconds.takeIf { it > 0 }?.let { "${minutesText(it)} min of cardio" },
+).joinToString() + " done"
+
+@Composable
 fun workoutLine(w: Workout, pounds: Boolean) = listOfNotNull(
     w.minutes?.let(::durationText),
-    count(w.setCount, "set"),
+    count(w.setCount, "set").takeIf { w.setCount > 0 || w.cardioSeconds == 0 },
+    w.cardioKcal.takeIf { it >= .5 }?.let { "${LocalMeasures.current.energyText(it)} from cardio" },
     w.volumeKg.takeIf { it > 0 }?.let { "${liftedText(it, pounds)} lifted" },
 ).joinToString("   ")
 
@@ -71,7 +81,7 @@ fun WorkoutScreen(
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("In progress", style = MaterialTheme.typography.bodyMedium, color = muted)
                     Text(active.session.name, style = MaterialTheme.typography.titleLarge)
-                    Text("${count(active.exercises.size, "exercise")}, ${count(active.setCount, "set")} done", color = muted)
+                    Text("${count(active.exercises.size, "exercise")}, ${doneText(active)}", color = muted)
                     Button({ onOpen(active) }, Modifier.fillMaxWidth().padding(top = 10.dp)) { Text("Continue workout") }
                 }
             }
@@ -86,7 +96,7 @@ fun WorkoutScreen(
                             if (r.exercises.isEmpty()) "No exercises yet" else r.exercises.joinToString { it.name },
                             style = MaterialTheme.typography.bodySmall, color = muted, maxLines = 2, overflow = TextOverflow.Ellipsis,
                         )
-                        if (r.exercises.isNotEmpty()) Text("${count(r.exercises.size, "exercise")}   ${count(r.setCount, "set")}", style = MaterialTheme.typography.bodySmall, color = muted)
+                        if (r.exercises.isNotEmpty()) Text(listOfNotNull(count(r.exercises.size, "exercise"), r.setCount.takeIf { it > 0 }?.let { count(it, "set") }).joinToString("   "), style = MaterialTheme.typography.bodySmall, color = muted)
                     }
                     if (r.exercises.isEmpty()) TextButton({ onEditRoutine(r) }) { Text("Edit") }
                     else FilledTonalButton({ onStartRoutine(r) }, Modifier.semantics { contentDescription = "Start ${r.routine.title}" }) { Text("Start") }

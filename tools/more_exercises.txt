@@ -252,6 +252,7 @@ Bodyweight Biceps Curl on Rings | | BI | AB
 Single-Arm Triceps Pushdown | Cable | TI | | *
 Cross-Cable Triceps Extension | Cable | TI | | * | cross body
 Overhead Cable Triceps Extension, One Arm | Cable | TI
+Single-Arm Cable Triceps Pushover | Cable | TI | | | one arm tricep push over overhead extension
 Overhead Cable Triceps Extension, Bar | Cable | TI | | | katana
 Dumbbell Skullcrusher | Dumbbell | TI
 Incline Skullcrusher | EZ bar | TI
@@ -269,6 +270,10 @@ Dumbbell Wrist Extension | Dumbbell | FA
 Hand Gripper | | FA
 Dumbbell Hold | Dumbbell | FA | TR
 Reverse Wrist Curl, Cable | Cable | FA
+# Tools by Golden Grip. The Pronator turns the wrist against a chain. The Finisher rests on the back of the hand, so nothing has to grip.
+Popeye's Pronator, Pronation | | FA | | | Popeyes Golden Grip wrist rotation
+Popeye's Pronator, Supination | | FA | BI | | Popeyes Golden Grip wrist rotation
+Forearm Finisher | | FA | | | Golden Grip wrist extension reverse wrist curl
 
 # Core
 Hollow Body Hold | Bodyweight | AB

@@ -121,24 +121,26 @@ class Repo(
 
     suspend fun startWorkout(from: MyWorkout): Long = startWorkout(
         from.routine.title,
-        from.exercises.map { Planned(SessionExercise(0, 0, it.position, it.exerciseKey, it.name, it.primaryMuscles, it.secondaryMuscles), it.sets, it.warmUps) },
+        from.exercises.map { Planned(SessionExercise(0, 0, it.position, it.exerciseKey, it.name, it.primaryMuscles, it.secondaryMuscles, it.cardio), it.sets, it.warmUps) },
     )
+
+    private val bodyKg get() = settings.prefs.value.profile.weightKg
 
     private suspend fun startWorkout(name: String, exercises: List<Planned>): Long {
         training.active()?.let { return it.id }
         val now = System.currentTimeMillis()
-        return training.start(Session(name = name, startedAt = now, updatedAt = now), exercises)
+        return training.start(Session(name = name, startedAt = now, updatedAt = now), exercises.map { p -> Planned(p.exercise.copy(bodyKg = if (p.exercise.cardio == null) null else bodyKg), p.sets, p.warmUps) })
     }
 
     suspend fun addToRoutine(id: Long, x: Exercise, sets: Int) {
         val w = training.routine(id) ?: return
         val position = (w.rawExercises.maxOfOrNull { it.position } ?: -1) + 1
-        training.insert(RoutineExercise(0, id, position, x.key, x.name, x.primary, x.secondary, sets.coerceIn(1, MAX_SETS)))
+        training.insert(RoutineExercise(0, id, position, x.key, x.name, x.primary, x.secondary, sets.coerceIn(1, MAX_SETS), cardio = x.cardio))
     }
 
     /** A whole own workout at once: exercises with their sets and warm-up sets. */
     suspend fun addRoutine(name: String, exercises: List<Triple<Exercise, Int, Int>>) = training.addRoutine(
-        name, exercises.mapIndexed { i, (x, sets, warmUps) -> RoutineExercise(0, 0, i, x.key, x.name, x.primary, x.secondary, sets.coerceIn(1, MAX_SETS), warmUps.coerceIn(0, MAX_WARM_UPS)) },
+        name, exercises.mapIndexed { i, (x, sets, warmUps) -> RoutineExercise(0, 0, i, x.key, x.name, x.primary, x.secondary, sets.coerceIn(1, MAX_SETS), if (x.cardio == null) warmUps.coerceIn(0, MAX_WARM_UPS) else 0, x.cardio) },
     )
 
     suspend fun moveInRoutine(e: RoutineExercise, by: Int) {
@@ -153,7 +155,7 @@ class Repo(
     suspend fun addExercise(sessionId: Long, x: Exercise, sets: Int) {
         val w = training.workout(sessionId) ?: return
         val position = (w.rawExercises.maxOfOrNull { it.exercise.position } ?: -1) + 1
-        val row = training.insert(SessionExercise(0, sessionId, position, x.key, x.name, x.primary, x.secondary))
+        val row = training.insert(SessionExercise(0, sessionId, position, x.key, x.name, x.primary, x.secondary, x.cardio, if (x.cardio == null) null else bodyKg))
         training.insertSets(List(sets.coerceIn(1, MAX_SETS)) { WorkSet(exerciseId = row, position = it) })
         touch(w.session)
     }
@@ -163,7 +165,7 @@ class Repo(
     }
 
     suspend fun saveSet(s: WorkSet) {
-        training.fillSet(s.id, s.weightKg, s.reps, s.done, s.warmUp)
+        training.fillSet(s.id, s.weightKg, s.reps, s.done, s.warmUp, s.seconds, s.meters, s.kcal)
         // Remembers when training last happened, in case Finish is only tapped hours later.
         if (s.done) training.sessionOf(s.exerciseId)?.let { if (it.endedAt == null) touch(it) }
     }
@@ -181,10 +183,10 @@ class Repo(
     suspend fun finishWorkout(id: Long): Boolean {
         val w = training.workout(id) ?: return false
         val all = w.rawExercises.flatMap { it.rawSets }
-        if (all.none { it.reps != null }) return false
-        training.updateSets(all.filter { it.reps != null }.map { it.copy(done = true) })
-        all.filter { it.reps == null }.forEach { training.deleteSet(it.id) }
-        w.rawExercises.filter { e -> e.rawSets.none { it.reps != null } }.forEach { training.deleteExercise(it.exercise.id) }
+        if (all.none { it.filled }) return false
+        training.updateSets(all.filter { it.filled }.map { it.copy(done = true) })
+        all.filter { !it.filled }.forEach { training.deleteSet(it.id) }
+        w.rawExercises.filter { e -> e.rawSets.none { it.filled } }.forEach { training.deleteExercise(it.exercise.id) }
         val now = System.currentTimeMillis()
         val ended = if (now - w.session.updatedAt > FORGOTTEN_MS) maxOf(w.session.updatedAt, w.session.startedAt) else now
         training.update(w.session.copy(endedAt = w.session.endedAt ?: ended, updatedAt = maxOf(now, w.session.updatedAt + 1), dirty = true))
@@ -245,10 +247,10 @@ class Repo(
             health.deleteWorkouts(gone)
             dao.clearDeleted(gone)
         }
-        val sessions = training.dirtySessions()
-        if (sessions.isNotEmpty()) {
-            health.writeWorkouts(sessions)
-            sessions.forEach { training.markSynced(it.uuid, it.updatedAt) }
+        val done = training.dirtyWorkouts()
+        if (done.isNotEmpty()) {
+            health.writeWorkouts(done)
+            done.forEach { training.markSynced(it.session.uuid, it.session.updatedAt) }
         }
     }
 

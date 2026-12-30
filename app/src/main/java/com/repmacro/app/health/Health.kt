@@ -24,6 +24,7 @@ import com.repmacro.app.data.Meal
 import com.repmacro.app.data.IMPORT_PREFIX
 import com.repmacro.app.data.Session
 import com.repmacro.app.data.WeighIn
+import com.repmacro.app.data.Workout
 import java.time.Instant
 import java.time.LocalDate
 import java.time.Period
@@ -61,8 +62,8 @@ class Health(private val context: Context) {
         uuids.chunked(200).forEach { client.deleteRecords(NutritionRecord::class, emptyList(), it) }
     }
 
-    suspend fun writeWorkouts(sessions: List<Session>) {
-        sessions.chunked(200).forEach { chunk -> client.insertRecords(chunk.map { it.toRecord() }) }
+    suspend fun writeWorkouts(all: List<Workout>) {
+        all.chunked(200).forEach { chunk -> client.insertRecords(chunk.map { it.session.toRecord(type = it.healthType()) }) }
     }
 
     suspend fun deleteWorkouts(uuids: List<String>) {
@@ -151,7 +152,31 @@ fun WeighIn.toRecord(zone: ZoneId = ZoneId.systemDefault()) = Instant.ofEpochMil
 
 fun WeighIn.toFatRecord(zone: ZoneId = ZoneId.systemDefault()) = fat?.let { f -> Instant.ofEpochMilli(at).let { BodyFatRecord(it, zone.rules.getOffset(it), Percentage(f.coerceIn(0.0, 100.0)), meta()) } }
 
-fun Session.toRecord(zone: ZoneId = ZoneId.systemDefault()): ExerciseSessionRecord {
+/** Cardio on its own goes by its own name. The calories aren't sent, because a watch would often have counted them already. */
+fun Workout.healthType(): Int {
+    val done = rawExercises.filter { it.done.isNotEmpty() }.map { it.exercise }
+    if (done.isEmpty() || done.any { it.cardio == null }) return ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING
+    return done.map { cardioTypes[it.exerciseKey] ?: ExerciseSessionRecord.EXERCISE_TYPE_OTHER_WORKOUT }.distinct().singleOrNull() ?: ExerciseSessionRecord.EXERCISE_TYPE_OTHER_WORKOUT
+}
+
+private val cardioTypes = buildMap {
+    fun put(type: Int, vararg keys: String) = keys.forEach { put("rm-$it", type) }
+    put(ExerciseSessionRecord.EXERCISE_TYPE_WALKING, "walking", "brisk-walking", "treadmill-walk", "incline-treadmill-walk", "steep-incline-treadmill-walk", "nordic-walking", "walking-the-dog")
+    put(ExerciseSessionRecord.EXERCISE_TYPE_HIKING, "hiking", "hiking-with-a-backpack")
+    put(ExerciseSessionRecord.EXERCISE_TYPE_RUNNING, "jogging", "running", "cross-country-running")
+    put(ExerciseSessionRecord.EXERCISE_TYPE_RUNNING_TREADMILL, "treadmill-run")
+    put(ExerciseSessionRecord.EXERCISE_TYPE_BIKING, "cycling", "mountain-biking")
+    put(ExerciseSessionRecord.EXERCISE_TYPE_BIKING_STATIONARY, "stationary-bike", "spinning-class")
+    put(ExerciseSessionRecord.EXERCISE_TYPE_ROWING_MACHINE, "rowing-machine", "rowing-machine-hard")
+    put(ExerciseSessionRecord.EXERCISE_TYPE_ELLIPTICAL, "elliptical", "elliptical-hard")
+    put(ExerciseSessionRecord.EXERCISE_TYPE_STAIR_CLIMBING_MACHINE, "stair-climber")
+    put(ExerciseSessionRecord.EXERCISE_TYPE_STAIR_CLIMBING, "climbing-stairs", "running-up-stairs")
+    put(ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL, "swimming-easy-laps", "swimming-fast-laps", "swimming-breaststroke")
+    put(ExerciseSessionRecord.EXERCISE_TYPE_HIGH_INTENSITY_INTERVAL_TRAINING, "hiit", "hiit-all-out")
+    put(ExerciseSessionRecord.EXERCISE_TYPE_BOXING, "punching-bag", "boxing-sparring")
+}
+
+fun Session.toRecord(zone: ZoneId = ZoneId.systemDefault(), type: Int = ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING): ExerciseSessionRecord {
     val start = Instant.ofEpochMilli(startedAt)
     // The record needs a non-empty interval.
     val end = maxOf(Instant.ofEpochMilli(endedAt ?: startedAt), start.plusSeconds(1))
@@ -161,7 +186,7 @@ fun Session.toRecord(zone: ZoneId = ZoneId.systemDefault()): ExerciseSessionReco
         endTime = end,
         endZoneOffset = zone.rules.getOffset(end),
         metadata = Metadata.manualEntry(clientRecordId = uuid, clientRecordVersion = updatedAt),
-        exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING,
+        exerciseType = type,
         title = name,
     )
 }

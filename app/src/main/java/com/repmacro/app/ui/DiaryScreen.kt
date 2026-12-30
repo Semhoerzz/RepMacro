@@ -1,5 +1,6 @@
 package com.repmacro.app.ui
 
+import com.repmacro.app.data.earned
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -73,7 +74,7 @@ fun amountText(amount: Double, unit: String) =
 
 @Composable
 fun DiaryScreen(
-    date: LocalDate, entries: List<Entry>?, prefs: Prefs, activity: Activity?,
+    date: LocalDate, entries: List<Entry>?, prefs: Prefs, activity: Activity?, cardio: Double,
     onDate: (LocalDate) -> Unit, onAdd: (Meal) -> Unit, onEntry: (Entry) -> Unit, onCopy: (Meal) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -84,7 +85,7 @@ fun DiaryScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            item { Summary(entries.map { it.nutrients }.total(), prefs, activity) }
+            item { Summary(entries.map { it.nutrients }.total(), prefs, activity, cardio) }
             items(listOf(Meal.BREAKFAST, Meal.LUNCH, Meal.DINNER, Meal.SNACK), key = { it.name }) { meal ->
                 MealPanel(meal, entries.filter { it.meal == meal }, onAdd, onEntry, onCopy)
             }
@@ -138,10 +139,10 @@ private fun DateBar(date: LocalDate, onDate: (LocalDate) -> Unit) {
 }
 
 @Composable
-private fun Summary(n: Nutrients, prefs: Prefs, activity: Activity?) {
+private fun Summary(n: Nutrients, prefs: Prefs, activity: Activity?, cardio: Double) {
     val g = prefs.goals
     val units = LocalMeasures.current
-    val burned = if (prefs.addBurned) activity?.activeKcal ?: 0.0 else 0.0
+    val burned = prefs.earned(activity?.activeKcal, cardio)
     val budget = g.kcal + burned
     val left = budget - n.kcal
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
@@ -158,9 +159,9 @@ private fun Summary(n: Nutrients, prefs: Prefs, activity: Activity?) {
                 NutrientMeter("Fat", n.fat, g.fat, "g", Hue.fat)
                 NutrientMeter("Carbs", n.carbs, g.carbs, "g", Hue.carbs)
             }
-            if (burned > 0) {
+            if (burned >= .5) {
                 Spacer(Modifier.height(12.dp))
-                Text("Your budget includes ${units.energyText(burned)} burned.", style = MaterialTheme.typography.bodySmall, color = muted)
+                Text("Your budget includes ${units.energyText(burned)} ${if (prefs.addCardio && burned == cardio) "from cardio" else "burned"}.", style = MaterialTheme.typography.bodySmall, color = muted)
             }
             val minor = minorLine(n)
             if (minor.isNotEmpty()) {
@@ -168,7 +169,7 @@ private fun Summary(n: Nutrients, prefs: Prefs, activity: Activity?) {
                 Text(minor, style = MaterialTheme.typography.bodySmall, color = muted)
             }
             val moved = listOfNotNull(
-                activity?.steps?.let { "${fmtInt(it.toDouble())} steps" },
+                activity?.steps?.let { "${fmtInt(it.toDouble())} of ${fmtInt(prefs.stepGoal.toDouble())} steps" },
                 activity?.activeKcal?.let { "${units.energyText(it)} active" },
             )
             if (moved.isNotEmpty()) {

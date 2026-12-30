@@ -36,6 +36,10 @@ data class Prefs(
     val healthSync: Boolean = false,
     /** Raise the calorie budget by the active calories Health Connect reports. */
     val addBurned: Boolean = false,
+    /** Raise it by what cardio exercises burn. */
+    val addCardio: Boolean = true,
+    /** Steps to take in a day. */
+    val stepGoal: Int = 8000,
     val measures: Measures = Measures(),
     /** Rest between sets in seconds; 0 turns the timer off. */
     val restSeconds: Int = 90,
@@ -73,6 +77,8 @@ class SettingsStore(private val context: Context, private val fresh: Boolean = f
             putFloat("fat", p.goals.fat.toFloat())
             putBoolean("healthSync", p.healthSync)
             putBoolean("addBurned", p.addBurned)
+            putBoolean("addCardio", p.addCardio)
+            putInt("stepGoal", p.stepGoal)
             p.measures.let {
                 putBoolean("pounds", it.pounds)
                 putBoolean("kilojoules", it.kilojoules)
@@ -134,6 +140,8 @@ class SettingsStore(private val context: Context, private val fresh: Boolean = f
             Goals(f("kcal", d.goals.kcal), f("protein", d.goals.protein), f("carbs", d.goals.carbs), f("fat", d.goals.fat)),
             sp.getBoolean("healthSync", false),
             sp.getBoolean("addBurned", false),
+            sp.getBoolean("addCardio", true),
+            sp.getInt("stepGoal", d.stepGoal),
             Measures(
                 sp.getBoolean("kilojoules", false), sp.getBoolean("foodOunces", false), sp.getBoolean("drinkOunces", false),
                 sp.getBoolean("pounds", false), pick("bodyUnit", BodyUnit.entries) ?: BodyUnit.KG, sp.getBoolean("feet", false),

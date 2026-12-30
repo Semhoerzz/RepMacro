@@ -342,14 +342,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val workouts: StateFlow<List<Workout>?> = repo.training.workouts().state(null)
     // Worked out in the background, but handed over on the main thread.
     val records: StateFlow<RecordBook?> = repo.training.workouts().mapLatest<List<Workout>, RecordBook?> { withContext(Dispatchers.Default) { RecordBook(it) } }.state(null)
-    val badges: StateFlow<BadgeBook?> = combine(repo.training.workouts(), repo.dao.foodDays(), repo.dao.newFoods(), repo.settings.prefs.map { it.pounds }.distinctUntilChanged(), today) { w, days, foods, pounds, now ->
-        suspend { withContext(Dispatchers.Default) { BadgeBook(w, RecordBook(w).broken, days, foods, pounds, now) } }
+    val badges: StateFlow<BadgeBook?> = combine(repo.training.workouts(), repo.dao.foodDays(), repo.dao.newFoods(), combine(repo.settings.prefs.map { it.pounds }.distinctUntilChanged(), repo.training.steps(), ::Pair), today) { w, days, foods, (pounds, steps), now ->
+        suspend { withContext(Dispatchers.Default) { BadgeBook(w, RecordBook(w).broken, days, foods, pounds, now, steps = steps) } }
     }.mapLatest<suspend () -> BadgeBook, BadgeBook?> { it() }.state(null)
     var rest by mutableStateOf(live.rest.value)
         private set
     var exerciseQuery by mutableStateOf("")
         private set
     var exerciseGroup by mutableStateOf<MuscleGroup?>(null)
+        private set
+    /** Only cardio in the list. */
+    var exerciseCardio by mutableStateOf(false)
         private set
     var exercises by mutableStateOf<List<Exercise>?>(null)
         private set
@@ -408,7 +411,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun saveSet(s: WorkSet, ticked: Boolean) {
         viewModelScope.launch { setLock.withLock { repo.saveSet(s) } }
         val seconds = prefs.value.restSeconds
-        if (ticked && seconds > 0) live.startRest(Rest(System.currentTimeMillis() + seconds * 1000L, seconds))
+        // After a run there is no next set to rest for.
+        if (ticked && s.reps != null && seconds > 0) live.startRest(Rest(System.currentTimeMillis() + seconds * 1000L, seconds))
     }
     fun addSet(e: ExerciseWithSets) = train { repo.addSet(e) }
     fun addWarmUp(e: ExerciseWithSets) = train { repo.training.addWarmUp(e.exercise.id) }
@@ -429,7 +433,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun finishWorkout(w: Workout) = train {
         val wasActive = w.session.endedAt == null
         if (!repo.finishWorkout(w.session.id)) {
-            notify(Notice(if (wasActive) "Fill in the reps of at least one set first, or discard the workout." else "Fill in the reps of at least one set, or delete the workout."))
+            notify(Notice(if (wasActive) "Fill in at least one set first, or discard the workout." else "Fill in at least one set, or delete the workout."))
             return@train
         }
         if (wasActive) {
@@ -457,24 +461,26 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun openPicker(id: Long, routine: Boolean = false) {
         exercises = null
-        findExercises("", null)
+        findExercises("", null, false)
         open(Screen.PickExercise(id, routine))
     }
 
-    fun findExercises(q: String = exerciseQuery, g: MuscleGroup? = exerciseGroup) {
+    fun findExercises(q: String = exerciseQuery, g: MuscleGroup? = exerciseGroup, cardio: Boolean = exerciseCardio) {
+        exerciseCardio = cardio
         exerciseQuery = q
         exerciseGroup = g
         exerciseJob?.cancel()
         exerciseJob = viewModelScope.launch {
-            exercises = library.search(q, repo.training.customExercises().first().map { it.toExercise() }, g)
+            exercises = library.search(q, repo.training.customExercises().first().map { it.toExercise() }, g, cardio)
         }
     }
 
     fun addExercise(to: Long, routine: Boolean, x: Exercise) = train {
-        if (routine) repo.addToRoutine(to, x, 3)
+        val sets = if (x.cardio == null) 3 else 1
+        if (routine) repo.addToRoutine(to, x, sets)
         else {
             val w = repo.training.workout(to) ?: return@train
-            repo.addExercise(to, x, workouts.value.orEmpty().previousSets(x.key, w.session).size.takeIf { it > 0 } ?: 3)
+            repo.addExercise(to, x, workouts.value.orEmpty().previousSets(x.key, w.session).size.takeIf { it > 0 } ?: sets)
         }
         while (screen is Screen.PickExercise || screen is Screen.NewExercise) stack.removeAt(stack.lastIndex)
     }
@@ -701,6 +707,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setGoals(g: Goals) = repo.settings.update { it.copy(goals = g) }
     fun setAddBurned(on: Boolean) = repo.settings.update { it.copy(addBurned = on) }
+    fun setAddCardio(on: Boolean) = repo.settings.update { it.copy(addCardio = on) }
+    fun setStepGoal(steps: Int) {
+        repo.settings.update { it.copy(stepGoal = steps) }
+        viewModelScope.launch { repo.training.setStepGoal(LocalDate.now(), steps) }
+    }
     fun setHealthSync(on: Boolean) { repo.settings.update { it.copy(healthSync = on) }; refreshHealth() }
 
     fun permissionsAnswered(result: Set<String>) {
@@ -734,7 +745,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 if (d == day.value) activity = a
                 val today = LocalDate.now()
                 burnedToday = (if (d == today) a else health.activity(today, granted))?.activeKcal ?: 0.0
-                steps = if (Health.READ_STEPS in granted) health.stepsByDay(today.minusDays(6), today, granted) else null
+                // Health Connect shares the last 30 days, which also catches up on days when the app wasn't opened.
+                val walked = if (Health.READ_STEPS in granted) health.stepsByDay(today.minusDays(29), today, granted) else null
+                steps = walked
+                if (walked != null) repo.training.saveSteps(walked, prefs.value.stepGoal, today)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

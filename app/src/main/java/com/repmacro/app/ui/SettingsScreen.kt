@@ -38,11 +38,13 @@ import com.repmacro.app.data.parseNutrient
 import com.repmacro.app.health.Health
 import com.repmacro.app.health.HealthStatus
 
+private val STEP_GOALS = 1_000..100_000
+
 @Composable
 fun SettingsScreen(
     prefs: Prefs, status: HealthStatus, granted: Set<String>, syncProblem: Boolean,
     onGoals: (Goals) -> Unit, onConnect: () -> Unit, onInstall: () -> Unit, onManage: () -> Unit,
-    onSync: (Boolean) -> Unit, onAddBurned: (Boolean) -> Unit, onResend: () -> Unit,
+    onSync: (Boolean) -> Unit, onAddBurned: (Boolean) -> Unit, onAddCardio: (Boolean) -> Unit, onStepGoal: (Int) -> Unit, onResend: () -> Unit,
     onRest: (Int) -> Unit, onReminders: () -> Unit, onPlan: () -> Unit, onUnits: () -> Unit, onAppearance: () -> Unit, onDashboard: () -> Unit,
     onSetup: () -> Unit, onCredits: () -> Unit, updates: String, onUpdates: () -> Unit, onTransfer: () -> Unit, onAssistant: () -> Unit, modifier: Modifier = Modifier,
 ) {
@@ -51,6 +53,16 @@ fun SettingsScreen(
         SectionTitle("Daily goals")
         GoalFields(prefs.goals) { g -> if (g != null) onGoals(g) }
         TextButton(onPlan, Modifier.padding(top = 4.dp)) { Text("Work out my goals for me") }
+        SectionTitle("Steps and cardio")
+        Panel {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                var steps by rememberSaveable { mutableStateOf("${prefs.stepGoal}") }
+                val goal = steps.toIntOrNull()?.takeIf { it in STEP_GOALS }
+                NumberField("Step goal per day", steps, { v -> steps = v.filter(Char::isDigit).take(6); steps.toIntOrNull()?.takeIf { it in STEP_GOALS }?.let(onStepGoal) }, suffix = "steps", error = if (goal == null) "Enter ${fmtInt(STEP_GOALS.first.toDouble())} to ${fmtInt(STEP_GOALS.last.toDouble())}" else null, last = true)
+                if (Health.READ_STEPS !in granted) Text("Your steps come from Samsung Health, Google or your watch. Connect Health Connect below to count them.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Toggle("Add cardio to my budget", "What you burn with cardio exercises can be eaten the same day. Turn it off if your calorie goal already counts your training.", prefs.addCardio, onAddCardio)
+            }
+        }
         SectionTitle("Personalize")
         Panel {
             val m = prefs.measures
@@ -150,7 +162,7 @@ private fun HealthSection(
         else -> {
             Toggle("Share my meals, workouts and weight", "Adds, edits and deletions are kept in step.", prefs.healthSync, onSync)
             if (Health.READ_ACTIVE in granted) {
-                Toggle("Add burned calories to my budget", "Uses active calories from your watch or phone.", prefs.addBurned, onAddBurned)
+                Toggle("Add burned calories to my budget", "Uses active calories from your watch or phone. If you also log cardio, only the higher of the two counts.", prefs.addBurned, onAddBurned)
             }
             if (!granted.containsAll(Health.PERMISSIONS)) {
                 Text("Not everything is allowed yet: " + listOfNotNull("workouts".takeIf { Health.WRITE_WORKOUTS !in granted }, "steps".takeIf { Health.READ_STEPS !in granted }, "active calories".takeIf { Health.READ_ACTIVE !in granted }, "weight".takeIf { !granted.containsAll(setOf(Health.READ_WEIGHT, Health.WRITE_WEIGHT)) }, "body fat".takeIf { !granted.containsAll(setOf(Health.READ_FAT, Health.WRITE_FAT)) }).joinToString() + ".", color = muted)

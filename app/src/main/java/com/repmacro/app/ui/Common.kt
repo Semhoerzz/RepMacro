@@ -1,5 +1,6 @@
 package com.repmacro.app.ui
 
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.input.TransformedText
@@ -96,7 +97,8 @@ fun Panel(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content:
 @Composable
 fun BackBar(title: String, onBack: () -> Unit, actions: @Composable () -> Unit = {}) {
     TopAppBar(
-        title = { Text(title, maxLines = 1) },
+        // Names of workouts can be long, so they first get smaller and only then lose their end.
+        title = { LocalTextStyle.current.let { Text(title, autoSize = TextAutoSize.StepBased(minFontSize = 15.sp, maxFontSize = it.fontSize), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) } },
         navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
         actions = { actions() },
     )

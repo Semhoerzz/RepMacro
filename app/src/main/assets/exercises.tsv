@@ -974,6 +974,7 @@ rm-bodyweight-biceps-curl-on-rings	Bodyweight Biceps Curl on Rings		BICEPS	ABS
 rm-single-arm-triceps-pushdown	Single-Arm Triceps Pushdown	Cable	TRICEPS_LATERAL	TRICEPS_LONG	1	
 rm-cross-cable-triceps-extension	Cross-Cable Triceps Extension	Cable	TRICEPS_LATERAL	TRICEPS_LONG	1	cross body
 rm-overhead-cable-triceps-extension-one-arm	Overhead Cable Triceps Extension, One Arm	Cable	TRICEPS_LONG	TRICEPS_LATERAL		
+rm-single-arm-cable-triceps-pushover	Single-Arm Cable Triceps Pushover	Cable	TRICEPS_LONG	TRICEPS_LATERAL		one arm tricep push over overhead extension
 rm-overhead-cable-triceps-extension-bar	Overhead Cable Triceps Extension, Bar	Cable	TRICEPS_LONG	TRICEPS_LATERAL		katana
 rm-dumbbell-skullcrusher	Dumbbell Skullcrusher	Dumbbell	TRICEPS_LONG	TRICEPS_LATERAL		
 rm-incline-skullcrusher	Incline Skullcrusher	EZ bar	TRICEPS_LONG	TRICEPS_LATERAL		
@@ -991,6 +992,9 @@ rm-dumbbell-wrist-extension	Dumbbell Wrist Extension	Dumbbell	FOREARMS_OUTER
 rm-hand-gripper	Hand Gripper		FOREARMS_INNER			
 rm-dumbbell-hold	Dumbbell Hold	Dumbbell	FOREARMS_INNER	TRAPS		
 rm-reverse-wrist-curl-cable	Reverse Wrist Curl, Cable	Cable	FOREARMS_OUTER			
+rm-popeye-s-pronator-pronation	Popeye's Pronator, Pronation		FOREARMS_INNER			Popeyes Golden Grip wrist rotation
+rm-popeye-s-pronator-supination	Popeye's Pronator, Supination		FOREARMS_OUTER	BICEPS		Popeyes Golden Grip wrist rotation
+rm-forearm-finisher	Forearm Finisher		FOREARMS_OUTER			Golden Grip wrist extension reverse wrist curl
 rm-hollow-body-hold	Hollow Body Hold	Bodyweight	ABS			
 rm-hollow-rock	Hollow Rock	Bodyweight	ABS			
 rm-v-up	V-Up	Bodyweight	ABS			
@@ -1043,3 +1047,55 @@ rm-jumping-jack	Jumping Jack	Bodyweight	CALVES_UPPER	CALVES_LOWER,SIDE_DELTS
 rm-double-under	Double-Under		CALVES_UPPER	CALVES_LOWER,FOREARMS_INNER		jump rope
 rm-inchworm	Inchworm	Bodyweight	ABS	HAMSTRINGS,FRONT_DELTS		
 rm-kettlebell-clean-and-press	Kettlebell Clean and Press	Kettlebell	FRONT_DELTS	GLUTES,HAMSTRINGS,TRICEPS_LATERAL		
+rm-walking	Walking				1	walk stroll	3.8	WALK
+rm-brisk-walking	Brisk Walking					power walk fast	4.8	WALK
+rm-treadmill-walk	Treadmill Walk	Machine			1	walking	3.8	WALK
+rm-incline-treadmill-walk	Incline Treadmill Walk	Machine			1	walking uphill	7.0	
+rm-steep-incline-treadmill-walk	Steep Incline Treadmill Walk	Machine				walking uphill 12-3-30 12 3 30	8.8	
+rm-nordic-walking	Nordic Walking					poles	4.3	
+rm-walking-the-dog	Walking the Dog						3.0	WALK
+rm-hiking	Hiking				1	hike walk hills	5.3	
+rm-hiking-with-a-backpack	Hiking with a Backpack					rucking ruck hike	7.8	
+rm-jogging	Jogging					jog run	7.5	RUN
+rm-running	Running				1	run outdoor	9.3	RUN
+rm-treadmill-run	Treadmill Run	Machine			1	running jogging	9.3	RUN
+rm-cross-country-running	Cross Country Running					trail run	9.3	
+rm-running-up-stairs	Running Up Stairs					stadium steps	15.0	
+rm-cycling	Cycling				1	bike bicycle ride	7.0	RIDE
+rm-mountain-biking	Mountain Biking					MTB bike cycling	8.5	
+rm-stationary-bike	Stationary Bike	Machine			1	exercise bike cycling hometrainer ergometer	6.8	
+rm-spinning-class	Spinning Class	Machine				spin RPM indoor cycling bike	9.0	
+rm-rowing-machine	Rowing Machine	Machine			1	rower erg ergometer concept2	5.0	
+rm-rowing-machine-hard	Rowing Machine, Hard	Machine				rower erg ergometer concept2 vigorous	7.5	
+rm-elliptical	Elliptical	Machine			1	cross trainer crosstrainer	5.0	
+rm-elliptical-hard	Elliptical, Hard	Machine				cross trainer crosstrainer vigorous	9.0	
+rm-stair-climber	Stair Climber	Machine			1	stairmaster stepper stepmill stairs	9.3	
+rm-climbing-stairs	Climbing Stairs					stair walking	6.8	
+rm-ski-machine	Ski Machine	Machine				skierg ski erg	6.8	
+rm-jump-rope	Jump Rope				1	skipping rope jumping	11.0	
+rm-swimming-easy-laps	Swimming, Easy Laps				1	swim freestyle crawl slow	5.8	
+rm-swimming-fast-laps	Swimming, Fast Laps					swim freestyle crawl vigorous	9.8	
+rm-swimming-breaststroke	Swimming, Breaststroke					swim	5.3	
+rm-water-aerobics	Water Aerobics					aqua	5.5	
+rm-hiit	HIIT				1	high intensity interval training	7.0	
+rm-hiit-all-out	HIIT, All Out					high intensity interval training tabata burpees vigorous	11.0	
+rm-circuit-training	Circuit Training					crossfit	5.0	
+rm-circuit-training-hard	Circuit Training, Hard					crossfit kettlebells vigorous	7.5	
+rm-aerobics	Aerobics					class	7.3	
+rm-step-aerobics	Step Aerobics					class steps	7.3	
+rm-zumba	Zumba					dance class	6.5	
+rm-dancing-salsa-or-swing	Dancing, Salsa or Swing					dance merengue	4.5	
+rm-punching-bag	Punching Bag				1	boxing heavy bag	5.8	
+rm-boxing-sparring	Boxing, Sparring						7.8	
+rm-kickboxing	Kickboxing					muay thai	7.3	
+rm-martial-arts	Martial Arts					judo karate jiu jitsu taekwondo	10.3	
+rm-basketball	Basketball						7.5	
+rm-soccer	Soccer					football	7.0	
+rm-tennis	Tennis					padel	6.8	
+rm-badminton	Badminton						5.5	
+rm-squash	Squash					racket	7.3	
+rm-table-tennis	Table Tennis					ping pong	4.0	
+rm-beach-volleyball	Beach Volleyball						8.0	
+rm-inline-skating	Inline Skating					rollerblading roller skate	7.5	
+rm-rock-climbing	Rock Climbing					bouldering climb	5.8	
+rm-kayaking	Kayaking					canoe paddle	5.0	

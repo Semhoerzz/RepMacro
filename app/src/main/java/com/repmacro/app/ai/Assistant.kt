@@ -1,5 +1,10 @@
 package com.repmacro.app.ai
 
+import com.repmacro.app.data.earned
+import com.repmacro.app.data.cardioKcal
+import com.repmacro.app.data.minutesText
+import com.repmacro.app.data.distanceText
+import com.repmacro.app.data.kcal
 import com.repmacro.app.data.Base
 import com.repmacro.app.data.Entry
 import com.repmacro.app.data.Exercise
@@ -157,7 +162,7 @@ class Assistant(private val repo: Repo, private val library: ExerciseLibrary) {
                 .put("note", "The card is on screen, but nothing is in the diary yet. Tell the user to check it and tap Add.")
         },
         Tool(
-            "find_exercise", "Looks up exercises in the app's list by name, equipment or muscle group. Call it once for each muscle group you need.",
+            "find_exercise", "Looks up exercises in the app's list by name, equipment or muscle group. Cardio, such as running or rowing, is found by name. Call it once for each muscle group you need.",
             schema("query" to text("One exercise or a piece of equipment, such as 'dumbbell row'. Empty for everything in the muscle group"), "muscles" to choice("Only this muscle group", MuscleGroup.entries.map { it.label.lowercase() }), needed = listOf("query")),
         ) { args ->
             val group = MuscleGroup.entries.find { it.label.equals(args.optString("muscles"), true) }
@@ -178,7 +183,7 @@ class Assistant(private val repo: Repo, private val library: ExerciseLibrary) {
             val list = args.objects("exercises").take(20).mapNotNull { o ->
                 val name = o.optString("name").take(100)
                 val x = search(name, null).let { all -> all.find { it.name.equals(name, true) } ?: all.firstOrNull() } ?: return@mapNotNull null.also { missing += name }
-                PlannedExercise(x, o.optInt("sets", 3).coerceIn(1, MAX_SETS), o.optInt("warm_up_sets").coerceIn(0, MAX_WARM_UPS))
+                PlannedExercise(x, o.optInt("sets", if (x.cardio == null) 3 else 1).coerceIn(1, MAX_SETS), if (x.cardio == null) o.optInt("warm_up_sets").coerceIn(0, MAX_WARM_UPS) else 0)
             }
             if (missing.isNotEmpty() || list.isEmpty()) return@Tool JSONObject().put("error", "Not in the app: ${missing.joinToString()}. Look for others with find_exercise.")
             onProposal(Proposal.Plan(args.optString("name").replace(Regex("\\s+"), " ").trim().take(60).ifEmpty { "My workout" }, list))
@@ -225,8 +230,10 @@ class Assistant(private val repo: Repo, private val library: ExerciseLibrary) {
                 now.filter { it.meal == m }.takeIf { it.isNotEmpty() }?.let { e -> appendLine("- ${m.label}: " + e.take(if (short) 6 else 15).joinToString("; ") { "${it.info.name.take(50)} (${fmt(it.amount)} ${it.unit}, ${it.nutrients.kcal.roundToInt()} kcal)" }) }
             }
             now.map { it.nutrients }.total().let { e ->
+                val extra = prefs.earned(null, workouts.cardioKcal(today))
+                if (extra >= 1) appendLine("Cardio today burned ${extra.roundToInt()} kcal, which may be eaten on top of the goal.")
                 fun left(goal: Double, had: Double, unit: String) = (goal - had).roundToInt().let { if (it >= 0) "$it $unit" else "${-it} $unit over" }
-                appendLine("Left for today: ${left(g.kcal, e.kcal, "kcal")}, protein ${left(g.protein, e.protein, "g")}, carbs ${left(g.carbs, e.carbs, "g")}, fat ${left(g.fat, e.fat, "g")}.")
+                appendLine("Left for today: ${left(g.kcal + extra, e.kcal, "kcal")}, protein ${left(g.protein, e.protein, "g")}, carbs ${left(g.carbs, e.carbs, "g")}, fat ${left(g.fat, e.fat, "g")}.")
             }
             val before = (1L..6L).map { today.minusDays(it) }.mapNotNull { d -> byDay[d]?.let { d to it } }
             if (before.isNotEmpty()) appendLine("\nDays before:")
@@ -238,7 +245,7 @@ class Assistant(private val repo: Repo, private val library: ExerciseLibrary) {
             appendLine(if (done.isEmpty()) "\nNo finished workouts yet." else "\nLatest workouts, newest first:")
             done.take(if (short) 2 else 8).forEach { w ->
                 appendLine("- ${w.session.date}, ${w.session.name}" + (w.minutes?.let { ", $it min" } ?: "") + ": " + w.exercises.filter { it.done.isNotEmpty() }.joinToString("; ") { e ->
-                    e.exercise.name + " " + e.done.joinToString { s -> (s.weightKg?.let { "${fmt((kgTo(it, prefs.pounds) * 10).roundToInt() / 10.0)}×" } ?: "") + (s.reps ?: 0) }
+                    e.exercise.name + " " + e.done.joinToString { s -> if (e.exercise.cardio != null) listOfNotNull(s.seconds?.let { "${minutesText(it)} min" }, s.meters?.let { distanceText(it, prefs.measures.feet) }, "${e.exercise.kcal(s).roundToInt()} kcal").joinToString(" ") else (s.weightKg?.let { "${fmt((kgTo(it, prefs.pounds) * 10).roundToInt() / 10.0)}×" } ?: "") + (s.reps ?: 0) }
                 })
             }
             val sets = muscleSets(done.lastDays(7, today))

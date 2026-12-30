@@ -1,6 +1,7 @@
-"""Builds app/src/main/assets/exercises.tsv from free-exercise-db (public domain), more_exercises.txt and exercise_names.txt.
+"""Builds app/src/main/assets/exercises.tsv from free-exercise-db (public domain), more_exercises.txt, cardio.txt and exercise_names.txt.
 Usage: python3 build_exercises.py exercises.json out.tsv
-Columns: id, name, equipment, primary muscles, secondary muscles (comma separated), 1 if common, other names to search for
+Columns: id, name, equipment, primary muscles, secondary muscles (comma separated), 1 if common, other names to search for,
+and for cardio the MET and which pace it follows
 Ids are stored with people's workouts, so never change the name of an exercise that is already in a released version.
 """
 import json, os, re, sys
@@ -39,7 +40,7 @@ def muscles(x, key):
 
 # The sources only say "triceps", "forearms" and "calves". How the exercise is done tells which part does the work.
 ARM_AT_SIDE = re.compile(r"kickback|pushdown|bent-over|cable one arm|cross-cable|jm press|tate press", re.I)
-ARM_RAISED = re.compile(r"overhead|extension|skull ?crusher|lying .*triceps press|seated triceps press|body tricep press|pjr", re.I)
+ARM_RAISED = re.compile(r"overhead|extension|skull ?crusher|lying .*triceps press|seated triceps press|body tricep press|pjr|pushover", re.I)
 KNEES_STRAIGHT = re.compile(r"leg curl|hamstring curl|ham.raise|butt kick|deadlift|reverse hyper", re.I)
 KNEES_BENT = re.compile(r"squat|leg press|lunge|step ups|glute bridge|hip thrust|hip lift", re.I)
 JUMP = re.compile(r"jump|jerk|sprint", re.I)
@@ -57,7 +58,7 @@ def parts(name, main, helpers):
         elif m == "FOREARMS":
             # The inner side bends the wrist and grips, the outer side bends it back and lifts with the palm down.
             if re.search(r"wrist roller|wrist rotations", name, re.I): p += ["FOREARMS_INNER", "FOREARMS_OUTER"]
-            elif re.search(r"palms-down|reverse|wrist extension|supination|hammer", name, re.I): p.append("FOREARMS_OUTER")
+            elif re.search(r"palms-down|reverse|wrist extension|supination|hammer|forearm finisher", name, re.I): p.append("FOREARMS_OUTER")
             else: p.append("FOREARMS_INNER")
         elif m == "CALVES":
             # The upper calf also crosses the knee, so it can't do much while the knee is bent.
@@ -104,6 +105,10 @@ for c in lines("more_exercises.txt"):
     assert main and not set(code(main)) & set(code(helpers)), name
     p, s = parts(name, code(main), code(helpers))
     rows.append("\t".join(["rm-" + re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-"), name, equipment, ",".join(p), ",".join(s), "1" if common else "", other]))
+for c in lines("cardio.txt"):
+    name, equipment, met, code, pace, common, other = (c + [""] * 7)[:7]
+    assert 1 < float(met) < 25 and re.fullmatch(r"\d{5}", code) and pace in ("", "WALK", "RUN", "RIDE"), name
+    rows.append("\t".join(["rm-" + re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-"), name, equipment, "", "", "1" if common else "", other, met, pace]))
 for i in (0, 1): assert len({r.split("\t")[i].lower() for r in rows}) == len(rows)
 open(out, "w", encoding="utf-8").write("\n".join(rows) + "\n")
 print(len(rows), "exercises")

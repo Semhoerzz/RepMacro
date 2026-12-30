@@ -70,6 +70,8 @@ data class Exercise(
     val primary: List<Muscle>, val secondary: List<Muscle>, val common: Boolean = false,
     /** Other names to find it by. */
     val alsoCalled: String = "",
+    /** Null for strength exercises. */
+    val cardio: Cardio? = null,
 ) {
     val own get() = key.startsWith(OWN)
     internal val words: List<String> by lazy { tokens("$name $equipment") }
@@ -83,8 +85,9 @@ const val OWN = "custom-"
 data class CustomExercise(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String, val equipment: String, val primaryMuscles: List<Muscle>, val secondaryMuscles: List<Muscle>,
+    @Embedded val cardio: Cardio? = null,
 ) {
-    fun toExercise() = Exercise("$OWN$id", name, equipment, primaryMuscles, secondaryMuscles)
+    fun toExercise() = Exercise("$OWN$id", name, equipment, primaryMuscles, secondaryMuscles, cardio = cardio)
 }
 
 /** One workout. It is still going while endedAt is null. */
@@ -112,6 +115,9 @@ data class SessionExercise(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val sessionId: Long, val position: Int, val exerciseKey: String, val name: String,
     val primaryMuscles: List<Muscle>, val secondaryMuscles: List<Muscle>,
+    @Embedded val cardio: Cardio? = null,
+    /** What the user weighed at the time, for cardio. Losing weight later must not change what was burned then. */
+    val bodyKg: Double? = null,
 )
 
 @Entity(
@@ -127,7 +133,15 @@ data class WorkSet(
     val done: Boolean = false,
     /** Lighter sets to get ready. They don't count toward anything. */
     @ColumnInfo(defaultValue = "0") val warmUp: Boolean = false,
-)
+    // Cardio has these in place of weight and reps.
+    val seconds: Int? = null,
+    val meters: Double? = null,
+    /** Only when the user typed it, for example from a watch. Otherwise it is estimated. */
+    val kcal: Double? = null,
+) {
+    /** False for a row that was left blank. */
+    val filled get() = reps != null || seconds != null || kcal != null
+}
 
 data class ExerciseWithSets(
     @Embedded val exercise: SessionExercise,
@@ -144,7 +158,10 @@ data class Workout(
     @Relation(entity = SessionExercise::class, parentColumn = "id", entityColumn = "sessionId") val rawExercises: List<ExerciseWithSets>,
 ) {
     val exercises: List<ExerciseWithSets> get() = rawExercises.sortedBy { it.exercise.position }
-    val setCount: Int get() = rawExercises.sumOf { it.done.size }
+    /** Sets of strength exercises. */
+    val setCount: Int get() = rawExercises.sumOf { if (it.exercise.cardio == null) it.done.size else 0 }
+    /** Whether anything was done at all, strength or cardio. */
+    val trained: Boolean get() = rawExercises.any { it.done.isNotEmpty() }
     val volumeKg: Double get() = rawExercises.sumOf { e -> e.done.sumOf { (it.weightKg ?: 0.0) * (it.reps ?: 0) } }
     val minutes: Long? get() = session.endedAt?.let { (it - session.startedAt) / 60_000 }
 }
@@ -166,6 +183,7 @@ data class RoutineExercise(
     val sets: Int,
     /** On top of [sets]. */
     @ColumnInfo(defaultValue = "0") val warmUps: Int = 0,
+    @Embedded val cardio: Cardio? = null,
 )
 
 /** An exercise to start a session with, and how many empty rows it gets. */
@@ -176,7 +194,7 @@ data class MyWorkout(
     @Relation(parentColumn = "id", entityColumn = "routineId") val rawExercises: List<RoutineExercise>,
 ) {
     val exercises: List<RoutineExercise> get() = rawExercises.sortedBy { it.position }
-    val setCount: Int get() = rawExercises.sumOf { it.sets }
+    val setCount: Int get() = rawExercises.sumOf { if (it.cardio == null) it.sets else 0 }
 }
 
 const val MAX_SETS = 10
@@ -217,8 +235,8 @@ class ExerciseLibrary(private val context: Context) {
     /** The bundled exercises with these keys. */
     suspend fun withKeys(keys: Set<String>): List<Exercise> = withContext(Dispatchers.IO) { builtIn.filter { it.key in keys } }
 
-    suspend fun search(query: String, custom: List<Exercise>, group: MuscleGroup?): List<Exercise> = withContext(Dispatchers.IO) {
-        searchExercises(custom + builtIn, query, group)
+    suspend fun search(query: String, custom: List<Exercise>, group: MuscleGroup?, cardio: Boolean = false): List<Exercise> = withContext(Dispatchers.IO) {
+        searchExercises(custom + builtIn, query, group, cardio)
     }
 }
 
@@ -226,11 +244,12 @@ fun parseExercise(line: String): Exercise? {
     val c = line.split('\t')
     if (c.size < 6) return null
     fun muscles(s: String) = s.split(',').filter { it.isNotEmpty() }.map(Muscle::valueOf)
-    return Exercise(c[0], c[1], c[2], muscles(c[3]), muscles(c[4]), c[5] == "1", c.getOrElse(6) { "" })
+    return Exercise(c[0], c[1], c[2], muscles(c[3]), muscles(c[4]), c[5] == "1", c.getOrElse(6) { "" }, c.getOrNull(7)?.toDoubleOrNull()?.let { m -> Cardio(m, Pace.entries.find { it.name == c.getOrNull(8) }) })
 }
 
-fun searchExercises(all: List<Exercise>, query: String, group: MuscleGroup?): List<Exercise> {
-    val pool = if (group == null) all else all.filter { e -> e.primary.any { it.group == group } }
+/** Either everything, one muscle group, or only [cardio]. */
+fun searchExercises(all: List<Exercise>, query: String, group: MuscleGroup?, cardio: Boolean = false): List<Exercise> {
+    val pool = if (cardio) all.filter { it.cardio != null } else if (group == null) all else all.filter { e -> e.primary.any { it.group == group } }
     val q = tokens(query)
     fun lead(e: Exercise) = if (e.own) 0 else if (e.common) 1 else 2
     if (q.isEmpty()) return pool.sortedWith(compareBy({ lead(it) }, { it.name }))

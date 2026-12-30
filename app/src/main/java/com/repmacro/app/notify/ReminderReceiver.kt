@@ -1,5 +1,7 @@
 package com.repmacro.app.notify
 
+import com.repmacro.app.data.earned
+import com.repmacro.app.data.cardioKcal
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -35,7 +37,8 @@ class ReminderReceiver : BroadcastReceiver() {
                         if (!prefs.reminders.getValue(r).on) return@launch
                         val today = LocalDate.now()
                         val active = app.repo.training.active()?.let { app.repo.training.workout(it.id) }
-                        messageFor(r, today, app.repo.dao.allOn(today), app.repo.training.recent() + listOfNotNull(active), prefs.goals, prefs.measures)
+                        val workouts = app.repo.training.recent() + listOfNotNull(active)
+                        messageFor(r, today, app.repo.dao.allOn(today), workouts, prefs.goals, prefs.measures, prefs.earned(null, workouts.cardioKcal(today)))
                             ?.let { app.notifier.show(r, it) }
                     }
                     else -> {

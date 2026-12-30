@@ -1,5 +1,12 @@
 package com.repmacro.app.ui
 
+import com.repmacro.app.data.Cardio
+import com.repmacro.app.data.Effort
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -47,12 +54,21 @@ import com.repmacro.app.data.Exercise
 import com.repmacro.app.data.Muscle
 import com.repmacro.app.data.MuscleGroup
 
+/** Its main muscle, or a heart for cardio. */
+@Composable
+fun ExerciseIcon(primary: List<Muscle>, cardio: Boolean, size: Dp, background: Color) {
+    val m = Modifier.size(size).clip(RoundedCornerShape(size * .28f)).background(background)
+    val muscle = primary.firstOrNull()
+    if (cardio || muscle == null) Box(m, contentAlignment = Alignment.Center) { Icon(if (cardio) Icons.Filled.Favorite else Icons.Filled.Star, null, Modifier.size(size * .5f), tint = Hue.training) }
+    else MuscleIcon(muscle, Hue.training, m)
+}
+
 fun muscleLine(primary: List<Muscle>, secondary: List<Muscle>) =
-    primary.joinToString { it.label } + if (secondary.isEmpty()) "" else ", helped by " + secondary.joinToString { it.label.lowercase() }
+    if (primary.isEmpty()) "Cardio" else primary.joinToString { it.label } + if (secondary.isEmpty()) "" else ", helped by " + secondary.joinToString { it.label.lowercase() }
 
 @Composable
 fun ExercisePicker(
-    query: String, group: MuscleGroup?, found: List<Exercise>?, onQuery: (String) -> Unit, onGroup: (MuscleGroup?) -> Unit,
+    query: String, group: MuscleGroup?, cardio: Boolean, found: List<Exercise>?, onQuery: (String) -> Unit, onFilter: (MuscleGroup?, cardio: Boolean) -> Unit,
     onPick: (Exercise) -> Unit, onCreate: () -> Unit, onForget: (Exercise) -> Unit, onBack: () -> Unit,
 ) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
@@ -64,7 +80,8 @@ fun ExercisePicker(
             trailingIcon = if (query.isEmpty()) null else ({ IconButton({ onQuery("") }) { Icon(Icons.Filled.Clear, "Clear") } }),
             singleLine = true, shape = FieldShape, colors = fieldColors(),
         )
-        Pills(listOf(null) + MuscleGroup.entries, group, { it?.label ?: "All muscles" }, onGroup, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+        val filters = listOf(null to false) + MuscleGroup.entries.map { it to false } + (null to true)
+        Pills(filters, group to cardio, { (g, c) -> if (c) "Cardio" else g?.label ?: "All" }, { (g, c) -> onFilter(g, c) }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
         val list = rememberLazyListState()
         // New results always start at the top.
         LaunchedEffect(found) { list.scrollToItem(0) }
@@ -75,11 +92,11 @@ fun ExercisePicker(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable { onPick(x) }.padding(vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
-                    MuscleIcon(x.primary.first(), Hue.training, Modifier.size(50.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainerLowest))
+                    ExerciseIcon(x.primary, x.cardio != null, 50.dp, MaterialTheme.colorScheme.surfaceContainerLowest)
                     Column(Modifier.weight(1f)) {
                         Text(x.name, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         Text(
-                            listOf(x.primary.joinToString { it.label }, x.equipment).filter { it.isNotBlank() }.joinToString("   "),
+                            listOf(if (x.cardio != null) "Cardio" else x.primary.joinToString { it.label }, x.equipment).filter { it.isNotBlank() }.joinToString("   "),
                             style = MaterialTheme.typography.bodySmall, color = muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         )
                     }
@@ -96,14 +113,26 @@ fun ExercisePicker(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun NewExerciseScreen(startName: String, onSave: (CustomExercise) -> Unit, onBack: () -> Unit) {
+fun NewExerciseScreen(startName: String, startCardio: Boolean, onSave: (CustomExercise) -> Unit, onBack: () -> Unit) {
     var name by remember { mutableStateOf(startName) }
     var main by remember { mutableStateOf(emptyList<Muscle>()) }
     var helpers by remember { mutableStateOf(emptyList<Muscle>()) }
+    var cardio by remember { mutableStateOf(startCardio) }
+    var effort by remember { mutableStateOf(Effort.MODERATE) }
     Column(Modifier.fillMaxSize().imePadding()) {
         BackBar("New exercise", onBack)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
             TextField(name, { name = it.take(80) }, Modifier.fillMaxWidth(), label = { Text("Name") }, singleLine = true, shape = FieldShape, colors = fieldColors())
+            Segments(listOf(false, true), cardio, { if (it) "Cardio" else "Strength" }, { cardio = it }, Modifier.fillMaxWidth().padding(top = 16.dp))
+            if (cardio) {
+                SectionTitle("How hard is it?")
+                Pills(Effort.entries, effort, { it.label }, { effort = it })
+                Text(
+                    "This is used to estimate the calories. Easy is like a walk, moderate like steady rowing, hard like a slow run. You can always type the calories yourself.",
+                    Modifier.padding(horizontal = 4.dp, vertical = 12.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                return@Column
+            }
             SectionTitle("Mainly works")
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Muscle.entries.forEach { m -> Pill(m.label, m in main) { main = if (m in main) main - m else main + m; helpers = helpers - m } }
@@ -114,8 +143,8 @@ fun NewExerciseScreen(startName: String, onSave: (CustomExercise) -> Unit, onBac
             }
         }
         Button(
-            { onSave(CustomExercise(name = name.trim(), equipment = "", primaryMuscles = main, secondaryMuscles = helpers)) },
-            Modifier.fillMaxWidth().padding(16.dp).height(50.dp), enabled = name.isNotBlank() && main.isNotEmpty(),
+            { onSave(if (cardio) CustomExercise(0, name.trim(), "", emptyList(), emptyList(), Cardio(effort.met)) else CustomExercise(name = name.trim(), equipment = "", primaryMuscles = main, secondaryMuscles = helpers)) },
+            Modifier.fillMaxWidth().padding(16.dp).height(50.dp), enabled = name.isNotBlank() && (cardio || main.isNotEmpty()),
         ) { Text("Save and add") }
     }
 }

@@ -1,5 +1,10 @@
 package com.repmacro.app.ui
 
+import com.repmacro.app.data.cardioKcal
+import com.repmacro.app.data.cardioSeconds
+import com.repmacro.app.data.minutesText
+import com.repmacro.app.data.distanceText
+import com.repmacro.app.data.meters
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
@@ -377,6 +382,7 @@ private fun TrainingBlock(workouts: List<Workout>, pounds: Boolean, today: Local
         "Workouts" to fmtInt(sum.workouts.toDouble()), "Sets" to fmtInt(sum.sets.toDouble()),
         "Time trained" to durationText(sum.minutes),
         if (sum.workouts > 0 && sum.kg > 0) "Lifted per workout" to liftedText(sum.kg / sum.workouts, pounds) else null,
+        done.sumOf { it.cardioSeconds }.takeIf { it > 0 }?.let { "Cardio" to durationText(it / 60L) }, done.sumOf { it.cardioKcal }.takeIf { it >= .5 }?.let { "Burned with cardio" to LocalMeasures.current.energyText(it) },
     ))
     sum.heaviest?.let { w ->
         Column(Modifier.fillMaxWidth().clickable { onOpen(w.session.id) }) {
@@ -466,7 +472,11 @@ fun WorkoutSummary(w: Workout, records: List<NewRecord>, badges: List<Pair<Badge
             Text("Total weight lifted", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(liftedText(w.volumeKg, pounds), style = MaterialTheme.typography.headlineSmall)
         }
-        StatGrid(listOfNotNull("Sets" to "${w.setCount}", w.minutes?.let { "Time" to durationText(it) }))
+        StatGrid(listOfNotNull(
+            if (w.setCount > 0 || w.cardioSeconds == 0) "Sets" to "${w.setCount}" else null, w.minutes?.let { "Time" to durationText(it) },
+            w.cardioSeconds.takeIf { it > 0 }?.let { "Cardio" to "${minutesText(it)} min" }, w.meters.takeIf { it > 0 }?.let { "Distance" to distanceText(it, LocalMeasures.current.feet) },
+            w.cardioKcal.takeIf { it >= .5 }?.let { "Burned with cardio" to LocalMeasures.current.energyText(it) },
+        ))
         if (records.isNotEmpty()) {
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Text(count(records.size, "new record"), style = MaterialTheme.typography.titleMedium)

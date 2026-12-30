@@ -21,17 +21,17 @@ fun statusOf(w: Workout, rest: Rest?, now: Long = System.currentTimeMillis()): W
     val next = w.exercises.firstNotNullOfOrNull { e ->
         e.sets.firstOrNull { !it.done }?.let { s ->
             val like = e.sets.filter { it.warmUp == s.warmUp }
-            "${e.exercise.name}, ${if (s.warmUp) "warm-up" else "set"} ${like.indexOf(s) + 1} of ${like.size}"
+            if (e.exercise.cardio != null && like.size == 1) e.exercise.name else "${e.exercise.name}, ${if (e.exercise.cardio != null) "round" else if (s.warmUp) "warm-up" else "set"} ${like.indexOf(s) + 1} of ${like.size}"
         }
     }
     val until = rest?.endsAt?.takeIf { it > now }
     val text = when {
         sets.isEmpty() -> "Add your first exercise"
-        next == null -> "All sets done"
+        next == null -> "Everything done"
         until != null -> "Rest, then $next"
         else -> next
     }
-    return WorkoutStatus(w.session.name, text, w.setCount, sets.count { !it.warmUp }, w.session.startedAt, until)
+    return WorkoutStatus(w.session.name, text, sets.count { it.done && !it.warmUp }, sets.count { !it.warmUp }, w.session.startedAt, until)
 }
 
 /**

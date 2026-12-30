@@ -80,6 +80,7 @@ private fun symbol(b: Badge): Painter = when (b.id) {
     "total" -> painterResource(R.drawable.ic_kettlebell); "plates" -> painterResource(R.drawable.ic_plate); "records" -> painterResource(R.drawable.ic_trophy)
     "bodyweight" -> rememberVectorPainter(Icons.Filled.ThumbUp); "early" -> painterResource(R.drawable.ic_sun); "late" -> painterResource(R.drawable.ic_moon)
     "toe" -> rememberVectorPainter(Icons.Filled.Person); "explorer" -> painterResource(R.drawable.ic_compass); "long" -> painterResource(R.drawable.ic_clock)
+    "step-goal" -> painterResource(R.drawable.ic_steps); "step-row" -> painterResource(R.drawable.ic_flame); "step-best" -> painterResource(R.drawable.ic_trophy); "step-total" -> painterResource(R.drawable.ic_compass)
     "back" -> rememberVectorPainter(Icons.Filled.Favorite); "foods" -> rememberVectorPainter(Icons.Filled.ShoppingCart)
     else -> rememberVectorPainter(Icons.Filled.Star)
 }
@@ -211,7 +212,7 @@ fun BadgesScreen(badges: BadgeBook?, me: Me, start: BadgeGroup?, onPin: (String)
             }
             item {
                 Text(
-                    "Badges follow from your workouts and diary, so changing or deleting a workout can change them too. Warm-up sets don't count, and exercises without weight add nothing to the weight on a muscle.",
+                    "Badges follow from your workouts, steps and diary, so changing or deleting a workout can change them too. Warm-up sets don't count, and exercises without weight add nothing to the weight on a muscle.",
                     Modifier.padding(horizontal = 4.dp, vertical = 16.dp), style = MaterialTheme.typography.bodySmall, color = muted,
                 )
             }
