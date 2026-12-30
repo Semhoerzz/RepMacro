@@ -1,15 +1,15 @@
 {
-  "versionCode": 18,
-  "version": "1.05.1",
-  "apk": "RepMacro-1.05.1.apk",
-  "size": 17426774,
-  "sha256": "1200a61f044e67d5dc4e6b13b15988b8f5798db380d2ab234c243f7149d13eca",
+  "versionCode": 19,
+  "version": "1.05b",
+  "apk": "RepMacro-1.05b.apk",
+  "size": 17429010,
+  "sha256": "4cfdf88e55df98f0c3b168e17387dd68512316e0fde5c9b9188e4608573b28da",
   "notes": [
+    "Slide sideways to go from tab to tab, wherever your tabs are",
+    "The side panel now only opens with its button",
     "Backgrounds for the whole app: nine built in, or your own picture",
     "The bubbles of your banner, and the other backgrounds, can go behind your You tab too",
     "Choose a background during the first setup",
-    "One green tick everywhere instead of the old switches",
-    "With the menu button, slide to the right to open the side panel",
-    "My meals: put a meal together once, then log it in one tap"
+    "One green tick everywhere instead of the old switches"
   ]
 }
