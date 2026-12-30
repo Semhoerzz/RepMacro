@@ -104,6 +104,7 @@ import com.repmacro.app.ui.ExercisePicker
 import com.repmacro.app.ui.LocalMeasures
 import com.repmacro.app.ui.MacroTheme
 import com.repmacro.app.ui.MusclesScreen
+import com.repmacro.app.ui.MyExercisesScreen
 import com.repmacro.app.ui.NewExerciseScreen
 import com.repmacro.app.ui.Nutrient
 import com.repmacro.app.ui.QuickAddScreen
@@ -241,7 +242,7 @@ fun MacroApp(vm: AppViewModel) {
     BackHandler(enabled = screen != Screen.Dashboard && !(screen is Screen.Setup && vm.stack.size == 1)) { vm.back() }
 
     // These screens keep their main button at the bottom; messages must not cover it.
-    val bottomButton = screen is Screen.Amount || screen is Screen.EditFood || screen is Screen.QuickAdd || screen is Screen.NewExercise || screen is Screen.EditSession || screen is Screen.EditCard || screen == Screen.Customize || screen is Screen.Setup || screen is Screen.EditWeight || screen == Screen.Scale || (screen is Screen.Session && vm.rest != null)
+    val bottomButton = screen is Screen.Amount || screen is Screen.EditFood || screen is Screen.QuickAdd || screen is Screen.NewExercise || screen is Screen.EditExercise || screen == Screen.MyExercises || screen is Screen.EditSession || screen is Screen.EditCard || screen == Screen.Customize || screen is Screen.Setup || screen is Screen.EditWeight || screen == Screen.Scale || (screen is Screen.Session && vm.rest != null)
 
     val askScale = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
         // After two refusals Android no longer asks, but its settings still work.
@@ -273,6 +274,7 @@ fun MacroApp(vm: AppViewModel) {
         val year by vm.year.collectAsStateWithLifecycle()
         val workouts by vm.workouts.collectAsStateWithLifecycle()
         val routines by vm.routines.collectAsStateWithLifecycle()
+        val ownExercises by vm.ownExercises.collectAsStateWithLifecycle()
         val records by vm.records.collectAsStateWithLifecycle()
         val weighIns by vm.weighIns.collectAsStateWithLifecycle()
         val badges by vm.badges.collectAsStateWithLifecycle()
@@ -360,6 +362,7 @@ fun MacroApp(vm: AppViewModel) {
                         onEditRoutine = { vm.open(Screen.EditRoutine(it.routine.id)) }, onNewRoutine = { vm.newRoutine() },
                         onStart = { if (prefs.restSeconds > 0 || prefs.liveWorkout) allowNotifications(); vm.startWorkout() },
                         onOpen = { vm.open(Screen.Session(it.session.id)) }, onRepeat = vm::startWorkout, onTransfer = vm::openTransfer, onMuscles = { vm.open(Screen.Muscles()) },
+                        ownExercises = ownExercises, onExercises = { vm.open(Screen.MyExercises) },
                     )
                     is Screen.Muscles -> MusclesScreen(workouts, screen.lastSession, records, badges, prefs.pounds, vm::back)
                     is Screen.Session -> workouts?.find { it.session.id == screen.id }?.let { w ->
@@ -429,7 +432,9 @@ fun MacroApp(vm: AppViewModel) {
                         onPick = { vm.addExercise(screen.id, screen.routine, it) }, onCreate = { vm.open(Screen.NewExercise(screen.id, screen.routine, vm.exerciseQuery)) },
                         onForget = vm::forgetExercise, onBack = vm::back,
                     )
-                    is Screen.NewExercise -> NewExerciseScreen(screen.name, vm.exerciseCardio, { vm.createExercise(screen.id, screen.routine, it) }, vm::back)
+                    is Screen.NewExercise -> NewExerciseScreen(screen.name, vm.exerciseCardio, null, "Save and add", { vm.createExercise(screen.id, screen.routine, it) }, vm::back)
+                    Screen.MyExercises -> MyExercisesScreen(ownExercises, { vm.open(Screen.EditExercise(it)) }, { vm.open(Screen.EditExercise()) }, vm::forgetExercise, vm::back)
+                    is Screen.EditExercise -> NewExerciseScreen("", false, screen.exercise, "Save", vm::saveExercise, vm::back)
                     Screen.Settings -> SettingsScreen(
                         prefs, vm.healthStatus, vm.granted, vm.syncProblem, vm::setGoals,
                         onConnect = { permissions.launch(Health.PERMISSIONS) },

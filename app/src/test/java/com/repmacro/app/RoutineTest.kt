@@ -83,7 +83,7 @@ class RoutineTest : Driver() {
         desc("Set 1 of Face Pull"); tap("Make it a warm-up set"); see("0 sets done"); shot("warm-session")
         cell("Weight, warm-up 4 of Face Pull").assertTextContains("20")
         desc("Warm-up 4 of Face Pull"); tap("Count as a normal set"); see("1 set done")
-        rule.onNodeWithText("Finish").performClick(); see("Last session"); rule.onNodeWithContentDescription("Back").performClick(); see("1 × Face Pull")
+        rule.onNodeWithText("Finish").performClick(); see("Last session"); rule.onNodeWithContentDescription("Back").performClick(); see("My exercises"); scrollTo("1 × Face Pull")
         // Next time each kind shows its own numbers.
         rule.onAllNodesWithContentDescription("Start My workout")[0].performClick(); see("10 × 15"); see("20 × 12"); shot("warm-again")
     }

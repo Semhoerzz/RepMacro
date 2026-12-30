@@ -87,28 +87,48 @@ fun ExercisePicker(
         LaunchedEffect(found) { list.scrollToItem(0) }
         LazyColumn(state = list, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
             if (found == null) return@LazyColumn
-            items(found, key = { it.key }) { x ->
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable { onPick(x) }.padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
-                    ExerciseIcon(x.primary, x.cardio != null, 50.dp, MaterialTheme.colorScheme.surfaceContainerLowest)
-                    Column(Modifier.weight(1f)) {
-                        Text(x.name, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        Text(
-                            listOf(if (x.cardio != null) "Cardio" else Muscle.names(x.primary), x.equipment).filter { it.isNotBlank() }.joinToString("   "),
-                            style = MaterialTheme.typography.bodySmall, color = muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    if (x.own) IconButton({ onForget(x) }) { Icon(Icons.Filled.Delete, "Remove ${x.name} from the list") }
-                }
-            }
+            // At the top: nobody scrolls past a thousand exercises to find it.
             item {
                 if (found.isEmpty()) Text("No exercise matches. You can add your own.", Modifier.padding(vertical = 12.dp), color = muted)
-                OutlinedButton(onCreate, Modifier.fillMaxWidth().padding(top = 8.dp)) { Text("Create your own exercise") }
+                OutlinedButton(onCreate, Modifier.fillMaxWidth().padding(bottom = 6.dp)) { Text(if (cardio) "Create your own cardio exercise" else "Create your own exercise") }
+            }
+            items(found, key = { it.key }) { x ->
+                ExerciseRow(x, { onPick(x) }, { onForget(x) })
             }
         }
     }
+}
+
+@Composable
+private fun ExerciseRow(x: Exercise, onClick: () -> Unit, onForget: () -> Unit) = Row(
+    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick).padding(vertical = 8.dp),
+    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
+) {
+    ExerciseIcon(x.primary, x.cardio != null, 50.dp, MaterialTheme.colorScheme.surfaceContainerLowest)
+    Column(Modifier.weight(1f)) {
+        Text(x.name, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(
+            listOf(if (x.cardio != null) "Cardio" else Muscle.names(x.primary), x.equipment).filter { it.isNotBlank() }.joinToString("   "),
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        )
+    }
+    if (x.own) IconButton(onForget) { Icon(Icons.Filled.Delete, "Remove ${x.name} from the list") }
+}
+
+@Composable
+fun MyExercisesScreen(own: List<CustomExercise>?, onEdit: (CustomExercise) -> Unit, onNew: () -> Unit, onForget: (Exercise) -> Unit, onBack: () -> Unit) = Column(Modifier.fillMaxSize()) {
+    BackBar("My exercises", onBack)
+    LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 12.dp)) {
+        if (own == null) return@LazyColumn
+        item {
+            Text(
+                if (own.isEmpty()) "Your own strength and cardio exercises show up here." else "Tap one to change it. When you add an exercise to a workout, these come first.",
+                Modifier.padding(horizontal = 4.dp, vertical = 8.dp), color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        items(own, key = { it.id }) { c -> val x = c.toExercise(); ExerciseRow(x, { onEdit(c) }, { onForget(x) }) }
+    }
+    Button(onNew, Modifier.fillMaxWidth().padding(16.dp).height(50.dp)) { Text("Add your own exercise") }
 }
 
 /** Picks whole muscles. The ones that have parts then show those, all chosen to begin with. */
@@ -127,20 +147,23 @@ private fun MusclePicker(chosen: List<Muscle>, from: List<Muscle>, onChange: (Li
 }
 
 @Composable
-fun NewExerciseScreen(startName: String, startCardio: Boolean, onSave: (CustomExercise) -> Unit, onBack: () -> Unit) {
-    var name by remember { mutableStateOf(startName) }
-    var main by remember { mutableStateOf(emptyList<Muscle>()) }
-    var helpers by remember { mutableStateOf(emptyList<Muscle>()) }
-    var cardio by remember { mutableStateOf(startCardio) }
-    var effort by remember { mutableStateOf(Effort.MODERATE) }
+fun NewExerciseScreen(startName: String, startCardio: Boolean, edit: CustomExercise?, save: String, onSave: (CustomExercise) -> Unit, onBack: () -> Unit) {
+    var name by remember { mutableStateOf(edit?.name ?: startName) }
+    var equipment by remember { mutableStateOf(edit?.equipment.orEmpty()) }
+    var main by remember { mutableStateOf(edit?.primaryMuscles.orEmpty()) }
+    var helpers by remember { mutableStateOf(edit?.secondaryMuscles.orEmpty()) }
+    var cardio by remember { mutableStateOf(if (edit == null) startCardio else edit.cardio != null) }
+    // One from someone else's file can be in between these. It then stays as it is until another is chosen.
+    var effort by remember { mutableStateOf(if (edit?.cardio == null) Effort.MODERATE else Effort.entries.find { it.met == edit.cardio.met }) }
     Column(Modifier.fillMaxSize().imePadding()) {
-        BackBar("New exercise", onBack)
+        BackBar(if (edit == null) "New exercise" else "Edit exercise", onBack)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
             TextField(name, { name = it.take(80) }, Modifier.fillMaxWidth(), label = { Text("Name") }, singleLine = true, shape = FieldShape, colors = fieldColors())
-            Segments(listOf(false, true), cardio, { if (it) "Cardio" else "Strength" }, { cardio = it }, Modifier.fillMaxWidth().padding(top = 16.dp))
+            TextField(equipment, { equipment = it.take(60) }, Modifier.fillMaxWidth().padding(top = 12.dp), label = { Text("Equipment (optional)") }, singleLine = true, shape = FieldShape, colors = fieldColors())
+            if (edit == null) Segments(listOf(false, true), cardio, { if (it) "Cardio" else "Strength" }, { cardio = it }, Modifier.fillMaxWidth().padding(top = 16.dp))
             if (cardio) {
                 SectionTitle("How hard is it?")
-                Pills(Effort.entries, effort, { it.label }, { effort = it })
+                Pills<Effort?>(Effort.entries, effort, { it!!.label }, { effort = it })
                 Text(
                     "This is used to estimate the calories. Easy is like a walk, moderate like steady rowing, hard like a slow run. You can always type the calories yourself.",
                     Modifier.padding(horizontal = 4.dp, vertical = 12.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -153,8 +176,11 @@ fun NewExerciseScreen(startName: String, startCardio: Boolean, onSave: (CustomEx
             MusclePicker(helpers, Muscle.entries - main.toSet()) { helpers = it }
         }
         Button(
-            { onSave(if (cardio) CustomExercise(0, name.trim(), "", emptyList(), emptyList(), Cardio(effort.met)) else CustomExercise(name = name.trim(), equipment = "", primaryMuscles = main, secondaryMuscles = helpers)) },
+            {
+                val c = if (!cardio) null else effort?.let { edit?.cardio?.copy(met = it.met) ?: Cardio(it.met) } ?: edit?.cardio
+                onSave(CustomExercise(edit?.id ?: 0, name.trim(), equipment.trim(), if (cardio) emptyList() else main, if (cardio) emptyList() else helpers, c))
+            },
             Modifier.fillMaxWidth().padding(16.dp).height(50.dp), enabled = name.isNotBlank() && (cardio || main.isNotEmpty()),
-        ) { Text("Save and add") }
+        ) { Text(save) }
     }
 }

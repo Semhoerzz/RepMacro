@@ -235,6 +235,18 @@ interface TrainingDao {
     @Query("SELECT * FROM exercises ORDER BY name") fun customExercises(): Flow<List<CustomExercise>>
     @Insert suspend fun insert(e: CustomExercise): Long
     @Delete suspend fun delete(e: CustomExercise)
+    @Update suspend fun update(e: CustomExercise)
+    @Query("UPDATE session_exercises SET name = :name, primaryMuscles = :main, secondaryMuscles = :helpers, met = :met WHERE exerciseKey = :key")
+    suspend fun correctInSessions(key: String, name: String, main: List<Muscle>, helpers: List<Muscle>, met: Double?)
+    @Query("UPDATE routine_exercises SET name = :name, primaryMuscles = :main, secondaryMuscles = :helpers, met = :met WHERE exerciseKey = :key")
+    suspend fun correctInRoutines(key: String, name: String, main: List<Muscle>, helpers: List<Muscle>, met: Double?)
+    /** Corrects an own exercise, also where it was already used. It can't go from strength to cardio or back, because their sets differ. */
+    @Transaction
+    suspend fun correct(e: CustomExercise) {
+        val key = e.toExercise().key
+        update(e)
+        correctInSessions(key, e.name, e.primaryMuscles, e.secondaryMuscles, e.cardio?.met); correctInRoutines(key, e.name, e.primaryMuscles, e.secondaryMuscles, e.cardio?.met)
+    }
     @Query("SELECT * FROM exercises ORDER BY id") suspend fun ownExercises(): List<CustomExercise>
     @Transaction @Query("SELECT * FROM routines ORDER BY id") suspend fun allRoutines(): List<MyWorkout>
     @Transaction @Query("SELECT * FROM sessions WHERE endedAt IS NOT NULL ORDER BY startedAt") suspend fun finished(): List<Workout>

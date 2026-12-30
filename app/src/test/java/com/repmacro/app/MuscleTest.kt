@@ -131,7 +131,7 @@ class MuscleScreenTest : Driver() {
             assertEquals(listOf(FOREARMS_INNER), app.repo.training.allRoutines().single().exercises.single().primaryMuscles)
             app.repo.training.deleteExercise(app.repo.training.workout(id)!!.exercises.last().exercise.id)
         }
-        tab("Workout"); see("Arms"); tap("Last 7 days"); tap("Last session")
+        tab("Workout"); see("My exercises"); scrollTo("Arms"); scrollTo("Last 7 days"); tap("Last 7 days"); tap("Last session")
         scrollTo("Inner forearms"); scrollTo("Triceps, lateral head"); shot("muscles-parts")
         scrollTo("Lower calves"); rule.waitForIdle(); rule.onAllNodes(hasText("Outer forearms")).assertCountEquals(0)
         scrollTo("Triceps, long head"); shot("muscles-parts-2")

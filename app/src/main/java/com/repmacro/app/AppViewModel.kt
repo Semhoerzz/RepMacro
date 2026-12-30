@@ -134,6 +134,9 @@ sealed interface Screen {
     /** Adds to a session, or to one of the user's own workouts when [routine] is set. */
     data class PickExercise(val id: Long, val routine: Boolean = false) : Screen
     data class NewExercise(val id: Long, val routine: Boolean, val name: String) : Screen
+    data object MyExercises : Screen
+    /** Null for a new one. */
+    data class EditExercise(val exercise: CustomExercise? = null) : Screen
 }
 
 data class Notice(val text: String, val action: String? = null, val onAction: () -> Unit = {})
@@ -488,6 +491,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun createExercise(to: Long, routine: Boolean, x: CustomExercise) = act {
         val id = repo.training.insert(x)
         addExercise(to, routine, x.copy(id = id).toExercise())
+    }
+
+    /** By name. Null while loading. */
+    val ownExercises: StateFlow<List<CustomExercise>?> = repo.training.customExercises().state(null)
+
+    fun saveExercise(x: CustomExercise) = act {
+        if (x.id == 0L) repo.training.insert(x) else repo.training.correct(x)
+        if (screen is Screen.EditExercise) back()
     }
 
     fun forgetExercise(x: Exercise) = act {

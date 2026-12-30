@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.repmacro.app.data.CustomExercise
 import com.repmacro.app.data.Muscle
 import com.repmacro.app.data.MyWorkout
 import com.repmacro.app.data.Volume
@@ -68,12 +69,13 @@ fun workoutLine(w: Workout, pounds: Boolean) = listOfNotNull(
 fun WorkoutScreen(
     workouts: List<Workout>?, records: RecordBook?, pounds: Boolean, routines: List<MyWorkout>?, onStartRoutine: (MyWorkout) -> Unit, onEditRoutine: (MyWorkout) -> Unit, onNewRoutine: () -> Unit,
     onStart: () -> Unit, onOpen: (Workout) -> Unit, onRepeat: (Workout) -> Unit, onMuscles: () -> Unit, onTransfer: () -> Unit,
+    ownExercises: List<CustomExercise>?, onExercises: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { ScreenTitle("Workout") }
-        if (workouts == null || routines == null) return@LazyColumn
+        if (workouts == null || routines == null || ownExercises == null) return@LazyColumn
         val active = workouts.firstOrNull { it.session.endedAt == null }
         item {
             if (active == null) Button(onStart, Modifier.fillMaxWidth().heightIn(min = 54.dp)) { Text(if (routines.isEmpty()) "Start workout" else "Start an empty workout", style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center) }
@@ -106,6 +108,17 @@ fun WorkoutScreen(
         item {
             if (routines.isEmpty()) Text("Put together a workout once, then start it with one tap.", Modifier.padding(start = 4.dp, end = 4.dp, bottom = 12.dp), color = muted)
             OutlinedButton(onNewRoutine, Modifier.fillMaxWidth().heightIn(min = 50.dp)) { Text("Make your own workout", textAlign = TextAlign.Center) }
+        }
+        item {
+            Panel(onClick = onExercises) {
+                Row(Modifier.padding(start = 18.dp, end = 14.dp, top = 14.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("My exercises", style = MaterialTheme.typography.titleMedium)
+                        Text(if (ownExercises.isEmpty()) "Add your own strength or cardio exercises" else ownExercises.joinToString { it.name }, style = MaterialTheme.typography.bodySmall, color = muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
+                }
+            }
         }
         item {
             val sets = remember(workouts) { muscleSets(workouts.lastDays(7)) }

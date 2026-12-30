@@ -47,6 +47,8 @@ class CutOffTest : Driver() {
         each("Settings, empty"); shot("cut-settings-empty")
         for ((f, v) in listOf("Protein" to "125", "Carbs" to "225", "Fat" to "67")) rule.onNode(hasSetTextAction() and hasText(f)).performTextInput(v)
         tab("Workout"); see("My workouts"); each("Workout")
+        tap("My exercises"); see("show up here"); each("My exercises, empty"); tap("Add your own exercise"); see("Mainly works"); rule.onAllNodesWithText("Triceps")[0].performScrollTo().performClick(); each("New exercise")
+        rule.onNode(hasText("Name") and hasSetTextAction()).performScrollTo().performTextInput("Sandbag"); rule.onNode(hasText("Save") and hasClickAction()).performClick(); see("Tap one"); each("My exercises"); rule.onNodeWithContentDescription("Back").performClick(); see("My workouts")
         tap("Start"); tap("Add exercise"); see("Search exercises"); each("Exercises"); rule.onNode(hasSetTextAction()).performTextInput("steep incline"); tap("Steep Incline"); see("Minutes")
         rule.onNode(hasContentDescription("Minutes, round 1", substring = true)).performTextInput("1000.5"); rule.onNode(hasContentDescription("Distance, round 1", substring = true)).performTextInput("100.25"); each("Cardio"); shot("cut-cardio")
         tap("Finish"); see("Burned with cardio"); each("Cardio, finished"); rule.onNodeWithContentDescription("Back").performClick(); see("My workouts")
