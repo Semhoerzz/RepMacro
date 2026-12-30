@@ -24,7 +24,7 @@ Android app (8.0 and newer) for tracking calories, macros and strength training.
 - **Workout notification:** time, next set and rest countdown, with buttons for the rest; a Live Update on Android 16 (`notify/LiveWorkout.kt`). Samsung only shows it in the Now Bar for apps on its own list, or with Developer options > Live notifications for all apps.
 - **Tabs:** at the bottom, at the top or behind a menu button, which also opens by sliding to the right (`TabPlace` in `data/Look.kt`).
 - **Animations:** in `ui/Motion.kt`. They follow the phone's own setting for removing animations.
-- **Backgrounds:** eight drawn by the app, your own picture, or the one from the You tab. Pictures are dimmed just enough to keep words readable (`ui/Wall.kt`).
+- **Backgrounds:** nine drawn by the app, your own picture, or the one from the You tab, which has its own. Pictures are dimmed just enough to keep words readable (`ui/Wall.kt`).
 - **Look:** three themes (Standard, One UI, OLED Black); light, dark, black or like the phone; accent color or wallpaper colors; graph colors, including a color-blind friendly set; corners; optional outlines around checkboxes and choices; nine built-in fonts, any font installed on the phone, or your own .ttf/.otf file (`data/Look.kt`, `data/Fonts.kt`, `data/PhoneFonts.kt`, `ui/Theme.kt`, `ui/TickBox.kt`).
 - **Your own exercises:** strength exercises with their muscles or heads, and cardio with how hard it is. Add, change and remove them under My exercises on the Workout tab, or while adding an exercise to a workout. A change also corrects past workouts.
 - **Import and export:** your own exercises, own workouts and past sessions in one JSON file. Importing only adds what isn't there yet (`data/TrainingFile.kt`).

@@ -97,7 +97,7 @@ class ProfileTest : Driver() {
     }
 
     @Test fun savedAsAWhole() {
-        val m = Me("Ada", "Lifts \"things\"", "photo-1.jpg", Swatch.TEAL, null, Swatch.RUST, "background-2.jpg", listOf(Figure.TIME), DEFAULT_BLOCKS.reversed().map { it.copy(on = it.block == Block.INFO) }, listOf("weeks"))
+        val m = Me("Ada", "Lifts \"things\"", "photo-1.jpg", Swatch.TEAL, null, Swatch.RUST, "background-2.jpg", listOf(Figure.TIME), DEFAULT_BLOCKS.reversed().map { it.copy(on = it.block == Block.INFO) }, listOf("weeks"), Wall.BUBBLES)
         assertEquals(m, readMe(m.toJson().toString())); assertEquals(Me(), readMe(null)); assertEquals(Me(), readMe("{oops"))
         app.repo.settings.update { it.copy(me = m) }; assertEquals(m, SettingsStore(app).prefs.value.me)
         val odd = readMe("""{"name":"x","photo":"../settings.xml","blocks":[{"block":"INFO","on":false},{"block":"LATER"}],"figures":[]}""")

@@ -420,7 +420,7 @@ fun MacroApp(vm: AppViewModel) {
                     )
                     is Screen.Setup -> SetupScreen(
                         prefs, screen.steps, canSkip = remember { !prefs.setupDone }, healthAvailable = vm.healthStatus == HealthStatus.READY, healthOn = Health.WRITE in vm.granted,
-                        vm::setMeasures, vm::setProfile, vm::setGoals, vm::setLook,
+                        vm::setMeasures, vm::setProfile, vm::setGoals, vm::setLook, { pickPicture(Picture.WALL) },
                         onReminder = { r, p -> vm.setReminder(r, p); if (p.on) allowNotifications() }, onWeighDay = vm::setWeighDay,
                         onConnect = { permissions.launch(Health.PERMISSIONS) }, onDone = vm::finishSetup, onBack = vm::back,
                     )

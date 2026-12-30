@@ -27,7 +27,7 @@ class WallTest : Driver() {
     /** Small grey words sit right on it, on many pages. */
     @Test fun wordsStayReadable() {
         val bad = mutableListOf<String>()
-        for (wall in Wall.entries.drop(3)) for (dark in listOf(true, false)) {
+        for (wall in Wall.DRAWN - Wall.BUBBLES) for (dark in listOf(true, false)) {
             val image = ImageBitmap(206, 446); val grey = ink(dark, wall).onSurfaceVariant
             CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(image), Size(206f, 446f)) { scene(wall, dark) }
             val px = image.toPixelMap(); val all = (0 until 206 step 2).flatMap { x -> (0 until 446 step 2).map { y -> px[x, y] } }
@@ -37,6 +37,29 @@ class WallTest : Driver() {
             if (hard > if (wall == Wall.STARS) 1.0 else 0.0) bad += "$wall ${if (dark) "dark" else "light"} $hard% worst ${all.minOf { contrast(it, grey) }}"
         }
         assertEquals("", bad.joinToString("\n"))
+    }
+
+    /** In every color, the brightest spot of the bubbles is a ring on a circle at the top. */
+    @Test fun bubblesInEveryColor() {
+        for (theme in Theme.entries) for (dark in listOf(true, false)) for (c in Swatch.entries) {
+            val s = Look(if (dark) Background.DARK else Background.LIGHT, theme = theme, wall = Wall.BUBBLES).let { schemeFor(it, dark || theme == Theme.OLED, Color.White) }
+            val night = dark || theme == Theme.OLED; val colors = tint(s.background, Color(if (night) c.dark else c.light), s.onSurfaceVariant, BUBBLE_SHINE)
+            val image = ImageBitmap(206, 446); CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(image), Size(206f, 446f)) { bubbles(colors) }
+            val px = image.toPixelMap(); val worst = (0 until 206).minOf { x -> (0 until 446).minOf { y -> contrast(px[x, y], s.onSurfaceVariant) } }
+            assertTrue("$theme $dark $c $worst", worst >= READABLE); assertNotEquals("$c shows", s.background, colors[0])
+        }
+    }
+
+    @Test fun bubblesOnTheYouTab() {
+        seed(); tab("You"); see("Edit profile"); tap("Edit profile"); see("Choose photo"); scrollTo("Background color"); rule.onNodeWithText("Bubbles").performScrollTo().performClick()
+        fun me() = app.repo.settings.prefs.value.me
+        waitFor { me().scene == Wall.BUBBLES }; see("take on this color"); assertEquals("the app keeps its own", Wall.NONE, look.wall)
+        rule.onAllNodesWithContentDescription("Teal")[1].performScrollTo().performClick(); waitFor { me().background == Swatch.TEAL }; assertEquals(Wall.BUBBLES, me().scene); shot("bubbles-edit")
+        assertEquals("after a restart", me(), SettingsStore(app).prefs.value.me)
+        rule.onNodeWithContentDescription("Back").performClick(); see("Edit profile"); shot("bubbles-you")
+        app.repo.settings.update { it.copy(look = Look(wall = Wall.PROFILE)) }; tab("Food"); see("kcal left"); shot("bubbles-app"); app.repo.settings.update { it.copy(look = Look(Background.LIGHT, wall = Wall.BUBBLES)) }; tab("Workout"); see("My workouts"); shot("bubbles-light")
+        // Other drawings have their own colors, so a color replaces them.
+        assertNull(me().withScene(Wall.DUNES).withBackground(Swatch.PINK).scene); assertNull(me().copy(backgroundPicture = "x.jpg").withScene(Wall.DUNES).backgroundPicture)
     }
 
     @Test fun picturesAreDimmedAsNeeded() {
@@ -53,7 +76,7 @@ class WallTest : Driver() {
     @Test fun choose() {
         seed(); tab("Settings"); see("Daily goals"); rule.onNode(hasText("Appearance") and hasClickAction()).performScrollTo().performClick(); see("Menu button"); see("Aurora")
         val vm = androidx.lifecycle.ViewModelProvider(rule.activity)[AppViewModel::class.java]
-        for (w in Wall.entries.drop(3)) { rule.onNodeWithText(w.label).performScrollTo().performClick(); waitFor { look.wall == w }; shot("wall-${w.name}") }
+        for (w in Wall.DRAWN) { rule.onNodeWithText(w.label).performScrollTo().performClick(); waitFor { look.wall == w }; shot("wall-${w.name}") }
         // Its own picture, next to the one on the You tab.
         val gym = picture("gym") { x, y -> android.graphics.Color.rgb(255, 200 - y / 4, x / 2) }; val beach = picture("beach") { _, y -> if (y < 240) android.graphics.Color.rgb(90, 180, 250) else android.graphics.Color.rgb(250, 230, 170) }
         rule.runOnUiThread { vm.setPicture(Picture.BACKGROUND, beach) }; waitFor { app.repo.settings.prefs.value.me.backgroundPicture != null }

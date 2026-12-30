@@ -66,6 +66,7 @@ import com.repmacro.app.data.Me
 import com.repmacro.app.data.Picture
 import com.repmacro.app.data.ProfilePictures
 import com.repmacro.app.data.Swatch
+import com.repmacro.app.data.Wall
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -86,7 +87,7 @@ internal fun rememberPicture(name: String?, shrink: Int = 1): Bitmap? {
 /** Behind the whole You tab, status bar included. The page keeps its words on cards, so any picture works. Without one the app's own background shows. */
 @Composable
 fun ProfileBackground(me: Me) {
-    if (me.background == null && me.backgroundPicture == null) return
+    if (!me.hasBackground) return
     val page = MaterialTheme.colorScheme.background
     val picture = rememberPicture(me.backgroundPicture)
     val color = me.background?.color()
@@ -95,7 +96,8 @@ fun ProfileBackground(me: Me) {
             Image(picture.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             // Keeps the clock and the battery readable.
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to page.copy(alpha = .75f), .09f to page.copy(alpha = .15f), 1f to page.copy(alpha = .15f))))
-        } else if (me.backgroundPicture == null && color != null) Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(lerp(page, color, .5f), lerp(page, color, .12f)))))
+        } else if (me.backgroundPicture == null && me.scene != null) Scene(me.scene, me, onCards = true)
+        else if (me.backgroundPicture == null && color != null) Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(lerp(page, color, .5f), lerp(page, color, .12f)))))
     }
 }
 
@@ -203,8 +205,11 @@ fun EditProfileScreen(me: Me, onChange: ((Me) -> Me) -> Unit, onPick: (Picture) 
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("Banner color", Modifier.padding(start = 4.dp, top = 8.dp), style = MaterialTheme.typography.titleMedium)
                     Swatches(listOf(null) + Swatch.entries, me.banner, me.bannerPicture != null, "Training color", Hue.training) { c -> onChange { it.copy(banner = c, bannerPicture = null) } }
+                    Text("Background", Modifier.padding(start = 4.dp, top = 8.dp), style = MaterialTheme.typography.titleMedium)
+                    SceneChoices(me) { w -> onChange { it.withScene(w) } }
                     Text("Background color", Modifier.padding(start = 4.dp, top = 8.dp), style = MaterialTheme.typography.titleMedium)
-                    Swatches(listOf(null) + Swatch.entries, me.background, me.backgroundPicture != null, "No color", MaterialTheme.colorScheme.surfaceContainerHighest) { c -> onChange { it.copy(background = c, backgroundPicture = null) } }
+                    Swatches(listOf(null) + Swatch.entries, me.background, me.backgroundPicture != null, "No color", MaterialTheme.colorScheme.surfaceContainerHighest) { c -> onChange { it.withBackground(c) } }
+                    if (me.backgroundPicture == null && me.scene == Wall.BUBBLES) Text("The bubbles take on this color.", Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.bodySmall, color = muted)
                     if (me.bannerPicture != null || me.backgroundPicture != null) Text("Choosing a color replaces the picture.", Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.bodySmall, color = muted)
                 }
             }

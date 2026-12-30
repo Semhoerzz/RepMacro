@@ -71,7 +71,7 @@ enum class SetupStep(val title: String, val text: String) {
 @Composable
 fun SetupScreen(
     prefs: Prefs, steps: List<SetupStep>, canSkip: Boolean, healthAvailable: Boolean, healthOn: Boolean,
-    onMeasures: (Measures) -> Unit, onProfile: (Profile) -> Unit, onGoals: (Goals) -> Unit, onLook: (Look) -> Unit,
+    onMeasures: (Measures) -> Unit, onProfile: (Profile) -> Unit, onGoals: (Goals) -> Unit, onLook: (Look) -> Unit, onPickWall: () -> Unit,
     onReminder: (Reminder, ReminderPref) -> Unit, onWeighDay: (DayOfWeek) -> Unit, onConnect: () -> Unit, onDone: () -> Unit, onBack: () -> Unit, year: Int = LocalDate.now().year,
 ) {
     var at by rememberSaveable { mutableIntStateOf(0) }
@@ -108,7 +108,11 @@ fun SetupScreen(
                     SetupStep.ABOUT -> AboutStep(prefs, year, tried, onProfile) { wrong = it }
                     SetupStep.AIM -> AimStep(prefs, year, tried, onProfile, onReminder, onWeighDay) { wrong = it }
                     SetupStep.GOALS -> GoalStep(prefs, year) { goals = it }
-                    SetupStep.LOOK -> LookBasics(prefs.look, onLook)
+                    SetupStep.LOOK -> {
+                        Text("Background", style = MaterialTheme.typography.titleMedium)
+                        WallChoices(prefs.look, prefs.me, prefs.me.hasBackground, onLook, onPickWall)
+                        LookBasics(prefs.look, onLook)
+                    }
                     SetupStep.EXTRAS -> ExtrasStep(prefs, healthAvailable, healthOn, onReminder, onConnect)
                 }
                 Box(Modifier.height(8.dp))

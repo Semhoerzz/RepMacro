@@ -47,7 +47,13 @@ data class Me(
     val blocks: List<ShownBlock> = DEFAULT_BLOCKS,
     /** Ids of badges to show first. */
     val pins: List<String> = emptyList(),
+    /** One of [Wall.DRAWN] behind the page. A picture goes before it, and [background] only colors the bubbles then. */
+    val scene: Wall? = null,
 ) {
+    val hasBackground get() = background != null || backgroundPicture != null || scene != null
+    fun withScene(w: Wall?) = copy(scene = w, backgroundPicture = null)
+    /** Bubbles take on the color; the other drawings have their own, so they make room for it. */
+    fun withBackground(c: Swatch?) = copy(background = c, backgroundPicture = null, scene = scene.takeIf { it == Wall.BUBBLES })
     val initials get() = name.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }.let { w -> if (w.size > 1) listOf(w.first(), w.last()) else w }
         .joinToString("") { String(Character.toChars(it.codePointAt(0))) }.uppercase()
     fun picture(p: Picture) = when (p) { Picture.PHOTO -> photo; Picture.BANNER -> bannerPicture; Picture.BACKGROUND -> backgroundPicture; Picture.WALL -> null }
@@ -64,7 +70,7 @@ data class Me(
 
 fun Me.toJson(): JSONObject = JSONObject().put("name", name).put("bio", bio).put("photo", photo).put("banner", banner?.name).put("bannerPicture", bannerPicture)
     .put("background", background?.name).put("backgroundPicture", backgroundPicture).put("figures", JSONArray(figures.map { it.name }))
-    .put("blocks", JSONArray(blocks.map { JSONObject().put("block", it.block.name).put("on", it.on) })).put("pins", JSONArray(pins))
+    .put("blocks", JSONArray(blocks.map { JSONObject().put("block", it.block.name).put("on", it.on) })).put("pins", JSONArray(pins)).put("scene", scene?.name)
 
 /** Badges for a muscle were once for some of its heads, and are now for all of it. */
 private fun pin(id: String) = id.removePrefix("muscle-").takeIf { it != id }?.let { Muscle.read(listOf(it)).firstOrNull() }?.let { "muscle-${it.whole.name}" } ?: id
@@ -83,6 +89,7 @@ fun readMe(json: String?): Me = runCatching {
         text("name").orEmpty(), text("bio").orEmpty(), file("photo"), color("banner"), file("bannerPicture"), color("background"), file("backgroundPicture"),
         list("figures")?.mapNotNull { n -> Figure.entries.find { it.name == n } } ?: Me().figures,
         blocks + DEFAULT_BLOCKS.filter { d -> blocks.none { it.block == d.block } }, list("pins").orEmpty().map { pin(it.toString()) }.distinct(),
+        text("scene")?.let { n -> Wall.DRAWN.find { it.name == n } },
     )
 }.getOrDefault(Me())
 

@@ -288,7 +288,7 @@ fun AppearanceScreen(look: Look, me: Me, onChange: (Look) -> Unit, onPickWall: (
             Text("Tabs", style = MaterialTheme.typography.titleMedium)
             TabChoices(look, onChange)
             Text("Background", Modifier.padding(top = 10.dp), style = MaterialTheme.typography.titleMedium)
-            WallChoices(look, me, onChange, onPickWall)
+            WallChoices(look, me, true, onChange, onPickWall)
             Spacer(Modifier.height(10.dp))
             LookBasics(look, onChange)
             Panel {

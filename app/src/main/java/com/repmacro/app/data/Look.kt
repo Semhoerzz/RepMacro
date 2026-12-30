@@ -10,10 +10,16 @@ enum class Corners(val label: String, val dp: Int) { ROUND("Round", 24), SOFT("S
 /** Where the tabs are. [MENU] hides them behind a button with three lines. */
 enum class TabPlace(val label: String) { BOTTOM("Bottom"), TOP("Top"), MENU("Menu button") }
 
-/** Behind every page. The ones from [AURORA] on are drawn by the app (`ui/Wall.kt`). */
+/** Behind every page. */
 enum class Wall(val label: String) {
     NONE("None"), OWN("Your picture"), PROFILE("Same as You tab"),
-    AURORA("Aurora"), SUNSET("Sunset"), MOUNTAINS("Mountains"), FOREST("Forest"), WAVES("Waves"), DUNES("Dunes"), STARS("Night sky"), PLATES("Weight plates"),
+    /** The circles of the profile's banner, in the profile's color. */
+    BUBBLES("Bubbles"), AURORA("Aurora"), SUNSET("Sunset"), MOUNTAINS("Mountains"), FOREST("Forest"), WAVES("Waves"), DUNES("Dunes"), STARS("Night sky"), PLATES("Weight plates");
+
+    companion object {
+        /** By the app itself (`ui/Wall.kt`), so these also work behind the You tab. */
+        val DRAWN = entries - listOf(NONE, OWN, PROFILE)
+    }
 }
 
 /** One color in two strengths: bright for dark cards, deep for white ones. */

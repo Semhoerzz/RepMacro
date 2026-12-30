@@ -29,7 +29,7 @@ class SetupTest : Driver() {
         // 2,210 kcal in kilojoules.
         see("Daily goals"); see("9247"); shot("$name-4goals"); next()
         assertEquals(2210.0, p.goals.kcal, 0.0)
-        see("Make it yours"); pick("Light"); rule.onNodeWithContentDescription("Teal").performScrollTo().performClick(); shot("$name-5look")
+        see("Make it yours"); rule.onNodeWithText("Same as You tab").assertDoesNotExist(); pick("Bubbles"); assertEquals(Wall.BUBBLES, p.look.wall); pick("Light"); rule.onNodeWithContentDescription("Teal").performScrollTo().performClick(); shot("$name-5look")
         assertEquals(Background.LIGHT, p.look.background); assertEquals(Swatch.TEAL, p.look.accent); next()
         see("Reminders and health"); pick("Lunch"); shot("$name-6extras"); assertTrue(p.reminders.getValue(Reminder.LUNCH).on); assertFalse(p.setupDone)
         tap("Get started"); see("Weekly nutrition"); shot("$name-done"); assertTrue(p.setupDone)

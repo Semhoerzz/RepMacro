@@ -58,20 +58,22 @@ fun AppBackground(look: Look, me: Me, small: Boolean = false) {
             Wall.NONE -> {}
             Wall.OWN -> VeiledPicture(look.wallPicture, small)
             // The one of the You tab was made to go behind cards, so here it gets a veil too.
-            Wall.PROFILE -> if (me.backgroundPicture != null) VeiledPicture(me.backgroundPicture, small) else me.background?.color()?.let { c ->
+            Wall.PROFILE -> if (me.backgroundPicture != null) VeiledPicture(me.backgroundPicture, small) else if (me.scene != null) Scene(me.scene, me) else me.background?.color()?.let { c ->
                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(tinted(page, c))))
             }
-            else -> Scene(look.wall, Modifier.fillMaxSize())
+            else -> Scene(look.wall, me)
         }
     }
 }
 
 /** The color from the top down, no stronger than words on it allow. */
 @Composable
-private fun tinted(page: Color, c: Color): List<Color> {
-    val ink = MaterialTheme.colorScheme.onSurfaceVariant
-    val most = generateSequence(.5f) { it - .02f }.first { it <= .1f || contrast(lerp(page, c, it), ink) >= READABLE }
-    return listOf(lerp(page, c, most), lerp(page, c, most / 4))
+private fun tinted(page: Color, c: Color) = MaterialTheme.colorScheme.onSurfaceVariant.let { ink -> remember(page, c, ink) { tint(page, c, ink, 0f) } }
+
+/** Leaves room for something white on top, as strong as [shine]. */
+fun tint(page: Color, c: Color, ink: Color, shine: Float): List<Color> {
+    val most = generateSequence(.5f) { it - .02f }.first { it <= .02f || lerp(page, c, it).let { b -> minOf(contrast(b, ink), contrast(lerp(b, Color.White, shine), ink)) } >= READABLE }
+    return listOf(lerp(page, c, most), lerp(page, c, most / 2))
 }
 
 @Composable
@@ -98,11 +100,32 @@ fun veilFor(picture: Bitmap, page: Color, ink: Color): Float {
     return generateSequence(.2f) { it + .05f }.first { v -> v >= .9f || spots.count { contrast(lerp(it, page, v), ink) < READABLE } <= allowed }.coerceAtMost(.9f)
 }
 
-/** The drawn backgrounds. They are drawn by the app itself, so they fit every screen and take no space. */
+/** The drawn backgrounds. They are drawn by the app itself, so they fit every screen and take no space. With all words [onCards] the bubbles can be brighter. */
 @Composable
-fun Scene(wall: Wall, modifier: Modifier = Modifier) {
-    val dark = MaterialTheme.colorScheme.background.luminance() < .5f
-    Canvas(modifier.clipToBounds()) { scene(wall, dark) }
+fun Scene(wall: Wall, me: Me, onCards: Boolean = false) {
+    val dark = isDark()
+    val colors = tintedBubbles(me, onCards)
+    Canvas(Modifier.fillMaxSize().clipToBounds()) { if (wall == Wall.BUBBLES) bubbles(colors) else scene(wall, dark) }
+}
+
+@Composable
+private fun tintedBubbles(me: Me, onCards: Boolean): List<Color> {
+    val page = MaterialTheme.colorScheme.background; val ink = MaterialTheme.colorScheme.onSurfaceVariant
+    val c = (me.background ?: me.banner)?.color() ?: Hue.training
+    return remember(page, ink, c, onCards) { if (onCards) listOf(lerp(page, c, .6f), lerp(page, c, .25f)) else tint(page, c, ink, BUBBLE_SHINE) }
+}
+
+/** A ring on top of a filled circle. */
+const val BUBBLE_SHINE = .19f
+
+/** Like the banner of the profile, but for a whole page. */
+fun DrawScope.bubbles(colors: List<Color>) {
+    drawRect(Brush.verticalGradient(colors))
+    for ((x, y, r) in listOf(Triple(.92f, .1f, .46f), Triple(.12f, .33f, .3f), Triple(.8f, .56f, .36f), Triple(.16f, .82f, .44f), Triple(.95f, .93f, .26f))) {
+        val at = Offset(size.width * x, size.height * y); val radius = size.width * r
+        drawCircle(Color.White.copy(alpha = .05f), radius, at)
+        for (f in listOf(1f, .72f, .2f)) drawCircle(Color.White.copy(alpha = .11f), radius * f, at, style = Stroke(2.dp.toPx()))
+    }
 }
 
 fun DrawScope.scene(wall: Wall, dark: Boolean) {
@@ -195,39 +218,49 @@ fun DrawScope.scene(wall: Wall, dark: Boolean) {
 private const val STEPS = 240
 private data class Blob(val x: Float, val y: Float, val r: Float, val color: Color)
 
-/** Every background as a small phone, and what goes with the chosen one. */
+/** Backgrounds as small phones, next to each other. */
 @Composable
-fun WallChoices(look: Look, me: Me, onChange: (Look) -> Unit, onPick: () -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+private fun WallRow(options: List<Wall>, selected: Wall?, onPick: (Wall) -> Unit, preview: @Composable (Wall) -> Unit) = Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
     val scheme = MaterialTheme.colorScheme
-    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Wall.entries.forEach { wall ->
-            val on = look.wall == wall
-            Column(
-                Modifier.width(84.dp).clip(MaterialTheme.shapes.medium).selectable(on, role = Role.RadioButton) { if (wall == Wall.OWN && look.wallPicture == null) onPick() else onChange(look.copy(wall = wall)) },
-                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp),
+    options.forEach { wall ->
+        val on = selected == wall
+        Column(
+            Modifier.width(84.dp).clip(MaterialTheme.shapes.medium).selectable(on, role = Role.RadioButton) { onPick(wall) },
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Box(
+                Modifier.fillMaxWidth().height(136.dp).clip(MaterialTheme.shapes.medium).background(scheme.background)
+                    .border(if (on) 3.dp else if (Hue.outline != null) 2.dp else 1.dp, if (on) scheme.primary else Hue.outline ?: scheme.outlineVariant, MaterialTheme.shapes.medium),
+                contentAlignment = Alignment.Center,
             ) {
-                Box(
-                    Modifier.fillMaxWidth().height(136.dp).clip(MaterialTheme.shapes.medium).background(scheme.background)
-                        .border(if (on) 3.dp else if (Hue.outline != null) 2.dp else 1.dp, if (on) scheme.primary else Hue.outline ?: scheme.outlineVariant, MaterialTheme.shapes.medium),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    when {
-                        wall == Wall.OWN && look.wallPicture == null -> Icon(Icons.Filled.Add, null)
-                        wall == Wall.NONE -> {}
-                        else -> AppBackground(look.copy(wall = wall), me, small = true)
-                    }
-                    if (on) TickBox(true)
-                }
-                Text(wall.label, Modifier.padding(horizontal = 2.dp), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+                preview(wall)
+                if (on) TickBox(true)
             }
+            Text(wall.label, Modifier.padding(horizontal = 2.dp), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
         }
+    }
+}
+
+/** For the whole app, and what goes with the chosen one. In the first setup there is no profile yet to take one from. */
+@Composable
+fun WallChoices(look: Look, me: Me, withProfile: Boolean, onChange: (Look) -> Unit, onPick: () -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    val options = Wall.entries.filter { it != Wall.PROFILE || withProfile || look.wall == it }
+    WallRow(options, look.wall, { wall -> if (wall == Wall.OWN && look.wallPicture == null) onPick() else onChange(look.copy(wall = wall)) }) { wall ->
+        if (wall == Wall.OWN && look.wallPicture == null) Icon(Icons.Filled.Add, null)
+        else if (wall != Wall.NONE) AppBackground(look.copy(wall = wall), me, small = true)
     }
     if (look.wall == Wall.OWN && look.wallPicture != null) PictureButtons("picture", true, onPick) { onChange(look.copy(wall = Wall.NONE, wallPicture = null)) }
     val hint = when {
-        look.wall == Wall.PROFILE && me.background == null && me.backgroundPicture == null -> "Your You tab has no background yet. Pick one there under Edit profile."
+        look.wall == Wall.PROFILE && !me.hasBackground -> "Your You tab has no background yet. Pick one there under Edit profile."
         look.wall == Wall.PROFILE -> "Follows the background of your You tab when you change it there."
         look.wall == Wall.OWN -> "Your picture is dimmed just enough to keep everything readable."
         else -> null
     }
-    if (hint != null) Text(hint, Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+    if (hint != null) Text(hint, Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+/** For the You tab only. */
+@Composable
+fun SceneChoices(me: Me, onPick: (Wall?) -> Unit) = WallRow(listOf(Wall.NONE) + Wall.DRAWN, if (me.backgroundPicture != null) null else me.scene ?: Wall.NONE, { onPick(it.takeIf { w -> w != Wall.NONE }) }) { wall ->
+    if (wall != Wall.NONE) Scene(wall, me, onCards = true)
 }
