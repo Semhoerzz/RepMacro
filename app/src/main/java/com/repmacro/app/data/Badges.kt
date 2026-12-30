@@ -16,7 +16,7 @@ data class Reached(val date: LocalDate, val workout: Long?)
 /** Something to collect in one or more levels. [names] says what each level amounts to, when there is something to say. */
 class Badge(
     val id: String, val name: String, val how: String, val group: BadgeGroup, val steps: List<Double>, val unit: String,
-    val muscle: Muscle? = null, val names: List<String> = emptyList(),
+    val muscle: WholeMuscle? = null, val names: List<String> = emptyList(),
 ) {
     /** The best so far, counted in [unit]. */
     var value = 0.0; private set
@@ -47,14 +47,15 @@ fun weekStreak(days: Collection<LocalDate>, today: LocalDate): Int {
     return n
 }
 
-/** The weight each muscle moved, with half for the muscles that only helped. */
-fun muscleKg(w: Workout): Map<Muscle, Double> {
-    val m = mutableMapOf<Muscle, Double>()
+/** The weight each muscle moved, with half for the muscles that only helped. Working with several heads at once doesn't make it more. */
+fun muscleKg(w: Workout): Map<WholeMuscle, Double> {
+    val m = mutableMapOf<WholeMuscle, Double>()
     for (e in w.rawExercises) {
         val kg = e.done.sumOf { (it.weightKg ?: 0.0) * (it.reps ?: 0) }
         if (kg <= 0) continue
-        e.exercise.primaryMuscles.forEach { m[it] = (m[it] ?: 0.0) + kg }
-        e.exercise.secondaryMuscles.forEach { m[it] = (m[it] ?: 0.0) + kg * Volume.HELPER }
+        val main = e.exercise.primaryMuscles.map { it.whole }.toSet()
+        main.forEach { m[it] = (m[it] ?: 0.0) + kg }
+        (e.exercise.secondaryMuscles.map { it.whole }.toSet() - main).forEach { m[it] = (m[it] ?: 0.0) + kg * Volume.HELPER }
     }
     return m
 }
@@ -95,7 +96,7 @@ class BadgeBook(
     private val record = Badge("records", "Record breaker", "Beat your own best in an exercise.", BadgeGroup.WEIGHT, levels(1, 10, 25, 50, 100), "record")
     private val body = Badge("bodyweight", "No weights needed", "Do reps without added weight.", BadgeGroup.WEIGHT, levels(100, 500, 1_000, 5_000, 10_000), "rep")
 
-    private val muscles = Muscle.entries.associateWith { m ->
+    private val muscles = WholeMuscle.entries.associateWith { m ->
         Badge(
             "muscle-${m.name}", m.label, "Lift weight with your ${m.label.lowercase()}. Exercises where they only help count half.", BadgeGroup.MUSCLES,
             kgOr(levels(1_000, 5_000, 10_000, 25_000, 50_000, 100_000, 250_000), levels(2_500, 10_000, 25_000, 50_000, 100_000, 250_000, 500_000)), unit, muscle = m,
@@ -133,7 +134,7 @@ class BadgeBook(
         val perWeek = mutableMapOf<LocalDate, Int>()
         val groups = mutableMapOf<LocalDate, MutableSet<MuscleGroup>>()
         val tried = mutableSetOf<String>()
-        val perMuscle = mutableMapOf<Muscle, Double>()
+        val perMuscle = mutableMapOf<WholeMuscle, Double>()
         var lifted = 0.0; var row = 0; var fullWeeks = 0; var wholeBody = 0; var records = 0; var reps = 0
         var mornings = 0; var evenings = 0; var weekends = 0; var legDays = 0; var hauls = 0
         var last: LocalDate? = null

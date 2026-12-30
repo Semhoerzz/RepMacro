@@ -249,7 +249,7 @@ class Assistant(private val repo: Repo, private val library: ExerciseLibrary) {
                 })
             }
             val sets = muscleSets(done.lastDays(7, today))
-            if (sets.isNotEmpty()) appendLine("Sets per muscle in the last 7 days: " + sets.entries.sortedByDescending { it.value }.take(if (short) 8 else 30).joinToString { "${it.key.label} ${fmt(it.value)}" } + ".")
+            if (sets.isNotEmpty()) appendLine("Sets per muscle in the last 7 days: " + sets.entries.sortedByDescending { it.value }.take(if (short) 8 else 40).joinToString { "${it.key.label} ${fmt(it.value)}" } + ".")
         }.trim()
 
         private fun text(d: String) = JSONObject().put("type", "string").put("description", d)

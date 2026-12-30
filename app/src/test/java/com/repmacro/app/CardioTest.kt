@@ -23,7 +23,7 @@ class CardioTest {
         return Workout(Session(id = date.toEpochDay(), name = "W", startedAt = at, endedAt = at + 3_600_000, updatedAt = 0), e.map { (x, s) -> ExerciseWithSets(x, s) })
     }
     private fun run(kg: Double? = 80.0, key: String = "rm-running") = SessionExercise(1, 1, 0, key, "Running", emptyList(), emptyList(), Cardio(9.3, Pace.RUN), kg)
-    private val bench = SessionExercise(2, 1, 1, "bench", "Bench", listOf(Muscle.CHEST), emptyList())
+    private val bench = SessionExercise(2, 1, 1, "bench", "Bench", listOf(Muscle.CHEST_MID), emptyList())
     private fun round(min: Int?, km: Double? = null, kcal: Double? = null, done: Boolean = true) = WorkSet(1, 1, 0, done = done, seconds = min?.times(60), meters = km?.times(1000), kcal = kcal)
 
     @Test fun calories() {

@@ -108,6 +108,8 @@ Side-Lying Hip Adduction | Bodyweight | AD
 Leg Press Calf Raise, One Leg | Machine | CA
 Single-Leg Calf Raise | Bodyweight | CA
 Bodyweight Calf Raise | Bodyweight | CA
+Standing Calf Raise, Toes Out | Bodyweight | CA | | | feet turned out inner calf
+Standing Calf Raise, Toes In | Bodyweight | CA | | | feet turned in outer calf
 Standing Machine Calf Raise, One Leg | Machine | CA
 Seated Dumbbell Calf Raise | Dumbbell | CA
 Hack Squat Calf Raise | Machine | CA
@@ -245,7 +247,7 @@ Banded Curl | Band | BI | FA
 Cheat Curl | Barbell | BI | FA,FD
 21s Curl | Barbell | BI | FA
 Waiter Curl | Dumbbell | BI
-Reverse EZ-Bar Curl | EZ bar | FA | BI
+Reverse EZ-Bar Curl | EZ bar | BI | 
 Towel Pull-Up | Bodyweight | FA,LA | BI
 Plate Curl | | BI | FA
 Bodyweight Biceps Curl on Rings | | BI | AB

@@ -19,26 +19,53 @@ enum class MuscleGroup(val label: String) {
     CHEST("Chest"), BACK("Back"), SHOULDERS("Shoulders"), ARMS("Arms"), LEGS("Legs"), CORE("Core")
 }
 
-enum class Muscle(val label: String, val group: MuscleGroup) {
+/** What people call one muscle. Most are drawn, counted and trained in parts, see [Muscle]. */
+enum class WholeMuscle(val label: String, val group: MuscleGroup) {
     CHEST("Chest", MuscleGroup.CHEST),
-    LATS("Lats", MuscleGroup.BACK), UPPER_BACK("Upper back", MuscleGroup.BACK),
-    TRAPS("Traps", MuscleGroup.BACK), LOWER_BACK("Lower back", MuscleGroup.BACK),
-    FRONT_DELTS("Front delts", MuscleGroup.SHOULDERS), SIDE_DELTS("Side delts", MuscleGroup.SHOULDERS),
-    REAR_DELTS("Rear delts", MuscleGroup.SHOULDERS),
-    BICEPS("Biceps", MuscleGroup.ARMS),
-    TRICEPS_LONG("Triceps, long head", MuscleGroup.ARMS), TRICEPS_LATERAL("Triceps, lateral head", MuscleGroup.ARMS),
-    FOREARMS_INNER("Inner forearms", MuscleGroup.ARMS), FOREARMS_OUTER("Outer forearms", MuscleGroup.ARMS),
-    QUADS("Quads", MuscleGroup.LEGS), HAMSTRINGS("Hamstrings", MuscleGroup.LEGS), GLUTES("Glutes", MuscleGroup.LEGS),
-    CALVES_UPPER("Upper calves", MuscleGroup.LEGS), CALVES_LOWER("Lower calves", MuscleGroup.LEGS), ADDUCTORS("Adductors", MuscleGroup.LEGS),
+    LATS("Lats", MuscleGroup.BACK), UPPER_BACK("Upper back", MuscleGroup.BACK), TRAPS("Traps", MuscleGroup.BACK), LOWER_BACK("Lower back", MuscleGroup.BACK),
+    FRONT_DELTS("Front delts", MuscleGroup.SHOULDERS), SIDE_DELTS("Side delts", MuscleGroup.SHOULDERS), REAR_DELTS("Rear delts", MuscleGroup.SHOULDERS),
+    BICEPS("Biceps", MuscleGroup.ARMS), BRACHIALIS("Brachialis", MuscleGroup.ARMS), TRICEPS("Triceps", MuscleGroup.ARMS), FOREARMS("Forearms", MuscleGroup.ARMS),
+    QUADS("Quads", MuscleGroup.LEGS), HAMSTRINGS("Hamstrings", MuscleGroup.LEGS), GLUTES("Glutes", MuscleGroup.LEGS), CALVES("Calves", MuscleGroup.LEGS), ADDUCTORS("Adductors", MuscleGroup.LEGS),
     ABS("Abs", MuscleGroup.CORE), OBLIQUES("Obliques", MuscleGroup.CORE);
 
+    val parts: List<Muscle> by lazy { Muscle.entries.filter { it.whole == this } }
+}
+
+/** A muscle, or one head or part of it when other exercises train that than the rest. The names are stored, so they can't change. */
+enum class Muscle(val whole: WholeMuscle, val label: String = whole.label, /** What to call it next to its other parts. */ val part: String = label) {
+    CHEST_UPPER(WholeMuscle.CHEST, "Upper chest", "Upper"), CHEST_MID(WholeMuscle.CHEST, "Middle chest", "Middle"), CHEST_LOWER(WholeMuscle.CHEST, "Lower chest", "Lower"),
+    LATS(WholeMuscle.LATS), UPPER_BACK(WholeMuscle.UPPER_BACK),
+    TRAPS_UPPER(WholeMuscle.TRAPS, "Upper traps", "Upper"), TRAPS_MID(WholeMuscle.TRAPS, "Middle traps", "Middle"), TRAPS_LOWER(WholeMuscle.TRAPS, "Lower traps", "Lower"),
+    LOWER_BACK(WholeMuscle.LOWER_BACK),
+    FRONT_DELTS(WholeMuscle.FRONT_DELTS), SIDE_DELTS(WholeMuscle.SIDE_DELTS), REAR_DELTS(WholeMuscle.REAR_DELTS),
+    BICEPS_LONG(WholeMuscle.BICEPS, "Biceps, long head", "Long head"), BICEPS_SHORT(WholeMuscle.BICEPS, "Biceps, short head", "Short head"),
+    BRACHIALIS(WholeMuscle.BRACHIALIS),
+    TRICEPS_LONG(WholeMuscle.TRICEPS, "Triceps, long head", "Long head"), TRICEPS_LATERAL(WholeMuscle.TRICEPS, "Triceps, lateral head", "Lateral head"),
+    TRICEPS_MEDIAL(WholeMuscle.TRICEPS, "Triceps, medial head", "Medial head"),
+    FOREARMS_INNER(WholeMuscle.FOREARMS, "Inner forearms", "Inner"), FOREARMS_OUTER(WholeMuscle.FOREARMS, "Outer forearms", "Outer"),
+    /** Rectus femoris, vastus lateralis and vastus medialis. The fourth one lies hidden under the first. */
+    QUADS_MIDDLE(WholeMuscle.QUADS, "Middle quads", "Middle"), QUADS_OUTER(WholeMuscle.QUADS, "Outer quads", "Outer"), QUADS_INNER(WholeMuscle.QUADS, "Inner quads", "Inner"),
+    /** Biceps femoris, and semitendinosus with semimembranosus. */
+    HAMSTRINGS_OUTER(WholeMuscle.HAMSTRINGS, "Outer hamstrings", "Outer"), HAMSTRINGS_INNER(WholeMuscle.HAMSTRINGS, "Inner hamstrings", "Inner"),
+    GLUTES_MAX(WholeMuscle.GLUTES, "Glute max", "Max"), GLUTES_MED(WholeMuscle.GLUTES, "Glute med", "Med"),
+    /** The two heads of the gastrocnemius, and the soleus. */
+    CALVES_OUTER(WholeMuscle.CALVES, "Calves, outer head", "Outer head"), CALVES_INNER(WholeMuscle.CALVES, "Calves, inner head", "Inner head"), CALVES_LOWER(WholeMuscle.CALVES, "Lower calves", "Lower"),
+    ADDUCTORS(WholeMuscle.ADDUCTORS),
+    ABS_UPPER(WholeMuscle.ABS, "Upper abs", "Upper"), ABS_LOWER(WholeMuscle.ABS, "Lower abs", "Lower"), OBLIQUES(WholeMuscle.OBLIQUES);
+
+    val group get() = whole.group
+
     companion object {
-        /** Until 1.03 these were one muscle each. People's own exercises and saved files can still have the old names. */
-        private val whole = mapOf(
-            "TRICEPS" to listOf(TRICEPS_LONG, TRICEPS_LATERAL), "FOREARMS" to listOf(FOREARMS_INNER, FOREARMS_OUTER),
-            "CALVES" to listOf(CALVES_UPPER, CALVES_LOWER),
-        )
-        fun read(names: List<String>): List<Muscle> = names.flatMap { n -> whole[n] ?: entries.filter { it.name == n } }.distinct()
+        /** Also reads whole muscles, from before the app knew their parts. People's own exercises and saved files can still have those. */
+        fun read(names: List<String>): List<Muscle> = names.flatMap { n ->
+            entries.find { it.name == n }?.let(::listOf) ?: if (n == "CALVES_UPPER") listOf(CALVES_OUTER, CALVES_INNER) else WholeMuscle.entries.find { it.name == n }?.parts.orEmpty()
+        }.distinct()
+
+        /** Names them briefly: a muscle with all its parts by its own name, and several parts of one muscle together. */
+        fun names(list: List<Muscle>): String = list.groupBy { it.whole }.entries.joinToString { (whole, some) ->
+            if (some.size == whole.parts.size) whole.label else if (some.size == 1 && !some[0].label.startsWith(whole.label)) some[0].label
+            else "${whole.label} (${some.joinToString(" and ") { it.part.lowercase() }.replace(" head and ", " and ")})"
+        }
     }
 }
 

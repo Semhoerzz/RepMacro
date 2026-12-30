@@ -18,7 +18,7 @@ class BadgeTest {
     private var id = 0L
     private val zone = ZoneId.systemDefault()
     private val today = LocalDate.of(2026, 12, 30) // a Wednesday
-    private fun workout(date: LocalDate, hour: Int = 12, minutes: Int = 60, kg: Double? = 50.0, reps: Int = 10, main: List<Muscle> = listOf(Muscle.CHEST), help: List<Muscle> = listOf(Muscle.TRICEPS_LATERAL), key: String = "bench", done: Boolean = true, warmUp: Boolean = false): Workout {
+    private fun workout(date: LocalDate, hour: Int = 12, minutes: Int = 60, kg: Double? = 50.0, reps: Int = 10, main: List<Muscle> = listOf(Muscle.CHEST_MID), help: List<Muscle> = listOf(Muscle.TRICEPS_LATERAL), key: String = "bench", done: Boolean = true, warmUp: Boolean = false): Workout {
         val at = date.atTime(hour, 0).atZone(zone).toInstant().toEpochMilli()
         val s = Session(id = ++id, name = "W$id", startedAt = at, endedAt = if (done) at + minutes * 60_000L else null, updatedAt = 0)
         return Workout(s, listOf(ExerciseWithSets(SessionExercise(++id, s.id, 0, key, key, main, help), listOf(WorkSet(++id, 0, 0, kg, reps, true, warmUp)))))
@@ -45,8 +45,8 @@ class BadgeTest {
     @Test fun weightOnAMuscle() {
         val all = (0L..3).map { workout(today.minusDays(it), kg = 50.0) } + workout(today, kg = 500.0, warmUp = true) + workout(today, kg = 500.0, done = false)
         val b = BadgeBook(all, today = today)
-        assertEquals(2000.0, b.get("muscle-CHEST").value, 0.0); assertEquals("helpers count half", 1000.0, b.get("muscle-TRICEPS_LATERAL").value, 0.0); assertEquals(0.0, b.get("muscle-LATS").value, 0.0)
-        assertEquals(1, b.get("muscle-CHEST").level); assertEquals(listOf("Chest", "Triceps, lateral head"), b.byMuscle.map { it.name })
+        assertEquals(2000.0, b.get("muscle-CHEST").value, 0.0); assertEquals("helpers count half", 1000.0, b.get("muscle-TRICEPS").value, 0.0); assertEquals(0.0, b.get("muscle-LATS").value, 0.0)
+        assertEquals(1, b.get("muscle-CHEST").level); assertEquals(listOf("Chest", "Triceps"), b.byMuscle.map { it.name })
         assertEquals(1, b.get("total").level); assertEquals("A small car", b.get("total").names[0]); assertEquals("a warm-up isn't heavy lifting", 0, b.get("plates").level)
         // The third workout, 1,500 kg in all, took it past 1,200.
         assertTrue(all[1].session.id.let { w -> b.earnedIn(w).any { it.first.id == "total" && it.second == 1 } })
@@ -54,7 +54,7 @@ class BadgeTest {
     }
 
     @Test fun fun_() {
-        val groups = listOf(Muscle.CHEST, Muscle.LATS, Muscle.SIDE_DELTS, Muscle.BICEPS, Muscle.QUADS, Muscle.ABS)
+        val groups = listOf(Muscle.CHEST_MID, Muscle.LATS, Muscle.SIDE_DELTS, Muscle.BICEPS_LONG, Muscle.QUADS_OUTER, Muscle.ABS_UPPER)
         val b = BadgeBook(
             listOf(workout(today.minusDays(40), hour = 6), workout(today.minusDays(2), hour = 21, minutes = 95), workout(today.minusDays(3), kg = null, reps = 120)) + groups.map { workout(today, main = listOf(it), help = emptyList(), key = it.name) },
             foodDays = listOf(9L, 8, 7, 1).map { today.minusDays(it) } + today.plusDays(1), newFoods = List(12) { today.minusDays(9) }, today = today,

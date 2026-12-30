@@ -126,7 +126,7 @@ private fun MuscleCard(m: Muscle, sets: Double, color: Color, weekly: Boolean) {
     Panel(Modifier.padding(horizontal = 16.dp, vertical = 5.dp).semantics(mergeDescendants = true) {}) {
         Column(Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                MuscleIcon(m, if (sets > 0) color else Hue.tick, Modifier.size(56.dp).clip(RoundedCornerShape(14.dp)).background(Hue.inset))
+                MuscleIcon(listOf(m), if (sets > 0) color else Hue.tick, Modifier.size(56.dp).clip(RoundedCornerShape(14.dp)).background(Hue.inset))
                 Column {
                     Text(m.label, style = MaterialTheme.typography.titleMedium)
                     Text(

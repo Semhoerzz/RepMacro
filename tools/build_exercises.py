@@ -38,45 +38,121 @@ def muscles(x, key):
     if key == "primaryMuscles" and r == ["ABS"] and OBLIQUE.search(x["name"]): r = ["OBLIQUES"]
     return list(dict.fromkeys(r))
 
-# The sources only say "triceps", "forearms" and "calves". How the exercise is done tells which part does the work.
+# The sources only name whole muscles. How the exercise is done tells which head or part does the work. What this follows:
+# chest: bench angles, Rodriguez-Ridao 2020 (upper part most at 30 degrees, middle and lower part most when flat); triceps: Maeo 2022
+# (arm overhead grows the long head most); quads: the rectus femoris also crosses the hip and hardly grows from squats, but does from
+# leg extensions; calves: Kinoshita 2023 (seated only the soleus) and Nunes 2020 (toes out inner head, toes in outer head).
+# Heads that always work together (lateral and medial triceps, both sides of the hamstrings) keep the same share.
 ARM_AT_SIDE = re.compile(r"kickback|pushdown|bent-over|cable one arm|cross-cable|jm press|tate press", re.I)
 ARM_RAISED = re.compile(r"overhead|extension|skull ?crusher|lying .*triceps press|seated triceps press|body tricep press|pjr|pushover", re.I)
 KNEES_STRAIGHT = re.compile(r"leg curl|hamstring curl|ham.raise|butt kick|deadlift|reverse hyper", re.I)
 KNEES_BENT = re.compile(r"squat|leg press|lunge|step ups|glute bridge|hip thrust|hip lift", re.I)
 JUMP = re.compile(r"jump|jerk|sprint", re.I)
+PUSH_UP = re.compile(r"push-?ups?\b", re.I)
+HANDS_LOW = re.compile(r"decline push-?up|feet elevated|feet on an exercise ball", re.I)
+DECLINE = re.compile(r"decline|\bdips?\b|high-to-low|iron cross|cable crossover", re.I)
+INCLINE = re.compile(r"incline|low-to-high|low cable crossover|guillotine|neck press|landmine|shoulder|jammer|pike|overhead", re.I)
+ARM_FORWARD = re.compile(r"preacher|spider|concentration|inner.biceps|wide-grip|high cable|high pulley|overhead|high bench|prone incline|against an incline|over incline", re.I)
+ARM_BACK = re.compile(r"incline|drag|bayesian|close-grip", re.I)
+ONE_LEG = re.compile(r"lunge|split squat|single.leg|one.leg|pistol|shrimp|step.?ups?\b|step-down|b-stance|skater", re.I)
+ABDUCTION = re.compile(r"abduct|monster walk|side walk|clamshell|fire hydrant", re.I)
+LEGS_UP = re.compile(r"reverse crunch|leg raise|knee raise|hip raise|pull-in|leg tucks|toes-to-bar|butt-ups|hanging pike|l-sit|bottoms up", re.I)
+CURL_UP = re.compile(r"crunch|sit-?up|otis", re.I)
+BOTH_ENDS = re.compile(r"jackknife|v-up|tuck crunch|gorilla", re.I)
+
+def chest(name):
+    """The part that works most, and the ones that help."""
+    if HANDS_LOW.search(name): return ["CHEST_UPPER"], ["CHEST_MID"]
+    if PUSH_UP.search(name) and re.search("incline", name, re.I): return ["CHEST_LOWER"], ["CHEST_MID"]
+    if DECLINE.search(name) and not re.search("low cable cross", name, re.I): return ["CHEST_LOWER"], ["CHEST_MID"]
+    if INCLINE.search(name): return ["CHEST_UPPER"], ["CHEST_MID"]
+    if re.search("pullover", name, re.I): return ["CHEST_LOWER", "CHEST_MID"], []
+    return ["CHEST_MID", "CHEST_LOWER"], ["CHEST_UPPER"]
 
 def parts(name, main, helpers):
-    """Replaces those three by their parts, for the main muscles and the helpers."""
+    """Replaces whole muscles by their parts, for the main muscles and the helpers."""
     p, s = [], []
+    has = lambda r: re.search(r, name, re.I)
     for m in main:
-        if m == "TRICEPS":
+        if m == "CHEST": a, b = chest(name); p += a; s += b
+        elif m == "BICEPS":
+            # The long head also crosses the shoulder: it is stretched with the elbow behind the body and slack with it in front.
+            # With the palm sideways or down the brachialis takes over.
+            forward = ARM_FORWARD.search(name)
+            if has(r"reverse"): p.append("BRACHIALIS"); s += ["BICEPS_LONG", "BICEPS_SHORT", "FOREARMS_OUTER"]
+            elif has(r"hammer"):
+                p += ["BRACHIALIS", "BICEPS_SHORT" if forward else "BICEPS_LONG"]; s += ["BICEPS_LONG" if forward else "BICEPS_SHORT", "FOREARMS_OUTER"]
+            else:
+                if forward: p.append("BICEPS_SHORT"); s.append("BICEPS_LONG")
+                elif ARM_BACK.search(name): p.append("BICEPS_LONG"); s.append("BICEPS_SHORT")
+                else: p += ["BICEPS_LONG", "BICEPS_SHORT"]
+                s.append("BRACHIALIS")
+        elif m == "TRICEPS":
             # The long head also crosses the shoulder: raising the arm stretches it, and pressing hardly loads it.
-            if re.search(r"bench to skull", name, re.I): p += ["TRICEPS_LATERAL", "TRICEPS_LONG"]
-            elif ARM_AT_SIDE.search(name): p.append("TRICEPS_LATERAL"); s.append("TRICEPS_LONG")
-            elif ARM_RAISED.search(name): p.append("TRICEPS_LONG"); s.append("TRICEPS_LATERAL")
-            else: p.append("TRICEPS_LATERAL")
+            if has(r"bench to skull"): p += ["TRICEPS_LATERAL", "TRICEPS_MEDIAL", "TRICEPS_LONG"]
+            elif ARM_AT_SIDE.search(name): p += ["TRICEPS_LATERAL", "TRICEPS_MEDIAL"]; s.append("TRICEPS_LONG")
+            elif ARM_RAISED.search(name): p.append("TRICEPS_LONG"); s += ["TRICEPS_LATERAL", "TRICEPS_MEDIAL"]
+            else: p += ["TRICEPS_LATERAL", "TRICEPS_MEDIAL"]
         elif m == "FOREARMS":
             # The inner side bends the wrist and grips, the outer side bends it back and lifts with the palm down.
-            if re.search(r"wrist roller|wrist rotations", name, re.I): p += ["FOREARMS_INNER", "FOREARMS_OUTER"]
-            elif re.search(r"palms-down|reverse|wrist extension|supination|hammer|forearm finisher", name, re.I): p.append("FOREARMS_OUTER")
+            if has(r"wrist roller|wrist rotations"): p += ["FOREARMS_INNER", "FOREARMS_OUTER"]
+            elif has(r"palms-down|reverse|wrist extension|supination|hammer|forearm finisher"): p.append("FOREARMS_OUTER")
             else: p.append("FOREARMS_INNER")
+        elif m == "TRAPS":
+            if has(r"kelso"): p.append("TRAPS_MID"); s += ["TRAPS_LOWER", "TRAPS_UPPER"]
+            elif has(r"scapular"): p.append("TRAPS_LOWER"); s.append("TRAPS_MID")
+            else: p.append("TRAPS_UPPER"); s.append("TRAPS_MID")
+        elif m == "QUADS":
+            if has(r"hip flexion"): p.append("QUADS_MIDDLE")
+            elif has(r"leg extension|sissy|reverse nordic|mountain climber|fast skipping"): p += ["QUADS_MIDDLE", "QUADS_OUTER", "QUADS_INNER"]
+            else: p += ["QUADS_OUTER", "QUADS_INNER"]; s.append("QUADS_MIDDLE")
+        elif m == "HAMSTRINGS": p += ["HAMSTRINGS_OUTER", "HAMSTRINGS_INNER"]
+        elif m == "GLUTES":
+            # The medius lifts the leg sideways, and keeps the hips level on one leg.
+            if ABDUCTION.search(name): p.append("GLUTES_MED"); s.append("GLUTES_MAX")
+            else:
+                p.append("GLUTES_MAX")
+                if ONE_LEG.search(name) and not JUMP.search(name): s.append("GLUTES_MED")
         elif m == "CALVES":
             # The upper calf also crosses the knee, so it can't do much while the knee is bent.
-            if re.search(r"seated", name, re.I): p.append("CALVES_LOWER")
-            else: p.append("CALVES_UPPER"); s.append("CALVES_LOWER")
+            if has(r"seated"): p.append("CALVES_LOWER")
+            elif has(r"toes out"): p.append("CALVES_INNER"); s += ["CALVES_OUTER", "CALVES_LOWER"]
+            elif has(r"toes in"): p.append("CALVES_OUTER"); s += ["CALVES_INNER", "CALVES_LOWER"]
+            else: p += ["CALVES_OUTER", "CALVES_INNER"]; s.append("CALVES_LOWER")
+        elif m == "ABS":
+            if BOTH_ENDS.search(name): p += ["ABS_UPPER", "ABS_LOWER"]
+            elif LEGS_UP.search(name): p.append("ABS_LOWER"); s.append("ABS_UPPER")
+            elif CURL_UP.search(name): p.append("ABS_UPPER"); s.append("ABS_LOWER")
+            else: p += ["ABS_UPPER", "ABS_LOWER"]
         else: p.append(m)
+    pulls = bool({"LATS", "UPPER_BACK"} & set(main)) or bool({"TRAPS", "REAR_DELTS"} & set(main) and has(r"row\b|rows\b"))
     for m in helpers:
-        if m == "TRICEPS": s.append("TRICEPS_LONG" if re.search(r"pullover|back flyes", name, re.I) else "TRICEPS_LATERAL")
+        if m == "CHEST":
+            if {"FRONT_DELTS", "SIDE_DELTS"} & set(main) or has(r"reverse triceps bench"): s.append("CHEST_UPPER")
+            else: s += chest(name)[0]
+        elif m == "BICEPS": s += ["BICEPS_LONG", "BICEPS_SHORT"] + (["BRACHIALIS"] if pulls or has(r"curl") else [])
+        elif m == "TRICEPS": s += ["TRICEPS_LONG"] if has(r"pullover|back flyes") else ["TRICEPS_LATERAL", "TRICEPS_MEDIAL"]
         elif m == "FOREARMS":
-            if re.search(r"zottman", name, re.I): s += ["FOREARMS_INNER", "FOREARMS_OUTER"]
-            else: s.append("FOREARMS_OUTER" if "BICEPS" in main and re.search(r"reverse|hammer", name, re.I) else "FOREARMS_INNER")
+            if has(r"zottman"): s += ["FOREARMS_INNER", "FOREARMS_OUTER"]
+            else: s.append("FOREARMS_OUTER" if "BICEPS" in main and has(r"reverse|hammer") else "FOREARMS_INNER")
+        elif m == "TRAPS":
+            if has(r"y-raise|wall slide|muscle up"): s += ["TRAPS_LOWER", "TRAPS_MID"]
+            elif has(r"scaption"): s += ["TRAPS_UPPER", "TRAPS_LOWER"]
+            elif has(r"deadlift|rack pull|block pull|carry|walk|hold|stone|keg|tire"): s += ["TRAPS_UPPER", "TRAPS_MID"]
+            elif {"UPPER_BACK", "LATS", "REAR_DELTS"} & set(main): s.append("TRAPS_MID")
+            else: s.append("TRAPS_UPPER")
+        elif m == "QUADS": s += ["QUADS_MIDDLE"] if has(r"l-sit") else ["QUADS_OUTER", "QUADS_INNER"]
+        elif m == "HAMSTRINGS": s += ["HAMSTRINGS_OUTER", "HAMSTRINGS_INNER"]
+        elif m == "GLUTES": s += ["GLUTES_MAX"] + (["GLUTES_MED"] if ONE_LEG.search(name) and not JUMP.search(name) else [])
         elif m == "CALVES":
-            if KNEES_STRAIGHT.search(name): s.append("CALVES_UPPER")
+            if KNEES_STRAIGHT.search(name): s += ["CALVES_OUTER", "CALVES_INNER"]
             elif KNEES_BENT.search(name) and not JUMP.search(name): s.append("CALVES_LOWER")
-            else: s += ["CALVES_UPPER", "CALVES_LOWER"]
+            else: s += ["CALVES_OUTER", "CALVES_INNER", "CALVES_LOWER"]
+        elif m == "ABS": s += ["ABS_UPPER", "ABS_LOWER"]
         else: s.append(m)
-    # Some hammer curls in the source leave out the forearm.
-    if "BICEPS" in main and re.search(r"hammer", name, re.I): s.append("FOREARMS_OUTER")
+    # Pulling the shoulder blades together is the middle of the trapezius, and pulling them down is the lower part. The sources call the first "middle back".
+    if "UPPER_BACK" in main or ("REAR_DELTS" in main and not has(r"^external rotation")): s.append("TRAPS_MID")
+    if "LATS" in main and has(r"pull-?ups?\b|chins?\b|chin-up|pulldown|muscle up") and not has(r"straight-arm"): s.append("TRAPS_LOWER")
     p = list(dict.fromkeys(p))
     return p, [m for m in dict.fromkeys(s) if m not in p]
 

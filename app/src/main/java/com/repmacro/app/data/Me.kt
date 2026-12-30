@@ -66,6 +66,9 @@ fun Me.toJson(): JSONObject = JSONObject().put("name", name).put("bio", bio).put
     .put("background", background?.name).put("backgroundPicture", backgroundPicture).put("figures", JSONArray(figures.map { it.name }))
     .put("blocks", JSONArray(blocks.map { JSONObject().put("block", it.block.name).put("on", it.on) })).put("pins", JSONArray(pins))
 
+/** Badges for a muscle were once for some of its heads, and are now for all of it. */
+private fun pin(id: String) = id.removePrefix("muscle-").takeIf { it != id }?.let { Muscle.read(listOf(it)).firstOrNull() }?.let { "muscle-${it.whole.name}" } ?: id
+
 /** Leaves out what this version doesn't know. Blocks that a newer version added go last. */
 fun readMe(json: String?): Me = runCatching {
     val o = JSONObject(json ?: return Me())
@@ -79,7 +82,7 @@ fun readMe(json: String?): Me = runCatching {
     Me(
         text("name").orEmpty(), text("bio").orEmpty(), file("photo"), color("banner"), file("bannerPicture"), color("background"), file("backgroundPicture"),
         list("figures")?.mapNotNull { n -> Figure.entries.find { it.name == n } } ?: Me().figures,
-        blocks + DEFAULT_BLOCKS.filter { d -> blocks.none { it.block == d.block } }, list("pins").orEmpty().map { it.toString() },
+        blocks + DEFAULT_BLOCKS.filter { d -> blocks.none { it.block == d.block } }, list("pins").orEmpty().map { pin(it.toString()) }.distinct(),
     )
 }.getOrDefault(Me())
 

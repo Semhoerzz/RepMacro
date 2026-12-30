@@ -61,6 +61,7 @@ import com.repmacro.app.data.BadgeBook
 import com.repmacro.app.data.BadgeGroup
 import com.repmacro.app.data.Me
 import com.repmacro.app.data.Muscle
+import com.repmacro.app.data.WholeMuscle
 import java.time.LocalDate
 import kotlin.math.PI
 import kotlin.math.cos
@@ -106,10 +107,10 @@ fun Medal(b: Badge, size: Dp, modifier: Modifier = Modifier, level: Int = b.leve
         if (won) drawCircle(INK.copy(alpha = .35f), r * .76f, style = Stroke(r * .045f))
         if (line != null) drawPath(edge, line, style = Stroke(2.dp.toPx()))
     }
-    val leg = Muscle.QUADS.takeIf { b.id == "legs" }
+    val leg = WholeMuscle.QUADS.takeIf { b.id == "legs" }
     val muscle = b.muscle ?: leg
     if (muscle != null) Box(Modifier.size(size * .7f).clip(CircleShape).background(if (won) INK else MaterialTheme.colorScheme.surfaceContainerLowest)) {
-        MuscleIcon(muscle, if (won) color else MaterialTheme.colorScheme.onSurfaceVariant, Modifier.fillMaxSize())
+        MuscleIcon(muscle.parts, if (won) color else MaterialTheme.colorScheme.onSurfaceVariant, Modifier.fillMaxSize())
     } else Icon(symbol(b), null, Modifier.size(size * .42f), tint = if (won) INK else MaterialTheme.colorScheme.onSurfaceVariant)
 }
 

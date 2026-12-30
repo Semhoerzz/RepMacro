@@ -36,14 +36,14 @@ class TrainingTest {
     private val db = Room.inMemoryDatabaseBuilder(ctx, MacroDb::class.java).build()
     private val repo = Repo(db.dao(), db.training(), db.body(), Usda(ctx), OpenFoodFacts(), Health(ctx), SettingsStore(ctx))
     private val today = LocalDate.now()
-    private val bench = Exercise("bench", "Bench press", "Barbell", listOf(Muscle.CHEST), listOf(Muscle.TRICEPS_LATERAL, Muscle.FRONT_DELTS))
+    private val bench = Exercise("bench", "Bench press", "Barbell", listOf(Muscle.CHEST_MID), listOf(Muscle.TRICEPS_LATERAL, Muscle.FRONT_DELTS))
     private suspend fun get(id: Long) = repo.training.workout(id)!!
 
     @Test fun sessionFromStartToFinish() = runTest {
         val id = repo.startWorkout()
         assertEquals("only one at a time", id, repo.startWorkout())
         repo.addExercise(id, bench, 4)
-        repo.addExercise(id, bench.copy(key = "squat", name = "Squat", primary = listOf(Muscle.QUADS), secondary = emptyList()), 3)
+        repo.addExercise(id, bench.copy(key = "squat", name = "Squat", primary = listOf(Muscle.QUADS_OUTER), secondary = emptyList()), 3)
         assertFalse("nothing filled in", repo.finishWorkout(id))
         val s = get(id).exercises[0].sets
         repo.saveSet(s[0].copy(weightKg = 60.0, reps = 8, done = true))
@@ -57,9 +57,9 @@ class TrainingTest {
         assertEquals(2, w.setCount)
         assertEquals(60.0 * 8 + 62.5 * 6, w.volumeKg, 1e-9)
         val m = muscleSets(listOf(w))
-        assertEquals(2.0, m[Muscle.CHEST]!!, 0.0)
+        assertEquals(2.0, m[Muscle.CHEST_MID]!!, 0.0)
         assertEquals(1.0, m[Muscle.TRICEPS_LATERAL]!!, 0.0)
-        assertNull(m[Muscle.QUADS])
+        assertNull(m[Muscle.QUADS_OUTER])
         assertEquals(1, repo.training.dirtyWorkouts().map { it.session }.size)
 
         val again = repo.startWorkout(w)
@@ -82,7 +82,7 @@ class TrainingTest {
         assertEquals("at the top", listOf(true, true, false, false), s.map { it.warmUp }); assertEquals(listOf(0, 1, 2, 3), s.map { it.position })
         s.forEachIndexed { i, x -> repo.saveSet(x.copy(weightKg = listOf(20.0, 40.0, 60.0, 60.0)[i], reps = 5, done = true)) }
         val w = get(id)
-        assertEquals(2, w.setCount); assertEquals(600.0, w.volumeKg, 0.0); assertEquals(2.0, muscleSets(listOf(w))[Muscle.CHEST]!!, 0.0)
+        assertEquals(2, w.setCount); assertEquals(600.0, w.volumeKg, 0.0); assertEquals(2.0, muscleSets(listOf(w))[Muscle.CHEST_MID]!!, 0.0)
         assertTrue(repo.finishWorkout(id))
         // Repeating it brings the warm-up along, and last time's numbers include it.
         val again = get(repo.startWorkout(get(id)))
@@ -106,7 +106,7 @@ class TrainingTest {
     @Test fun forgottenWorkoutEndsAtTheLastSet() = runTest {
         val start = System.currentTimeMillis() - 10 * 3_600_000L
         val id = repo.training.insert(Session(name = "x", startedAt = start, updatedAt = start + 2_400_000))
-        val e = repo.training.insert(SessionExercise(0, id, 0, "bench", "Bench", listOf(Muscle.CHEST), emptyList()))
+        val e = repo.training.insert(SessionExercise(0, id, 0, "bench", "Bench", listOf(Muscle.CHEST_MID), emptyList()))
         repo.training.insert(WorkSet(exerciseId = e, position = 0, reps = 5, done = true))
         assertTrue(repo.finishWorkout(id))
         assertEquals(40L, get(id).minutes)
@@ -204,7 +204,7 @@ class TrainingTest {
     @Test fun moreExercises() = runTest {
         val lib = ExerciseLibrary(ctx)
         val all = lib.search("", emptyList(), null)
-        assertEquals(1101, all.size)
+        assertEquals(1103, all.size)
         assertEquals("ids are stored with workouts", all.size, all.map { it.key }.toSet().size)
         assertEquals("the first 736 keep theirs", 736, all.count { !it.key.startsWith("rm-") })
         assertTrue(all.none { e -> e.primary.isEmpty() == (e.cardio == null) || e.primary.any { it in e.secondary } }); assertEquals(52, all.count { it.cardio != null })
@@ -218,13 +218,13 @@ class TrainingTest {
     @Test fun exerciseLibrary() = runTest {
         val lib = ExerciseLibrary(ctx)
         val all = lib.search("", emptyList(), null)
-        assertEquals(1101, all.size)
+        assertEquals(1103, all.size)
         assertTrue(all.first().common)
         assertEquals("every muscle can be trained", Muscle.entries.toSet(), all.flatMap { it.primary }.toSet())
         assertTrue(lib.search("bench press", emptyList(), null).first().name.contains("Bench Press"))
         assertEquals("Barbell Squat", lib.search("squat barbell", emptyList(), null).first().name)
         assertTrue(lib.search("", emptyList(), MuscleGroup.CORE).all { x -> x.primary.any { it.group == MuscleGroup.CORE } })
-        assertEquals("mine", lib.search("curl", listOf(Exercise("custom-1", "Curl", "", listOf(Muscle.BICEPS), emptyList())), null).first { it.key == "custom-1" }.let { "mine" })
+        assertEquals("mine", lib.search("curl", listOf(Exercise("custom-1", "Curl", "", listOf(Muscle.BICEPS_LONG), emptyList())), null).first { it.key == "custom-1" }.let { "mine" })
         assertTrue(lib.search("zzzz", emptyList(), null).isEmpty())
     }
 
@@ -367,7 +367,7 @@ class ReminderReceiverTest {
 
     private fun runningWorkout(): Long = kotlinx.coroutines.runBlocking {
         val id = app.repo.startWorkout()
-        app.repo.addExercise(id, Exercise("x", "Bench press", "", listOf(Muscle.CHEST), emptyList()), 3)
+        app.repo.addExercise(id, Exercise("x", "Bench press", "", listOf(Muscle.CHEST_MID), emptyList()), 3)
         app.live.refresh(); id
     }
 

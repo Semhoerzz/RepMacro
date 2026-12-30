@@ -54,17 +54,17 @@ import com.repmacro.app.data.Exercise
 import com.repmacro.app.data.Muscle
 import com.repmacro.app.data.MuscleGroup
 
-/** Its main muscle, or a heart for cardio. */
+/** The parts of its main muscle that it trains, or a heart for cardio. */
 @Composable
 fun ExerciseIcon(primary: List<Muscle>, cardio: Boolean, size: Dp, background: Color) {
     val m = Modifier.size(size).clip(RoundedCornerShape(size * .28f)).background(background)
     val muscle = primary.firstOrNull()
     if (cardio || muscle == null) Box(m, contentAlignment = Alignment.Center) { Icon(if (cardio) Icons.Filled.Favorite else Icons.Filled.Star, null, Modifier.size(size * .5f), tint = Hue.training) }
-    else MuscleIcon(muscle, Hue.training, m)
+    else MuscleIcon(primary.filter { it.whole == muscle.whole }, Hue.training, m)
 }
 
 fun muscleLine(primary: List<Muscle>, secondary: List<Muscle>) =
-    if (primary.isEmpty()) "Cardio" else primary.joinToString { it.label } + if (secondary.isEmpty()) "" else ", helped by " + secondary.joinToString { it.label.lowercase() }
+    if (primary.isEmpty()) "Cardio" else Muscle.names(primary) + if (secondary.isEmpty()) "" else ", helped by " + Muscle.names(secondary).lowercase()
 
 @Composable
 fun ExercisePicker(
@@ -96,7 +96,7 @@ fun ExercisePicker(
                     Column(Modifier.weight(1f)) {
                         Text(x.name, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         Text(
-                            listOf(if (x.cardio != null) "Cardio" else x.primary.joinToString { it.label }, x.equipment).filter { it.isNotBlank() }.joinToString("   "),
+                            listOf(if (x.cardio != null) "Cardio" else Muscle.names(x.primary), x.equipment).filter { it.isNotBlank() }.joinToString("   "),
                             style = MaterialTheme.typography.bodySmall, color = muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         )
                     }
@@ -111,7 +111,21 @@ fun ExercisePicker(
     }
 }
 
+/** Picks whole muscles. The ones that have parts then show those, all chosen to begin with. */
 @OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun MusclePicker(chosen: List<Muscle>, from: List<Muscle>, onChange: (List<Muscle>) -> Unit) {
+    fun set(all: List<Muscle>, on: Boolean) = onChange(Muscle.entries.filter { if (it in all) on else it in chosen })
+    val wholes = from.groupBy { it.whole }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        wholes.forEach { (w, parts) -> val on = parts.any { it in chosen }; Pill(w.label, on) { set(parts, !on) } }
+    }
+    wholes.filter { (w, parts) -> w.parts.size > 1 && parts.any { it in chosen } }.forEach { (w, parts) ->
+        Text("Which part of the ${w.label.lowercase()}?", Modifier.padding(start = 4.dp, top = 8.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { parts.forEach { m -> Pill(m.part, m in chosen) { set(listOf(m), m !in chosen) } } }
+    }
+}
+
 @Composable
 fun NewExerciseScreen(startName: String, startCardio: Boolean, onSave: (CustomExercise) -> Unit, onBack: () -> Unit) {
     var name by remember { mutableStateOf(startName) }
@@ -134,13 +148,9 @@ fun NewExerciseScreen(startName: String, startCardio: Boolean, onSave: (CustomEx
                 return@Column
             }
             SectionTitle("Mainly works")
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Muscle.entries.forEach { m -> Pill(m.label, m in main) { main = if (m in main) main - m else main + m; helpers = helpers - m } }
-            }
+            MusclePicker(main, Muscle.entries) { main = it; helpers = helpers - it.toSet() }
             SectionTitle("Also helps (optional)")
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Muscle.entries.filter { it !in main }.forEach { m -> Pill(m.label, m in helpers) { helpers = if (m in helpers) helpers - m else helpers + m } }
-            }
+            MusclePicker(helpers, Muscle.entries - main.toSet()) { helpers = it }
         }
         Button(
             { onSave(if (cardio) CustomExercise(0, name.trim(), "", emptyList(), emptyList(), Cardio(effort.met)) else CustomExercise(name = name.trim(), equipment = "", primaryMuscles = main, secondaryMuscles = helpers)) },

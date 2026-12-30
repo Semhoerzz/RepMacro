@@ -314,7 +314,7 @@ private fun MusclesBlock(b: BadgeBook, onAll: () -> Unit) = BlockCard("Top muscl
     if (top.isEmpty()) Text("The muscles that moved the most weight show up here.", color = MaterialTheme.colorScheme.onSurfaceVariant)
     top.forEach { m ->
         Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.size(40.dp).clip(MaterialTheme.shapes.small).background(MaterialTheme.colorScheme.surfaceContainerHigh)) { MuscleIcon(m.muscle!!, Hue.training) }
+            Box(Modifier.size(40.dp).clip(MaterialTheme.shapes.small).background(MaterialTheme.colorScheme.surfaceContainerHigh)) { MuscleIcon(m.muscle!!.parts, Hue.training) }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(m.name, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
