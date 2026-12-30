@@ -1,17 +1,17 @@
 {
-  "versionCode": 15,
-  "version": "1.04",
-  "apk": "RepMacro-1.04.apk",
-  "size": 17320634,
-  "sha256": "af2e0ff1ebabd7f46e95c0a2420d0693cd568daae0fd26a128b54ca63d5e6ad9",
+  "versionCode": 16,
+  "version": "1.05",
+  "apk": "RepMacro-1.05.apk",
+  "size": 17393174,
+  "sha256": "5c59f18b9bfd96429f55d6a603dd5245d3005a32b0e18fc8a33ce2e20bc8f50a",
   "notes": [
-    "Cardio: 52 exercises that add the calories you burn to that day's budget",
-    "A daily step goal, and badges for steps, consistency, weight lifted and each muscle",
-    "New You tab: a profile you arrange yourself, with photo, banner, background and statistics",
-    "Personal records, and the total weight you lifted in every workout",
-    "Weigh-ins, also from Bluetooth scales such as the ones for Fitdays",
-    "Drag exercises up and down by the bar at their side",
-    "Exercises now show the right part of the triceps, forearms and calves",
-    "New exercises, including Popeye's Pronator, Forearm Finisher and Single-Arm Cable Triceps Pushover"
+    "New goal: build muscle and lose fat, with a slider between the two",
+    "Set a goal weight and see how long it takes, by your plan and by your real pace",
+    "A weekly reminder to weigh in, on the day and time you pick",
+    "Put the tabs at the bottom, at the top or behind a menu button",
+    "Animations throughout the app",
+    "Add, change and remove your own strength and cardio exercises on the Workout tab",
+    "The muscle map shows separate heads and parts, such as upper, middle and lower chest",
+    "A quick double tap no longer saves something twice"
   ]
 }
