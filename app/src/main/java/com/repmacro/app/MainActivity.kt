@@ -325,7 +325,8 @@ fun MacroApp(vm: AppViewModel) {
                 }
             }
         },
-        drawerState = drawer, gesturesEnabled = drawer.isOpen,
+        // Sliding to the right anywhere on a tab opens it. Rows that scroll sideways keep their own sliding.
+        drawerState = drawer, gesturesEnabled = drawer.isOpen || (tabs == TabPlace.MENU && screen.isTab),
     ) { Scaffold(
         containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground,
         snackbarHost = { SnackbarHost(snackbar, Modifier.padding(bottom = if (bottomButton) 80.dp else 0.dp)) },

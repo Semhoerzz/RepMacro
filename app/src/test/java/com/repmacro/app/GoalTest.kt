@@ -1,6 +1,7 @@
 package com.repmacro.app
 
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.*
 import com.repmacro.app.data.*
 import com.repmacro.app.notify.messageFor
@@ -108,6 +109,19 @@ class GoalScreenTest : Driver() {
         button.performClick(); rule.waitForIdle(); rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }; rule.waitForIdle(); see("kcal left"); assertFalse(rule.activity.isFinishing)
         button.performClick(); rule.waitForIdle(); tab("Dashboard"); see("Weekly nutrition"); shot("tabs-menu-Dashboard")
         rule.onNodeWithContentDescription("Reminders").performClick(); see("Weekly weigh-in"); button.assertDoesNotExist()
+    }
+
+    @Test fun slidingOpensTheMenu() {
+        fun slide(right: Boolean) { rule.onAllNodes(isRoot())[0].performTouchInput { val y = height * .6f; if (right) swipe(Offset(width * .3f, y), Offset(width * .9f, y), 250) else swipe(Offset(width * .8f, y), Offset(width * .1f, y), 250) }; rule.waitForIdle() }
+        fun open() = rule.onAllNodesWithText("RepMacro").fetchSemanticsNodes().any { it.positionInRoot.x >= 0 }
+        see("Weekly nutrition"); slide(true); assertFalse("the tabs are at the bottom", open())
+        app.repo.settings.update { it.copy(look = Look(tabs = TabPlace.MENU)) }; rule.waitForIdle(); assertFalse(open())
+        slide(true); assertTrue(open()); shot("tabs-menu-slid"); slide(false); assertFalse(open())
+        for ((t, s) in listOf("Food" to "kcal left", "Workout" to "My workouts", "You" to "Edit profile", "Settings" to "Daily goals")) { slide(true); assertTrue("before $t", open()); tab(t); see(s); rule.waitForIdle(); assertFalse("after $t", open()) }
+        // Up and down still scrolls.
+        rule.onAllNodes(isRoot())[0].performTouchInput { swipeUp() }; rule.waitForIdle(); assertFalse(open())
+        // Other pages go back, they have no menu.
+        rule.onNode(hasText("Appearance") and hasClickAction()).performScrollTo().performClick(); see("Menu button"); slide(true); assertFalse(open())
     }
 
     /** A second tap on a button of the page that is leaving does nothing. */
