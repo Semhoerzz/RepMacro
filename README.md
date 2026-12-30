@@ -52,7 +52,7 @@ put them in its top folder to build a signed release. Without them the release b
 ## Releasing a version
 
 The app looks for updates in the `downloads` branch of this repository, which holds only the APKs and `latest.json`.
-Raise `versionCode` and `versionName`, build a signed release, then:
+Raise `versionCode` (always, or phones don't see it as new) and `versionName` (unless the addition is too small for a new number), build a signed release, then:
 
     git worktree add ../downloads downloads     # once
     tools/release.py app/build/outputs/apk/release/app-release.apk ../downloads "What's new" "Something else new"

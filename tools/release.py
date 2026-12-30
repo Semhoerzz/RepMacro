@@ -20,7 +20,9 @@ if name != "com.macrolog.app": sys.exit("Not RepMacro.")
 latest = os.path.join(out, "latest.json")
 if os.path.exists(latest) and json.load(open(latest))["versionCode"] >= int(code): sys.exit("Raise versionCode first.")
 
-file = f"RepMacro-{version}.apk"
+# A small addition can keep its version number. Its file then needs a name of its own, or an old copy of the other could be served.
+same = os.path.exists(latest) and json.load(open(latest))["version"] == version
+file = f"RepMacro-{version}-{code}.apk" if same else f"RepMacro-{version}.apk"
 shutil.copyfile(apk, os.path.join(out, file))
 data = open(apk, "rb").read()
 with open(latest, "w") as f:
