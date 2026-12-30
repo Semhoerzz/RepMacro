@@ -138,7 +138,7 @@ class TrainingTest {
     @Test fun diarySurvivesTheUpdateFrom6() = diarySurvives(6)
     /** Phones out there hold these versions. Changing one, or leaving out the way up from it, would lose people's data. */
     @Test fun everyReleasedDatabaseCanBeUpdated() {
-        val released = mapOf(3 to "46986af3c13c6b4f076e8010de874ba8", 4 to "99718d8c1de94d99d31161f6954262dc", 5 to "8bb459ba8cea90c2726fb618fc12ec31")
+        val released = mapOf(3 to "46986af3c13c6b4f076e8010de874ba8", 4 to "99718d8c1de94d99d31161f6954262dc", 5 to "8bb459ba8cea90c2726fb618fc12ec31", 7 to "63ec521e0f5194cc1ab451998b16b5d5")
         fun schema(v: Int) = JSONObject(File("schemas/com.repmacro.app.data.MacroDb/$v.json").readText()).getJSONObject("database")
         released.forEach { (v, hash) -> assertEquals("version $v is on phones: add a new version instead of changing it", hash, schema(v).getString("identityHash")) }
         val now = db.openHelper.readableDatabase.version

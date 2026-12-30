@@ -19,8 +19,8 @@ android {
         applicationId = "com.macrolog.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 14
-        versionName = "1.03"
+        versionCode = 15
+        versionName = "1.04"
     }
     signingConfigs {
         if (signing != null) create("release") {
