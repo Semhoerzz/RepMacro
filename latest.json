@@ -1,12 +1,17 @@
 {
-  "versionCode": 14,
-  "version": "1.03",
-  "apk": "RepMacro-1.03.apk",
-  "size": 17154147,
-  "sha256": "8184007e8678ab99ea59e057a1cc706664cc49f8d61fe46548cd77492a38ed8c",
+  "versionCode": 15,
+  "version": "1.04",
+  "apk": "RepMacro-1.04.apk",
+  "size": 17320634,
+  "sha256": "af2e0ff1ebabd7f46e95c0a2420d0693cd568daae0fd26a128b54ca63d5e6ad9",
   "notes": [
-    "Gemma can look things up on Wikipedia and Open Food Facts, and asks you first every time",
-    "It knows how many calories and macros you have left today",
-    "It makes workout cards right away instead of asking first"
+    "Cardio: 52 exercises that add the calories you burn to that day's budget",
+    "A daily step goal, and badges for steps, consistency, weight lifted and each muscle",
+    "New You tab: a profile you arrange yourself, with photo, banner, background and statistics",
+    "Personal records, and the total weight you lifted in every workout",
+    "Weigh-ins, also from Bluetooth scales such as the ones for Fitdays",
+    "Drag exercises up and down by the bar at their side",
+    "Exercises now show the right part of the triceps, forearms and calves",
+    "New exercises, including Popeye's Pronator, Forearm Finisher and Single-Arm Cable Triceps Pushover"
   ]
 }
