@@ -86,7 +86,7 @@ class FontTest : Driver() {
         for (f in listOf(AppFont.WALKWAY, AppFont.ALTE_HAAS, AppFont.MAYONICE)) assertNotEquals("$f bold", looks.getValue(f)[0], looks.getValue(f)[2])
     }
 
-    @Test fun switchSlides() {
+    @Test fun reminderIsTicked() {
         see("Weekly nutrition"); rule.onNodeWithContentDescription("Reminders").performClick(); see("Evening summary")
         val s = rule.onNodeWithContentDescription("Lunch reminder")
         s.assertIsOff(); shot("sw-0")
@@ -95,6 +95,12 @@ class FontTest : Driver() {
         for (i in 1..5) { rule.mainClock.advanceTimeBy(64); shot("sw-$i") }
         rule.mainClock.autoAdvance = true
         s.assertIsOn(); rule.onNodeWithContentDescription("Dinner reminder").performClick().assertIsOn().performClick().assertIsOff()
+    }
+
+    @Test fun ticksStayGreen() {
+        fun done(l: Look, dark: Boolean) = com.repmacro.app.ui.paletteFor(l, dark).done
+        val pink = Look(colors = Look().colors + (Role.CARBS to Swatch.PINK))
+        for (dark in listOf(true, false)) { assertEquals(done(Look(), dark), done(pink, dark)); assertEquals("as it was for sets", com.repmacro.app.ui.paletteFor(Look(), dark).carbs, done(Look(), dark)) }
     }
 
     @Test fun outlines() {

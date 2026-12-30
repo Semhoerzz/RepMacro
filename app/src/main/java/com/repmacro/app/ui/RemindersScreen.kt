@@ -1,5 +1,11 @@
 package com.repmacro.app.ui
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
 import android.os.Build
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -79,7 +85,10 @@ fun RemindersScreen(
                             Text(r.detail, style = MaterialTheme.typography.bodySmall, color = muted)
                         }
                         TextButton({ picking = r }) { Text(minuteText(p.minute), color = if (p.on) MaterialTheme.colorScheme.onSurface else muted) }
-                        SlideSwitch(p.on, { onChange(r, p.copy(on = it)) }, Modifier.semantics { contentDescription = "${r.label} reminder" })
+                        Box(
+                            Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).toggleable(p.on, role = Role.Checkbox) { onChange(r, p.copy(on = it)) }.semantics { contentDescription = "${r.label} reminder" },
+                            contentAlignment = Alignment.Center,
+                        ) { TickBox(p.on) }
                     }
                     if (r == Reminder.WORKOUT && p.on) Column(Modifier.padding(start = 18.dp, end = 18.dp, bottom = 14.dp)) {
                         Text("Training days", Modifier.padding(bottom = 4.dp), style = MaterialTheme.typography.bodySmall, color = muted)

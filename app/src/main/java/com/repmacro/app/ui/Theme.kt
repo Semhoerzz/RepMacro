@@ -39,6 +39,7 @@ import com.repmacro.app.data.Look
 import com.repmacro.app.data.Measures
 import com.repmacro.app.data.PhoneFont
 import com.repmacro.app.data.Role
+import com.repmacro.app.data.Swatch
 import com.repmacro.app.data.Theme
 import com.repmacro.app.data.Volume
 import java.io.File
@@ -50,7 +51,9 @@ data class Palette(
     /** Body parts that aren't tracked, muscles that aren't trained, and the rest of the body behind a highlighted muscle. */
     val still: Color, val untrained: Color, val backdrop: Color,
     val low: Color, val growth: Color, val high: Color,
-    /** Around switches and choices; null for none. */
+    /** Ticked. Always green, whatever the graphs look like. */
+    val done: Color,
+    /** Around checkboxes and choices; null for none. */
     val outline: Color? = null,
     /** Around cards that have the same color as the page; null for none. */
     val edge: Color? = null,
@@ -63,13 +66,13 @@ fun paletteFor(look: Look, dark: Boolean): Palette {
         c(Role.CALORIES), c(Role.PROTEIN), c(Role.FAT), c(Role.CARBS), c(Role.TRAINING),
         inset = Color(0xFF2E2E2E), tick = Color(0xFF9A9A9A), segment = Color(0xFF555555),
         still = Color(0xFF2A2A2A), untrained = Color(0xFF3D3D3D), backdrop = Color(0xFF454545),
-        low = Color(0xFF3D8BFF), growth = Color(0xFF3FCB6B), high = Color(0xFFFFC91F),
+        low = Color(0xFF3D8BFF), growth = Color(0xFF3FCB6B), high = Color(0xFFFFC91F), done = Color(Swatch.GREEN.dark),
         outline = Color(0xFFF5F5F5).takeIf { look.outlines },
     ) else Palette(
         c(Role.CALORIES), c(Role.PROTEIN), c(Role.FAT), c(Role.CARBS), c(Role.TRAINING),
         inset = Color(0xFFE9E9ED), tick = Color(0xFF77777E), segment = Color.White,
         still = Color(0xFFDCDCE1), untrained = Color(0xFFC6C6CD), backdrop = Color(0xFFBDBDC5),
-        low = Color(0xFF2F6FDE), growth = Color(0xFF159447), high = Color(0xFFB07700),
+        low = Color(0xFF2F6FDE), growth = Color(0xFF159447), high = Color(0xFFB07700), done = Color(Swatch.GREEN.light),
         outline = Color(0xFF161618).takeIf { look.outlines },
     )
 }
@@ -92,6 +95,7 @@ object Hue {
     val segment get() = p.segment
     val still get() = p.still
     val backdrop get() = p.backdrop
+    val done get() = p.done
     val outline get() = p.outline
     val edge get() = p.edge
 

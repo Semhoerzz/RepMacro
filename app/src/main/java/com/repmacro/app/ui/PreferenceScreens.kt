@@ -89,14 +89,14 @@ fun NavLine(title: String, detail: String, onClick: () -> Unit) {
 @Composable
 fun Toggle(title: String, detail: String, on: Boolean, onChange: (Boolean) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().toggleable(on, role = SemanticRole.Switch, onValueChange = onChange),
+        Modifier.fillMaxWidth().toggleable(on, role = SemanticRole.Checkbox, onValueChange = onChange),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
             Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        SlideSwitch(on, null)
+        TickBox(on)
     }
 }
 
@@ -186,7 +186,7 @@ fun LookBasics(look: Look, onChange: (Look) -> Unit) {
         }
         Panel {
             Box(Modifier.padding(16.dp)) {
-                Toggle("Outlines", "Draws a line around switches and choices, so they're easier to see.", look.outlines) { onChange(look.copy(outlines = it)) }
+                Toggle("Outlines", "Draws a line around checkboxes and choices, so they're easier to see.", look.outlines) { onChange(look.copy(outlines = it)) }
             }
         }
         Text("Buttons and selections", Modifier.padding(top = 10.dp), style = MaterialTheme.typography.titleMedium)
@@ -332,7 +332,7 @@ private fun FontChoices(look: Look, onChange: (Look) -> Unit, onAdd: () -> Unit,
                 Text(name, style = MaterialTheme.typography.titleMedium.copy(fontFamily = family), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(detail, style = MaterialTheme.typography.bodySmall.copy(fontFamily = family), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (on) Icon(Icons.Filled.Check, null, Modifier.padding(horizontal = 12.dp))
+            if (on) TickBox(true, Modifier.padding(horizontal = 10.dp))
             if (own != null) IconButton({ onRemove(own) }) { Icon(Icons.Filled.Close, "Remove $name") }
         }
         HorizontalDivider(Modifier.padding(horizontal = 18.dp), color = MaterialTheme.colorScheme.outlineVariant)
@@ -380,6 +380,6 @@ fun Choice(title: String, detail: String?, selected: Boolean, onClick: () -> Uni
             Text(title, style = MaterialTheme.typography.bodyLarge)
             if (detail != null) Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (selected) Icon(Icons.Filled.Check, null, Modifier.pop()) else Box(Modifier.height(24.dp))
+        if (selected) TickBox(true, Modifier.pop()) else Box(Modifier.height(30.dp))
     }
 }

@@ -1,17 +1,11 @@
 package com.repmacro.app.ui
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
-import androidx.compose.ui.graphics.graphicsLayer
 import com.repmacro.app.data.SessionExercise
 import com.repmacro.app.data.TYPICAL_KG
 import com.repmacro.app.data.MAX_CARDIO_SECONDS
 import com.repmacro.app.data.minutesText
 import com.repmacro.app.data.distanceNumber
 import com.repmacro.app.data.toMeters
-import com.repmacro.app.data.cardioSeconds
 import kotlin.math.roundToInt
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -41,7 +35,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
@@ -72,7 +65,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -273,7 +265,7 @@ private fun SetRow(
         onSet(set.copy(weightKg = weight.takeIf { it.isNotBlank() }?.let(::parseNutrient)?.let { toKg(it, pounds) }, reps = r, done = done, warmUp = warmUp), ticked)
     }
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (done && active) Hue.carbs.copy(alpha = .14f) else Color.Transparent).padding(vertical = 4.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (done && active) Hue.done.copy(alpha = .14f) else Color.Transparent).padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         SetNumber(if (set.warmUp) "W" else "$n", set.warmUp, what, exercise) { close ->
@@ -315,14 +307,7 @@ private fun Tick(done: Boolean, what: String, exercise: String, onTick: (Boolean
     Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).toggleable(done, role = Role.Checkbox, onValueChange = onTick).semantics { contentDescription = "${what.replaceFirstChar(Char::uppercase)} of $exercise done" },
     contentAlignment = Alignment.Center,
 ) {
-    // Ticking something off should feel like something: a small jump, only when it is done just now.
-    val jump = remember { Animatable(1f) }
-    val before = remember { booleanArrayOf(done) }
-    LaunchedEffect(done) { if (done && !before[0]) { jump.snapTo(.7f); jump.animateTo(1f, spring(.35f, Spring.StiffnessMedium)) }; before[0] = done }
-    val back by animateColorAsState(if (done) Hue.carbs else Hue.inset, label = "tick")
-    Box(Modifier.size(30.dp).graphicsLayer { scaleX = jump.value; scaleY = jump.value }.background(back, RoundedCornerShape(9.dp)), contentAlignment = Alignment.Center) {
-        Icon(Icons.Filled.Check, null, Modifier.size(20.dp), tint = if (done) (if (Hue.carbs.luminance() > .35f) Color.Black else Color.White) else MaterialTheme.colorScheme.onSurfaceVariant)
-    }
+    TickBox(done, faint = true)
 }
 
 /** Minutes, distance and calories. The faint calories are the estimate, which counts until someone types their own number. */
@@ -375,7 +360,7 @@ private fun CardioRow(n: Int, e: SessionExercise, set: WorkSet, hint: WorkSet?, 
     val exercise = e.name
     val what = "round $n"
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (done && active) Hue.carbs.copy(alpha = .14f) else Color.Transparent).padding(vertical = 4.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (done && active) Hue.done.copy(alpha = .14f) else Color.Transparent).padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         SetNumber("$n", false, what, exercise) { close -> DropdownMenuItem({ Text("Remove $what") }, { close(); onRemove() }) }
