@@ -111,17 +111,37 @@ class GoalScreenTest : Driver() {
         rule.onNodeWithContentDescription("Reminders").performClick(); see("Weekly weigh-in"); button.assertDoesNotExist()
     }
 
-    @Test fun slidingOpensTheMenu() {
+    @Test fun onlyTheButtonOpensTheMenu() {
         fun slide(right: Boolean) { rule.onAllNodes(isRoot())[0].performTouchInput { val y = height * .6f; if (right) swipe(Offset(width * .3f, y), Offset(width * .9f, y), 250) else swipe(Offset(width * .8f, y), Offset(width * .1f, y), 250) }; rule.waitForIdle() }
         fun open() = rule.onAllNodesWithText("RepMacro").fetchSemanticsNodes().any { it.positionInRoot.x >= 0 }
-        see("Weekly nutrition"); slide(true); assertFalse("the tabs are at the bottom", open())
-        app.repo.settings.update { it.copy(look = Look(tabs = TabPlace.MENU)) }; rule.waitForIdle(); assertFalse(open())
-        slide(true); assertTrue(open()); shot("tabs-menu-slid"); slide(false); assertFalse(open())
-        for ((t, s) in listOf("Food" to "kcal left", "Workout" to "My workouts", "You" to "Edit profile", "Settings" to "Daily goals")) { slide(true); assertTrue("before $t", open()); tab(t); see(s); rule.waitForIdle(); assertFalse("after $t", open()) }
-        // Up and down still scrolls.
-        rule.onAllNodes(isRoot())[0].performTouchInput { swipeUp() }; rule.waitForIdle(); assertFalse(open())
-        // Other pages go back, they have no menu.
-        rule.onNode(hasText("Appearance") and hasClickAction()).performScrollTo().performClick(); see("Menu button"); slide(true); assertFalse(open())
+        app.repo.settings.update { it.copy(look = Look(tabs = TabPlace.MENU)) }; see("Weekly nutrition"); rule.waitForIdle()
+        slide(true); assertFalse(open()); see("Weekly nutrition")
+        for (s in listOf("kcal left", "My workouts", "Edit profile", "Daily goals")) { slide(false); see(s); rule.waitForIdle(); assertFalse(open()) }
+        slide(true); see("Edit profile"); assertFalse(open())
+        // Sliding the open menu away leaves the tab as it was.
+        rule.onNodeWithContentDescription("Open menu").performClick(); rule.waitForIdle(); assertTrue(open()); slide(false); assertFalse(open()); see("Edit profile")
+        rule.onNodeWithContentDescription("Open menu").performClick(); rule.waitForIdle(); tab("Food"); see("kcal left"); rule.waitForIdle(); assertFalse(open())
+    }
+
+    @Test fun slidingSwitchesTabs() {
+        seed()
+        fun slide(from: Float, to: Float, ms: Long = 250, high: Float = .6f) { rule.onAllNodes(isRoot())[0].performTouchInput { swipe(Offset(width * from, height * high), Offset(width * to, height * high), ms) }; rule.waitForIdle() }
+        fun on(tab: String) = rule.onNode(hasText(tab) and isSelectable()).assertIsSelected()
+        val tabs = listOf("Dashboard" to "Weekly nutrition", "Food" to "kcal left", "Workout" to "My workouts", "You" to "Edit profile", "Settings" to "Daily goals")
+        for (place in listOf(TabPlace.BOTTOM, TabPlace.TOP)) {
+            app.repo.settings.update { it.copy(look = Look(tabs = place)) }; see("Weekly nutrition"); rule.waitForIdle()
+            slide(.2f, .8f); on("Dashboard")
+            for ((t, s) in tabs.drop(1)) { slide(.8f, .2f); see(s); rule.waitForIdle(); on(t) }
+            slide(.8f, .2f); on("Settings")
+            for ((t, s) in tabs.reversed().drop(1)) { slide(.2f, .8f); see(s); rule.waitForIdle(); on(t) }
+        }
+        // A short, slow one isn't meant, and neither is scrolling.
+        slide(.5f, .4f, 1500); on("Dashboard"); rule.onAllNodes(isRoot())[0].performTouchInput { swipe(Offset(width * .6f, height * .8f), Offset(width * .5f, height * .2f), 300) }; rule.waitForIdle(); on("Dashboard")
+        // Pages above a tab stay where they are.
+        tab("Settings"); see("Daily goals"); rule.onNode(hasText("Appearance") and hasClickAction()).performScrollTo().performClick(); see("Menu button"); slide(.2f, .8f); see("Menu button")
+        // The row of backgrounds scrolls, and the page with it stays.
+        val row = rule.onNodeWithText("Aurora").fetchSemanticsNode().positionInRoot
+        rule.onAllNodes(isRoot())[0].performTouchInput { swipe(Offset(width * .8f, row.y + 20), Offset(width * .3f, row.y + 20), 250) }; rule.waitForIdle(); assertTrue(rule.onNodeWithText("Aurora").fetchSemanticsNode().positionInRoot.x < row.x)
     }
 
     /** A second tap on a button of the page that is leaving does nothing. */

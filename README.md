@@ -22,7 +22,7 @@ Android app (8.0 and newer) for tracking calories, macros and strength training.
 - **First-start setup:** units, body data, activity and goal, then suggested daily goals (Mifflin-St Jeor, `data/Plan.kt`), look, reminders. Can be skipped and repeated.
 - **Units:** energy, food, drinks, gym weights, body weight and height each switch on their own (`data/Measures.kt`). Storage is always kcal, g, ml, kg and cm.
 - **Workout notification:** time, next set and rest countdown, with buttons for the rest; a Live Update on Android 16 (`notify/LiveWorkout.kt`). Samsung only shows it in the Now Bar for apps on its own list, or with Developer options > Live notifications for all apps.
-- **Tabs:** at the bottom, at the top or behind a menu button, which also opens by sliding to the right (`TabPlace` in `data/Look.kt`).
+- **Tabs:** at the bottom, at the top or behind a menu button. Sliding sideways goes from tab to tab (`TabPlace` in `data/Look.kt`).
 - **Animations:** in `ui/Motion.kt`. They follow the phone's own setting for removing animations.
 - **Backgrounds:** nine drawn by the app, your own picture, or the one from the You tab, which has its own. Pictures are dimmed just enough to keep words readable (`ui/Wall.kt`).
 - **Look:** three themes (Standard, One UI, OLED Black); light, dark, black or like the phone; accent color or wallpaper colors; graph colors, including a color-blind friendly set; corners; optional outlines around checkboxes and choices; nine built-in fonts, any font installed on the phone, or your own .ttf/.otf file (`data/Look.kt`, `data/Fonts.kt`, `data/PhoneFonts.kt`, `ui/Theme.kt`, `ui/TickBox.kt`).

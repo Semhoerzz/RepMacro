@@ -1,5 +1,15 @@
 package com.repmacro.app.ui
 
+import kotlin.math.abs
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ContentTransform
@@ -95,6 +105,41 @@ fun between(from: Page, to: Page): ContentTransform {
     return ContentTransform(
         fadeIn(tween(160, 20)) + slideInHorizontally(move) { way * it / 8 }, fadeOut(tween(90)) + slideOutHorizontally(move) { -way * it / 8 }, sizeTransform = null,
     )
+}
+
+/** The tab [by] places further in the bar, or null past either end. */
+fun Screen.neighbour(by: Int): Screen? = TAB_ORDER.indexOf(this).let { if (it < 0) null else TAB_ORDER.getOrNull(it + by) }
+
+/**
+ * Sliding sideways goes to the next tab (1) or the one before (-1). The page gives way a little under the finger, and less
+ * when [can] says there is nothing on that side. What scrolls by itself, up and down or sideways, goes first.
+ */
+@Composable
+fun Modifier.slideBetween(on: Boolean, can: (Int) -> Boolean, go: (Int) -> Unit): Modifier {
+    val scope = rememberCoroutineScope()
+    val canNow by rememberUpdatedState(can); val goNow by rememberUpdatedState(go)
+    val forward = if (LocalLayoutDirection.current == LayoutDirection.Rtl) 1 else -1
+    var shift by remember { mutableFloatStateOf(0f) }
+    val back = remember { arrayOfNulls<Job>(1) }
+    return pointerInput(on, forward) {
+        if (!on) return@pointerInput
+        var moved = 0f
+        val speed = VelocityTracker()
+        fun way() = if (moved * forward > 0) 1 else -1
+        fun letGo() { back[0] = scope.launch { animate(shift, 0f, animationSpec = tween(220, easing = FastOutSlowInEasing)) { v, _ -> shift = v } } }
+        detectHorizontalDragGestures(
+            onDragStart = { moved = 0f; speed.resetTracking(); back[0]?.cancel() }, onDragCancel = ::letGo,
+            onDragEnd = {
+                val v = speed.calculateVelocity().x
+                val meant = abs(moved) > 90.dp.toPx() && v * moved >= 0 || abs(moved) > 24.dp.toPx() && abs(v) > 500.dp.toPx() && v * moved > 0
+                if (meant && canNow(way())) goNow(way())
+                letGo()
+            },
+        ) { change, by ->
+            change.consume(); moved += by; speed.addPosition(change.uptimeMillis, change.position)
+            shift = (moved * if (canNow(way())) .3f else .08f).coerceIn(-28.dp.toPx(), 28.dp.toPx())
+        }
+    }.graphicsLayer { translationX = shift }
 }
 
 val AnimatedVisibilityScope.leaving get() = transition.targetState == EnterExitState.PostExit

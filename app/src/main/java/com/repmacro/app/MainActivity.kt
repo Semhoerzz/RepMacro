@@ -31,6 +31,8 @@ import com.repmacro.app.ui.Page
 import com.repmacro.app.ui.between
 import com.repmacro.app.ui.gone
 import com.repmacro.app.ui.isTab
+import com.repmacro.app.ui.neighbour
+import com.repmacro.app.ui.slideBetween
 import com.repmacro.app.ui.untouchable
 import kotlinx.coroutines.launch
 import com.repmacro.app.data.cardioKcal
@@ -327,8 +329,8 @@ fun MacroApp(vm: AppViewModel) {
                 }
             }
         },
-        // Sliding to the right anywhere on a tab opens it. Rows that scroll sideways keep their own sliding.
-        drawerState = drawer, gesturesEnabled = drawer.isOpen || (tabs == TabPlace.MENU && screen.isTab),
+        // Only the button opens it, because sliding goes from tab to tab. Once open it can be slid away.
+        drawerState = drawer, gesturesEnabled = drawer.isOpen,
     ) { Scaffold(
         containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground,
         snackbarHost = { SnackbarHost(snackbar, Modifier.padding(bottom = if (bottomButton) 80.dp else 0.dp)) },
@@ -355,7 +357,10 @@ fun MacroApp(vm: AppViewModel) {
         val update by vm.update.collectAsStateWithLifecycle()
         // Fresh form state for every screen that gets opened.
         LaunchedEffect(vm.stack.size, screen) { vm.arrived() }
-        AnimatedContent(Page(vm.stack.size, screen), Modifier.fillMaxSize(), { between(initialState, targetState) }, label = "page") { page ->
+        AnimatedContent(
+            Page(vm.stack.size, screen),
+            Modifier.fillMaxSize().slideBetween(screen.isTab, { vm.screen.neighbour(it) != null }) { by -> vm.screen.neighbour(by)?.let(vm::openTab) },
+            { between(initialState, targetState) }, label = "page") { page ->
             // Asked of the navigation itself, because the animation only finds out a frame later.
             val leaving = page != Page(vm.stack.size, vm.screen)
             val screen = page.screen
